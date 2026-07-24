@@ -76,6 +76,7 @@ function Bible() {
   const [family, setFamily] = useState<FontFamily>("serif");
   const [lineSpacing, setLineSpacing] = useState<LineSpacing>("relaxed");
   const [density, setDensity] = useState<Density>("comfortable");
+  const [animations, setAnimations] = useState<boolean>(true);
   const [theme, setThemeState] = useState<Theme>("system");
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [libraryOpen, setLibraryOpen] = useState(false); // mobile drawer
@@ -97,8 +98,10 @@ function Bible() {
     setFamily(p.family);
     setLineSpacing(p.lineSpacing);
     setDensity(p.density);
+    setAnimations(p.animations);
     setThemeState(getStoredTheme());
   }, []);
+
 
   const fontFamily = FONT_STACKS[family];
   const lineHeight = LINE_HEIGHTS[lineSpacing];
