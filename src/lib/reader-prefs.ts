@@ -55,6 +55,8 @@ export function getReaderPrefs(): ReaderPrefs {
           ? p.lineSpacing
           : "relaxed",
       density: p.density === "compact" ? "compact" : "comfortable",
+      animations: p.animations === false ? false : true,
+
     };
   } catch {
     return DEFAULT;
