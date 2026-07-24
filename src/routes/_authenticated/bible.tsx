@@ -513,21 +513,21 @@ function Bible() {
           <div className="flex-1 flex overflow-hidden">
             {/* Primary translation */}
             <article
-              className={`flex-1 overflow-y-auto px-5 md:px-12 py-10 md:py-16 reader-spotlight ${compareId ? "lg:border-r lg:border-primary/10" : ""}`}
-              onPointerMove={(e) => {
+              className={`flex-1 overflow-y-auto px-5 md:px-12 py-10 md:py-16 ${animations ? "reader-spotlight" : ""} ${compareId ? "lg:border-r lg:border-primary/10" : ""}`}
+              onPointerMove={animations ? (e) => {
                 const el = e.currentTarget;
                 const r = el.getBoundingClientRect();
                 el.style.setProperty("--mx", `${((e.clientX - r.left) / r.width) * 100}%`);
                 el.style.setProperty("--my", `${((e.clientY - r.top) / r.height) * 100}%`);
-              }}
+              } : undefined}
             >
-              <div key={`${versionId}-${book}-${chapter}`} className="reader-stage relative max-w-2xl mx-auto">
+              <div key={`${versionId}-${book}-${chapter}`} className={`relative max-w-2xl mx-auto ${animations ? "reader-stage" : ""}`}>
                 <div className="text-center mb-10 md:mb-14">
-                  <div className="gold-rule-draw h-px w-12 bg-primary/40 mx-auto mb-5" />
+                  <div className={`h-px w-12 bg-primary/40 mx-auto mb-5 ${animations ? "gold-rule-draw" : ""}`} />
                   <p className="text-primary text-[10px] uppercase tracking-[0.3em] font-medium">
                     {bookCategory(book)}
                   </p>
-                  <h1 className="chapter-title-rise font-serif italic font-bold text-primary mt-2 text-4xl md:text-5xl">
+                  <h1 className={`font-serif italic font-bold text-primary mt-2 text-4xl md:text-5xl ${animations ? "chapter-title-rise" : ""}`}>
                     {book} <span className="not-italic">{chapter}</span>
                   </h1>
                 </div>
@@ -552,8 +552,8 @@ function Bible() {
                         <div
                           key={v.id}
                           onClick={() => setSelected(v)}
-                          style={{ animationDelay: `${delayMs}ms` }}
-                          className={`verse-reveal group relative -mx-3 md:-mx-4 rounded-md px-3 md:px-4 ${versePadY} cursor-pointer hover:bg-primary/5 ${
+                          style={animations ? { animationDelay: `${delayMs}ms` } : undefined}
+                          className={`group relative -mx-3 md:-mx-4 rounded-md px-3 md:px-4 ${versePadY} cursor-pointer hover:bg-primary/5 ${animations ? "verse-reveal" : "transition-colors"} ${
                             hl ? highlightRowClass(hl) : ""
                           } ${selected?.id === v.id ? "ring-1 ring-primary/40 bg-primary/5" : ""}`}
                         >
@@ -561,7 +561,7 @@ function Bible() {
                             {i === 0 && v.text.length > 0 && density !== "compact" && (
                               <span
                                 aria-hidden="true"
-                                className="drop-cap-flourish float-left font-bold text-primary border-r border-primary/20 mr-3 pr-3 mt-2 leading-[0.8]"
+                                className={`float-left font-bold text-primary border-r border-primary/20 mr-3 pr-3 mt-2 leading-[0.8] ${animations ? "drop-cap-flourish" : ""}`}
                                 style={{ fontSize: `${Math.round(BASE_PX * scale * 3.4)}px`, fontFamily }}
                               >
                                 {v.text.charAt(0)}
@@ -593,8 +593,9 @@ function Bible() {
                     })}
                     {verses.length > 3 && (
                       <div className="pt-8 flex justify-center">
-                        <div className="gold-rule-draw h-px w-24 bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
+                        <div className={`h-px w-24 bg-gradient-to-r from-transparent via-primary/40 to-transparent ${animations ? "gold-rule-draw" : ""}`} />
                       </div>
+
                     )}
                   </div>
                 )}
