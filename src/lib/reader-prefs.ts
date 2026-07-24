@@ -11,6 +11,7 @@ export type ReaderPrefs = {
   family: FontFamily;
   lineSpacing: LineSpacing;
   density: Density;
+  animations: boolean;
 };
 
 const KEY = "reader-prefs";
@@ -34,7 +35,9 @@ const DEFAULT: ReaderPrefs = {
   family: "serif",
   lineSpacing: "relaxed",
   density: "comfortable",
+  animations: true,
 };
+
 
 export function getReaderPrefs(): ReaderPrefs {
   if (typeof localStorage === "undefined") return DEFAULT;
