@@ -943,6 +943,31 @@ function Bible() {
             </div>
           </section>
 
+          {/* Animations */}
+          <section className="space-y-2">
+            <p className="text-xs font-semibold uppercase tracking-widest text-primary">Animations</p>
+            <div className="grid grid-cols-2 gap-1">
+              {([
+                { id: true,  label: "On",  icon: "auto_awesome" },
+                { id: false, label: "Off", icon: "motion_photos_off" },
+              ] as const).map((a) => (
+                <button
+                  key={String(a.id)}
+                  onClick={() => changeAnimations(a.id)}
+                  aria-pressed={animations === a.id}
+                  className={`flex h-11 items-center justify-center gap-1.5 rounded-md border text-sm transition-colors ${
+                    animations === a.id ? "border-primary bg-primary text-on-primary" : "border-divider-soft text-on-surface-variant hover:border-primary"
+                  }`}
+                >
+                  <Icon name={a.icon} className="text-base" />
+                  {a.label}
+                </button>
+              ))}
+            </div>
+            <p className="text-[11px] text-on-surface-variant">Turns off page turn, verse reveals, drop-cap flourish, and the pointer spotlight.</p>
+          </section>
+
+
           {/* Theme */}
           <section className="space-y-2">
             <p className="text-xs font-semibold uppercase tracking-widest text-primary">Theme</p>
