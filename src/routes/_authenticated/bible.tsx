@@ -259,14 +259,27 @@ function Bible() {
       return;
     }
     void (async () => {
-      const { data } = await supabase
-        .from("verses")
-        .select("verse, text")
-        .eq("version_id", compareId)
-        .eq("book", book)
-        .eq("chapter", chapter)
-        .order("verse");
-      setCompareVerses((data ?? []) as { verse: number; text: string }[]);
+      let rows: { verse: number; text: string }[] | null = null;
+      try {
+        const { data, error } = await supabase
+          .from("verses")
+          .select("id, book, chapter, verse, text")
+          .eq("version_id", compareId)
+          .eq("book", book)
+          .eq("chapter", chapter)
+          .order("verse");
+        if (error) throw error;
+        const full = (data ?? []) as { id: number; book: string; chapter: number; verse: number; text: string }[];
+        if (full.length) void putCachedChapter(compareId, book, chapter, full);
+        rows = full.map((v) => ({ verse: v.verse, text: v.text }));
+      } catch {
+        rows = null;
+      }
+      if (!rows || rows.length === 0) {
+        const cached = await getCachedChapter(compareId, book, chapter);
+        if (cached && cached.length) rows = cached.map((v) => ({ verse: v.verse, text: v.text }));
+      }
+      setCompareVerses(rows ?? []);
     })();
   }, [compareId, book, chapter]);
 
