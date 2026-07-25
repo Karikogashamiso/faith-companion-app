@@ -22,6 +22,7 @@ import {
   type Density,
 } from "@/lib/reader-prefs";
 import { getStoredTheme, setTheme, type Theme } from "@/lib/theme";
+import { getCachedChapter, putCachedChapter } from "@/lib/chapter-cache";
 
 // Highlight palette — stored as the color name in user_highlights.color.
 const HIGHLIGHT_COLORS = [
