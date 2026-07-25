@@ -22,6 +22,7 @@ import {
   type Density,
 } from "@/lib/reader-prefs";
 import { getStoredTheme, setTheme, type Theme } from "@/lib/theme";
+import { getCachedChapter, putCachedChapter } from "@/lib/chapter-cache";
 
 // Highlight palette — stored as the color name in user_highlights.color.
 const HIGHLIGHT_COLORS = [
@@ -207,22 +208,42 @@ function Bible() {
     setVersesLoading(true);
     setReadingPosition({ versionId, book, chapter });
     void (async () => {
-      const { data } = await supabase
-        .from("verses")
-        .select("id, book, chapter, verse, text")
-        .eq("version_id", versionId)
-        .eq("book", book)
-        .eq("chapter", chapter)
-        .order("verse");
-      setVerses((data ?? []) as Verse[]);
-      if (data?.length) {
-        const ids = data.map((v: any) => v.id);
-        const [{ data: h }, { data: n }] = await Promise.all([
-          supabase.from("user_highlights").select("verse_id, color").eq("user_id", user.id).in("verse_id", ids),
-          (supabase as any).from("user_notes").select("id, verse_id, body").eq("user_id", user.id).in("verse_id", ids),
-        ]);
-        setHighlights(new Map((h ?? []).map((x: any) => [x.verse_id, x.color || "yellow"])));
-        setNotes(new Map((n ?? []).map((x: any) => [x.verse_id, { id: x.id, body: x.body }])));
+      let rows: Verse[] | null = null;
+      try {
+        const { data, error } = await supabase
+          .from("verses")
+          .select("id, book, chapter, verse, text")
+          .eq("version_id", versionId)
+          .eq("book", book)
+          .eq("chapter", chapter)
+          .order("verse");
+        if (error) throw error;
+        rows = (data ?? []) as Verse[];
+      } catch {
+        rows = null;
+      }
+      if (!rows || rows.length === 0) {
+        // Network/offline fallback: previously opened chapters live in IndexedDB.
+        const cached = await getCachedChapter(versionId, book, chapter);
+        if (cached && cached.length) rows = cached as Verse[];
+      } else {
+        // Successful fetch — refresh the offline copy.
+        void putCachedChapter(versionId, book, chapter, rows);
+      }
+      const list = rows ?? [];
+      setVerses(list);
+      if (list.length) {
+        const ids = list.map((v) => v.id);
+        try {
+          const [{ data: h }, { data: n }] = await Promise.all([
+            supabase.from("user_highlights").select("verse_id, color").eq("user_id", user.id).in("verse_id", ids),
+            (supabase as any).from("user_notes").select("id, verse_id, body").eq("user_id", user.id).in("verse_id", ids),
+          ]);
+          setHighlights(new Map((h ?? []).map((x: any) => [x.verse_id, x.color || "yellow"])));
+          setNotes(new Map((n ?? []).map((x: any) => [x.verse_id, { id: x.id, body: x.body }])));
+        } catch {
+          // Offline — keep prior maps rather than clearing user context.
+        }
       } else {
         setHighlights(new Map());
         setNotes(new Map());
@@ -238,14 +259,27 @@ function Bible() {
       return;
     }
     void (async () => {
-      const { data } = await supabase
-        .from("verses")
-        .select("verse, text")
-        .eq("version_id", compareId)
-        .eq("book", book)
-        .eq("chapter", chapter)
-        .order("verse");
-      setCompareVerses((data ?? []) as { verse: number; text: string }[]);
+      let rows: { verse: number; text: string }[] | null = null;
+      try {
+        const { data, error } = await supabase
+          .from("verses")
+          .select("id, book, chapter, verse, text")
+          .eq("version_id", compareId)
+          .eq("book", book)
+          .eq("chapter", chapter)
+          .order("verse");
+        if (error) throw error;
+        const full = (data ?? []) as { id: number; book: string; chapter: number; verse: number; text: string }[];
+        if (full.length) void putCachedChapter(compareId, book, chapter, full);
+        rows = full.map((v) => ({ verse: v.verse, text: v.text }));
+      } catch {
+        rows = null;
+      }
+      if (!rows || rows.length === 0) {
+        const cached = await getCachedChapter(compareId, book, chapter);
+        if (cached && cached.length) rows = cached.map((v) => ({ verse: v.verse, text: v.text }));
+      }
+      setCompareVerses(rows ?? []);
     })();
   }, [compareId, book, chapter]);
 
