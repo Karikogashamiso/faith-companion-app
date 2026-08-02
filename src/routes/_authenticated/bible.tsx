@@ -1005,10 +1005,11 @@ function Bible() {
           {/* Theme */}
           <section className="space-y-2">
             <p className="text-xs font-semibold uppercase tracking-widest text-primary">Theme</p>
-            <div className="grid grid-cols-3 gap-1">
+            <div className="grid grid-cols-2 gap-1">
               {([
                 { id: "light", label: "Light", icon: "light_mode" },
                 { id: "dark", label: "Dark", icon: "dark_mode" },
+                { id: "candlelit", label: "Candlelit", icon: "local_fire_department" },
                 { id: "system", label: "System", icon: "contrast" },
               ] as const).map((t) => (
                 <button
