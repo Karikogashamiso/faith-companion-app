@@ -524,6 +524,99 @@
   }
 }
 
+/* ============================================================================
+ * READER MARKS — highlights, note chips/callouts, bookmark badges.
+ * Tinted through tokens so the Candlelit theme can re-key them to ink-on-
+ * parchment without touching component markup.
+ * ========================================================================== */
+:root {
+  --hl-yellow: #e6c364;
+  --hl-green: #7fae6e;
+  --hl-blue: #6e86c4;
+  --hl-rose: #c47e9e;
+  --hl-tint: 20%;
+  --hl-edge: 55%;
+}
+
+.theme-candlelit {
+  /* Ink-and-wax marks: deeper pigments that read on warm parchment. */
+  --hl-yellow: #d8a531;
+  --hl-green: #6f9455;
+  --hl-blue: #5a6ea8;
+  --hl-rose: #b06484;
+  --hl-tint: 34%;
+  --hl-edge: 75%;
+}
+
+.verse-hl {
+  background-color: color-mix(
+    in oklab,
+    var(--hl-color) var(--hl-tint),
+    transparent
+  );
+  box-shadow: inset 2px 0 0 0
+    color-mix(in oklab, var(--hl-color) var(--hl-edge), transparent);
+}
+
+.theme-candlelit .verse-hl {
+  /* Highlighter-pen feel: soft wash with a slightly wet lower edge. */
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--hl-color) 10%, transparent),
+    color-mix(in oklab, var(--hl-color) 26%, transparent)
+  );
+}
+
+.hl-yellow {
+  --hl-color: var(--hl-yellow);
+}
+.hl-green {
+  --hl-color: var(--hl-green);
+}
+.hl-blue {
+  --hl-color: var(--hl-blue);
+}
+.hl-rose {
+  --hl-color: var(--hl-rose);
+}
+
+/* Inline sticky-note chip on a verse. */
+.note-chip {
+  background-color: color-mix(in oklab, var(--color-primary) 15%, transparent);
+  color: var(--color-primary);
+}
+.note-chip:hover {
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+.theme-candlelit .note-chip {
+  background-color: color-mix(in oklab, var(--hl-yellow) 45%, transparent);
+  color: #4a3208;
+  box-shadow: 0 1px 2px rgba(74, 50, 8, 0.25);
+}
+
+/* Note editor callout + bookmark badge. */
+.note-callout {
+  border-radius: 0.5rem;
+  border: 1px solid color-mix(in oklab, var(--color-primary) 20%, transparent);
+  background-color: var(--color-surface-container);
+  padding: 0.75rem;
+}
+.theme-candlelit .note-callout {
+  border-color: color-mix(in oklab, var(--hl-yellow) 55%, transparent);
+  background-color: #fdf3dc;
+  box-shadow: 0 1px 0 rgba(74, 50, 8, 0.08), 0 6px 18px -14px rgba(74, 50, 8, 0.5);
+}
+
+.bookmark-badge {
+  color: var(--color-primary);
+}
+.theme-candlelit .bookmark-badge {
+  color: #8a5a12;
+}
+
+
+
 /* Google Material Symbols (outlined) — iconography. */
 .material-symbols-outlined {
   font-family: "Material Symbols Outlined";
