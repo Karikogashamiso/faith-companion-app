@@ -21,13 +21,13 @@ const TESTIMONIALS: Testimonial[] = [];
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Faith Companion — Understand the Bible. Build the habit. Never alone." },
+      { title: "Candlelit Word — Understand the Bible. Build the habit. Never alone." },
       {
         name: "description",
         content:
           "A Bible study companion that never invents Scripture. Citation-locked AI, daily plans, guided audio, real community, and gentle reminders — across web, iOS, and Android. Reading is free, forever.",
       },
-      { property: "og:title", content: "Faith Companion" },
+      { property: "og:title", content: "Candlelit Word" },
       {
         property: "og:description",
         content:
@@ -46,7 +46,7 @@ export const Route = createFileRoute("/")({
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "MobileApplication",
-          name: "Faith Companion",
+          name: "Candlelit Word",
           applicationCategory: "LifestyleApplication",
           operatingSystem: "iOS, Android, Web",
           offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
@@ -262,7 +262,7 @@ function SiteNav() {
             <Icon name="menu_book" className="text-lg" />
           </span>
           <span className="font-serif text-lg font-bold tracking-tight text-primary">
-            Faith Companion
+            Candlelit Word
           </span>
         </Link>
         <nav className="flex items-center gap-5 text-sm">
@@ -1015,7 +1015,7 @@ function SiteFooter() {
           <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-on-primary">
             <Icon name="menu_book" className="text-base" />
           </span>
-          <span className="font-serif font-bold text-primary">Faith Companion</span>
+          <span className="font-serif font-bold text-primary">Candlelit Word</span>
         </div>
         <nav className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-on-surface-variant">
           <a href="#features" className="hover:text-primary">Features</a>
@@ -1023,7 +1023,7 @@ function SiteFooter() {
           <a href="#how" className="hover:text-primary">How it works</a>
           <Link to="/auth" className="hover:text-primary">Open the app</Link>
         </nav>
-        <p className="text-xs text-on-surface-variant">© {new Date().getFullYear()} Faith Companion</p>
+        <p className="text-xs text-on-surface-variant">© {new Date().getFullYear()} Candlelit Word</p>
       </div>
     </footer>
   );

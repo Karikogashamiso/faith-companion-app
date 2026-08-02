@@ -8,7 +8,7 @@ import { Icon } from "@/components/app/icon";
 import { Button, Card, Chip, EmptyState, ScreenTitle, Skeleton } from "@/components/app/ui";
 
 export const Route = createFileRoute("/_authenticated/admin/audio")({
-  head: () => ({ meta: [{ title: "Audio admin · Faith Companion" }] }),
+  head: () => ({ meta: [{ title: "Audio admin · Candlelit Word" }] }),
   component: AudioAdmin,
 });
 

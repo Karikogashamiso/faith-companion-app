@@ -17,7 +17,7 @@ import { usePush } from "@/lib/use-push";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/reminders")({
-  head: () => ({ meta: [{ title: "Reminders · Faith Companion" }] }),
+  head: () => ({ meta: [{ title: "Reminders · Candlelit Word" }] }),
   component: Reminders,
 });
 
@@ -195,7 +195,7 @@ function Reminders() {
               <p className="text-xs text-on-surface-variant">
                 {push.subscribed
                   ? "On — reminders reach you even when the app is closed."
-                  : "Get reminders even when Faith Companion is closed."}
+                  : "Get reminders even when Candlelit Word is closed."}
               </p>
             </div>
             <Button

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Dependency-free brand asset generator (no canvas/sharp). Rasterizes the
- * Faith Companion mark — a candle-gold open book on warm-midnight ink — and
+ * Candlelit Word mark — a candle-gold open book on warm-midnight ink — and
  * encodes PNGs with node:zlib. Produces PWA icons, the Apple touch icon, and a
  * social/OG card.
  *

@@ -15,7 +15,7 @@ import {
 } from "@/components/app/ui";
 
 export const Route = createFileRoute("/_authenticated/wall")({
-  head: () => ({ meta: [{ title: "Prayer Wall · Faith Companion" }] }),
+  head: () => ({ meta: [{ title: "Prayer Wall · Candlelit Word" }] }),
   component: Wall,
 });
 

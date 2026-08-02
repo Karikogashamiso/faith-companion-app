@@ -9,7 +9,7 @@ import { EmptyState } from "@/components/app/ui";
 export const Route = createFileRoute(
   "/_authenticated/groups/$groupId/requests/$requestId",
 )({
-  head: () => ({ meta: [{ title: "Prayer request · Faith Companion" }] }),
+  head: () => ({ meta: [{ title: "Prayer request · Candlelit Word" }] }),
   component: RequestDetail,
 });
 

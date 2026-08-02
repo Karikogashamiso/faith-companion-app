@@ -74,7 +74,7 @@ export function reminderMessage(r: { kind: string; label: string }): {
   if (r.kind === "verse") {
     return {
       title: "Today's verse is ready",
-      body: "Open Faith Companion for today's Scripture.",
+      body: "Open Candlelit Word for today's Scripture.",
       url: "/home",
     };
   }

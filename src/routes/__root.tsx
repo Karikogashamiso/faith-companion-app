@@ -83,14 +83,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
-      { name: "apple-mobile-web-app-title", content: "Faith Companion" },
-      { title: "Faith Companion" },
+      { name: "apple-mobile-web-app-title", content: "Candlelit Word" },
+      { title: "Candlelit Word" },
       {
         name: "description",
         content:
           "Understand the Bible, build a daily habit, and never feel alone in it.",
       },
-      { property: "og:title", content: "Faith Companion" },
+      { property: "og:title", content: "Candlelit Word" },
       {
         property: "og:description",
         content:

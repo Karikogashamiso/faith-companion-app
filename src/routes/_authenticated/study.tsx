@@ -21,7 +21,7 @@ type Message =
     };
 
 export const Route = createFileRoute("/_authenticated/study")({
-  head: () => ({ meta: [{ title: "Study · Faith Companion" }] }),
+  head: () => ({ meta: [{ title: "Study · Candlelit Word" }] }),
   beforeLoad: async () => {
     const { data: userData } = await supabase.auth.getUser();
     if (!userData.user) return;

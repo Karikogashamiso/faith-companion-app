@@ -32,7 +32,7 @@ describe("web push aes128gcm round-trip", () => {
 
   it("recovers a JSON notification payload", () => {
     const sub = makeSubscription();
-    const payload = JSON.stringify({ title: "Today's verse is ready", body: "Open Faith Companion.", url: "/home" });
+    const payload = JSON.stringify({ title: "Today's verse is ready", body: "Open Candlelit Word.", url: "/home" });
     const body = encryptPayload(Buffer.from(payload, "utf8"), sub.p256dh, sub.auth);
     expect(decryptPayload(body, sub.uaPrivate, sub.p256dh, sub.auth).toString("utf8")).toBe(payload);
   });

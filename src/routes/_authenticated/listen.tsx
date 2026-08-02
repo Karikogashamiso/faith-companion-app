@@ -16,7 +16,7 @@ import {
 } from "@/components/app/ui";
 
 export const Route = createFileRoute("/_authenticated/listen")({
-  head: () => ({ meta: [{ title: "Listen · Faith Companion" }] }),
+  head: () => ({ meta: [{ title: "Listen · Candlelit Word" }] }),
   component: Listen,
 });
 
@@ -336,8 +336,8 @@ function Player({
     const ms = navigator.mediaSession;
     ms.metadata = new MediaMetadata({
       title: track.title,
-      artist: track.narrator ?? "Faith Companion",
-      album: "Faith Companion",
+      artist: track.narrator ?? "Candlelit Word",
+      album: "Candlelit Word",
       artwork: [
         { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
         { src: "/icon-512.png", sizes: "512x512", type: "image/png" },

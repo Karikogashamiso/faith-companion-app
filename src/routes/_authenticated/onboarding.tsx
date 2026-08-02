@@ -74,7 +74,7 @@ const GOAL_PHRASE: Record<string, string> = {
 // Route
 // ---------------------------------------------------------------------------
 export const Route = createFileRoute("/_authenticated/onboarding")({
-  head: () => ({ meta: [{ title: "Welcome · Faith Companion" }] }),
+  head: () => ({ meta: [{ title: "Welcome · Candlelit Word" }] }),
   component: Onboarding,
 });
 

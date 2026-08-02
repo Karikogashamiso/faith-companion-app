@@ -10,7 +10,7 @@ npm dependency**, matching the dependency-free style of the RevenueCat webhook.
 
 ## 1. Create the products & prices in Stripe
 
-In the Stripe dashboard create **one product** ("Faith Companion") with **three
+In the Stripe dashboard create **one product** ("Candlelit Word") with **three
 recurring prices**:
 
 | Plan | Interval | Suggested price |

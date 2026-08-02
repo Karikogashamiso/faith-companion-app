@@ -8,7 +8,7 @@ export const Route = createFileRoute("/auth")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Sign in · Faith Companion" },
+      { title: "Sign in · Candlelit Word" },
       { name: "description", content: "Sign in or create your account." },
     ],
   }),

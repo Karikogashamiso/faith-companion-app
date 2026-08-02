@@ -31,7 +31,7 @@ import {
 } from "@/lib/reading-position";
 
 export const Route = createFileRoute("/_authenticated/home")({
-  head: () => ({ meta: [{ title: "Today · Faith Companion" }] }),
+  head: () => ({ meta: [{ title: "Today · Candlelit Word" }] }),
   component: Home,
 });
 

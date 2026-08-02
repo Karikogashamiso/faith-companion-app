@@ -12,7 +12,7 @@ import {
 } from "@/components/app/ui";
 
 export const Route = createFileRoute("/_authenticated/saved")({
-  head: () => ({ meta: [{ title: "Saved · Faith Companion" }] }),
+  head: () => ({ meta: [{ title: "Saved · Candlelit Word" }] }),
   component: Saved,
 });
 
