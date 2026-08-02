@@ -26,10 +26,10 @@ import { getCachedChapter, putCachedChapter } from "@/lib/chapter-cache";
 
 // Highlight palette — stored as the color name in user_highlights.color.
 const HIGHLIGHT_COLORS = [
-  { key: "yellow", swatch: "bg-[#e6c364]", row: "bg-[#e6c364]/20" },
-  { key: "green", swatch: "bg-[#7fae6e]", row: "bg-[#7fae6e]/20" },
-  { key: "blue", swatch: "bg-[#6e86c4]", row: "bg-[#6e86c4]/20" },
-  { key: "rose", swatch: "bg-[#c47e9e]", row: "bg-[#c47e9e]/20" },
+  { key: "yellow", swatch: "bg-[#e6c364]", row: "verse-hl hl-yellow" },
+  { key: "green", swatch: "bg-[#7fae6e]", row: "verse-hl hl-green" },
+  { key: "blue", swatch: "bg-[#6e86c4]", row: "verse-hl hl-blue" },
+  { key: "rose", swatch: "bg-[#c47e9e]", row: "verse-hl hl-rose" },
 ] as const;
 
 function highlightRowClass(color: string | undefined): string {
@@ -608,7 +608,7 @@ function Bible() {
                                 type="button"
                                 aria-label={`Open note on verse ${v.verse}`}
                                 onClick={(e) => { e.stopPropagation(); setSelected(v); }}
-                                className="ml-1.5 inline-flex h-4 w-4 items-center translate-y-[-1px] justify-center rounded-full bg-primary/15 text-primary hover:bg-primary hover:text-on-primary transition-colors align-middle"
+                                className="note-chip ml-1.5 inline-flex h-4 w-4 items-center translate-y-[-1px] justify-center rounded-full transition-colors align-middle"
                               >
                                 <Icon name="sticky_note_2" className="text-[11px]" />
                               </button>
@@ -806,14 +806,14 @@ function Bible() {
             </div>
 
             {/* Personal note (per translation — verses are version-scoped) */}
-            <div className="space-y-2 border-t border-divider-soft pt-3">
+            <div className="note-callout space-y-2">
               <div className="flex items-center justify-between">
                 <p className="text-xs font-semibold uppercase tracking-wide text-on-surface-variant flex items-center gap-1.5">
-                  <Icon name="sticky_note_2" className="text-sm" /> My note
+                  <Icon name="sticky_note_2" className="text-sm bookmark-badge" /> My note
                   <span className="text-[10px] font-normal text-on-surface-variant/70">· {activeAbbr}</span>
                 </p>
                 {notes.has(selected.id) && (
-                  <span className="text-[10px] text-primary/70 uppercase tracking-wider">Saved</span>
+                  <span className="bookmark-badge text-[10px] uppercase tracking-wider opacity-80">Saved</span>
                 )}
               </div>
               <textarea
