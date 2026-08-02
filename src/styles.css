@@ -277,6 +277,100 @@
   --sidebar-ring: #e6c364;
 }
 
+/* ============================================================================
+ * CANDLELIT — parchment lit by candle flame. Warm beeswax page, ember gold,
+ * ink-brown type. The signature Candlelit Word reading theme.
+ * ========================================================================== */
+.theme-candlelit {
+  --primary: #a9741f;
+  --primary-foreground: #fff6e2;
+  --navy-deep: #efe0c2;
+  --primary-container: #f2d79c;
+  --on-primary-container: #4a3208;
+  --on-primary: #fff6e2;
+
+  --background: #f7ecd7;
+  --scripture-cream: #fbf3e2;
+  --card: #fbf3e2;
+  --card-foreground: #2f2410;
+  --popover: #fdf7ea;
+  --popover-foreground: #2f2410;
+  --surface-container-lowest: #fffaf0;
+  --surface-container-low: #fbf3e2;
+  --surface-container: #f4e7cd;
+  --surface-container-high: #eeddbd;
+  --surface-container-highest: #e6d2ad;
+  --surface-bright: #fffaf0;
+  --surface-variant: #e6d2ad;
+
+  --wood-warm: #a9741f;
+  --secondary-container: #e3d7f0;
+  --on-secondary-container: #3f3459;
+
+  --crisis-blue: #4b4b7a;
+  --accent-soft: #f2e2c4;
+
+  --foreground: #2f2410;
+  --on-surface: #2f2410;
+  --on-surface-variant: #5c4a2c;
+  --outline: #8d7854;
+  --outline-variant: #d8c49c;
+  --divider-soft: #ddc9a3;
+
+  --secondary: #4b4b7a;
+  --secondary-foreground: #ffffff;
+  --muted: #f2e6cf;
+  --muted-foreground: #5c4a2c;
+  --accent: #f2d79c;
+  --accent-foreground: #4a3208;
+  --border: #ddc9a3;
+  --input: #e6d2ad;
+  --ring: #a9741f;
+
+  --destructive: #9c2c1c;
+  --destructive-foreground: #fff6e2;
+
+  --chart-1: #a9741f;
+  --chart-2: #4b4b7a;
+  --chart-3: #7a6237;
+  --chart-4: #c9a84c;
+  --chart-5: #6b5320;
+
+  --sidebar: #f2e6cf;
+  --sidebar-foreground: #2f2410;
+  --sidebar-primary: #a9741f;
+  --sidebar-primary-foreground: #fff6e2;
+  --sidebar-accent: #fbf3e2;
+  --sidebar-accent-foreground: #2f2410;
+  --sidebar-border: #ddc9a3;
+  --sidebar-ring: #a9741f;
+}
+
+/* Warmer candle bloom over the parchment page, and serif type in the reader
+   so scripture reads like a printed prayer book. */
+.theme-candlelit body {
+  background-image:
+    radial-gradient(
+      ellipse 70% 45% at 50% -8%,
+      color-mix(in oklab, #f6c66a 42%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      ellipse 100% 70% at 50% 110%,
+      color-mix(in oklab, #b98a33 16%, transparent),
+      transparent 70%
+    );
+}
+
+.theme-candlelit h1,
+.theme-candlelit h2,
+.theme-candlelit h3 {
+  font-family: "Libre Baskerville", Georgia, "Times New Roman", serif;
+  letter-spacing: 0.005em;
+}
+
+
+
 
 @layer base {
   * {

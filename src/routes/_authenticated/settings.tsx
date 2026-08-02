@@ -15,6 +15,7 @@ type Tradition = Database["public"]["Enums"]["tradition"];
 const THEME_OPTIONS: { value: Theme; label: string; icon: string }[] = [
   { value: "light", label: "Light", icon: "light_mode" },
   { value: "dark", label: "Dark", icon: "dark_mode" },
+  { value: "candlelit", label: "Candlelit", icon: "local_fire_department" },
   { value: "system", label: "System", icon: "contrast" },
 ];
 
@@ -24,7 +25,7 @@ function AppearanceToggle() {
     <div
       role="radiogroup"
       aria-label="Appearance"
-      className="grid grid-cols-3 gap-1 rounded-lg border border-divider-soft bg-card p-1"
+      className="grid grid-cols-2 gap-1 rounded-lg border border-divider-soft bg-card p-1"
     >
       {THEME_OPTIONS.map((o) => {
         const active = theme === o.value;
