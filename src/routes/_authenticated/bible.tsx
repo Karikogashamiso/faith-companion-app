@@ -44,7 +44,7 @@ const NT_BOOKS = ["Matthew","Mark","Luke","John","Acts","Romans","1 Corinthians"
 export const Route = createFileRoute("/_authenticated/bible")({
   head: () => ({
     meta: [
-      { title: "Bible · Faith Companion" },
+      { title: "Bible · Candlelit Word" },
       { name: "description", content: "Read the Bible in 8 translations with parallel compare, highlights, and study tools — designed like an illuminated manuscript." },
     ],
   }),

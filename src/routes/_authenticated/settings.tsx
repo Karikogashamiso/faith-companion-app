@@ -67,7 +67,7 @@ const TRADITION_LABELS: Record<Tradition, string> = {
 };
 
 export const Route = createFileRoute("/_authenticated/settings")({
-  head: () => ({ meta: [{ title: "Settings · Faith Companion" }] }),
+  head: () => ({ meta: [{ title: "Settings · Candlelit Word" }] }),
   component: Settings,
 });
 

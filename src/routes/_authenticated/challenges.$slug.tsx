@@ -8,7 +8,7 @@ import { Button, Card, Chip, EmptyState, Skeleton } from "@/components/app/ui";
 import { challengeProgress } from "@/lib/challenge";
 
 export const Route = createFileRoute("/_authenticated/challenges/$slug")({
-  head: () => ({ meta: [{ title: "Challenge · Faith Companion" }] }),
+  head: () => ({ meta: [{ title: "Challenge · Candlelit Word" }] }),
   component: ChallengeDetail,
 });
 

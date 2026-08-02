@@ -7,7 +7,7 @@ import { Icon } from "@/components/app/icon";
 import { Avatar, Button, Card, Chip, EmptyState, Textarea } from "@/components/app/ui";
 
 export const Route = createFileRoute("/_authenticated/groups/$groupId")({
-  head: () => ({ meta: [{ title: "Group · Faith Companion" }] }),
+  head: () => ({ meta: [{ title: "Group · Candlelit Word" }] }),
   component: GroupHome,
 });
 

@@ -35,6 +35,6 @@ test("manifest is valid JSON with icons", async ({ request }) => {
   const res = await request.get("/manifest.json");
   expect(res.ok()).toBeTruthy();
   const json = await res.json();
-  expect(json.name).toContain("Faith Companion");
+  expect(json.name).toContain("Candlelit Word");
   expect(Array.isArray(json.icons)).toBeTruthy();
 });

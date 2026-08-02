@@ -7,7 +7,7 @@ import { Icon } from "@/components/app/icon";
 import { Card, Chip, EmptyState, ScreenTitle, Skeleton } from "@/components/app/ui";
 
 export const Route = createFileRoute("/_authenticated/admin")({
-  head: () => ({ meta: [{ title: "Admin · Faith Companion" }] }),
+  head: () => ({ meta: [{ title: "Admin · Candlelit Word" }] }),
   component: Admin,
 });
 

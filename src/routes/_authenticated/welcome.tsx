@@ -20,7 +20,7 @@ type Tradition = Database["public"]["Enums"]["tradition"];
  */
 
 export const Route = createFileRoute("/_authenticated/welcome")({
-  head: () => ({ meta: [{ title: "Welcome · Faith Companion" }] }),
+  head: () => ({ meta: [{ title: "Welcome · Candlelit Word" }] }),
   validateSearch: (search: Record<string, unknown>) => {
     const raw = Number(search.step);
     const step = Number.isFinite(raw) ? Math.max(0, Math.min(2, Math.trunc(raw))) : undefined;

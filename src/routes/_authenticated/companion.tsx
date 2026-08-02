@@ -19,7 +19,7 @@ type PlanId =
 
 const MOBILE_FALLBACK = {
   description:
-    "Subscriptions are managed in the Faith Companion app — download it from the App Store or Google Play to start your plan.",
+    "Subscriptions are managed in the Candlelit Word app — download it from the App Store or Google Play to start your plan.",
 };
 
 export const Route = createFileRoute("/_authenticated/companion")({
@@ -37,7 +37,7 @@ export const Route = createFileRoute("/_authenticated/companion")({
   },
   head: () => ({
     meta: [
-      { title: "Companion · Faith Companion" },
+      { title: "Companion · Candlelit Word" },
       {
         name: "description",
         content:

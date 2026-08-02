@@ -1,6 +1,6 @@
 {
   "appId": "app.faithcompanion",
-  "appName": "Faith Companion",
+  "appName": "Candlelit Word",
   "webDir": "dist",
   "server": {
     "androidScheme": "https"

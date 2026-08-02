@@ -10,7 +10,7 @@ type NavItem = {
   icon: string;
 };
 
-// Faith Companion bottom rail — Today / Library / Journal / Community.
+// Candlelit Word bottom rail — Today / Library / Journal / Community.
 const NAV: NavItem[] = [
   { to: "/home", label: "Today", icon: "auto_stories" },
   { to: "/bible", label: "Library", icon: "menu_book" },
@@ -20,7 +20,7 @@ const NAV: NavItem[] = [
 
 /**
  * The standard authenticated chrome: a glassy top app bar and a bottom
- * navigation rail in the Sanctuary / Faith Companion style. Content is
+ * navigation rail in the Sanctuary / Candlelit Word style. Content is
  * constrained to a 720px "reading width" column on larger screens. The
  * fixed candle-vignette warms the top of every page.
  */
@@ -60,7 +60,7 @@ export function AppShell({
           </Link>
 
           <h1 className="font-serif text-2xl font-bold text-primary">
-            {title ?? "Faith Companion"}
+            {title ?? "Candlelit Word"}
           </h1>
 
           <div className="flex items-center gap-2">

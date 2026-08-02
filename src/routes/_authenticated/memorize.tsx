@@ -23,7 +23,7 @@ import {
 import { todayLocalISO } from "@/lib/streak";
 
 export const Route = createFileRoute("/_authenticated/memorize")({
-  head: () => ({ meta: [{ title: "Memorize · Faith Companion" }] }),
+  head: () => ({ meta: [{ title: "Memorize · Candlelit Word" }] }),
   component: Memorize,
 });
 

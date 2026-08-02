@@ -1,4 +1,4 @@
-/* Faith Companion service worker — Web Push + conservative offline support.
+/* Candlelit Word service worker — Web Push + conservative offline support.
    We cache the app shell and hashed static assets for fast/offline loads, but
    NEVER cache API or Supabase responses (auth/per-user data). */
 
@@ -71,10 +71,10 @@ self.addEventListener("push", (event) => {
   try {
     data = event.data ? event.data.json() : {};
   } catch (_e) {
-    data = { title: "Faith Companion", body: event.data ? event.data.text() : "" };
+    data = { title: "Candlelit Word", body: event.data ? event.data.text() : "" };
   }
 
-  const title = data.title || "Faith Companion";
+  const title = data.title || "Candlelit Word";
   const options = {
     body: data.body || "",
     tag: data.tag,

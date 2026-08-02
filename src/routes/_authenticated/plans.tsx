@@ -16,7 +16,7 @@ import {
 } from "@/components/app/ui";
 
 export const Route = createFileRoute("/_authenticated/plans")({
-  head: () => ({ meta: [{ title: "Reading plans · Faith Companion" }] }),
+  head: () => ({ meta: [{ title: "Reading plans · Candlelit Word" }] }),
   component: Plans,
 });
 

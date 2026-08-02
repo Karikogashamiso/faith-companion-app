@@ -11,7 +11,7 @@ import { Button, Card, Chip, EmptyState, ScreenTitle, Skeleton } from "@/compone
 import { VerseImageSheet } from "@/components/app/verse-image";
 
 export const Route = createFileRoute("/_authenticated/feelings")({
-  head: () => ({ meta: [{ title: "How are you feeling? · Faith Companion" }] }),
+  head: () => ({ meta: [{ title: "How are you feeling? · Candlelit Word" }] }),
   component: Feelings,
 });
 
