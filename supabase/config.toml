@@ -22,3 +22,6 @@ verify_jwt = false
 
 [functions.related-verses]
 verify_jwt = false
+
+[functions.embed-verses]
+verify_jwt = false

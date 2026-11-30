@@ -31,10 +31,18 @@ verse in batches of 500 (idempotent — safe to re-run).
 ### 3. Backfill embeddings (enables semantic search)
 
 Until embeddings exist, AI retrieval falls back to full-text search. Generate
-them with the in-app admin job `embedVerses`
-(`src/lib/ai-study.functions.ts`), called in batches until it returns
-`{ done: true }`. The caller must hold the `admin` role and `LOVABLE_API_KEY`
-must be configured.
+them with the admin Edge Function `embed-verses`, driven by
+`scripts/embed-verses.ts` until it reports done (resumable; run one copy at a
+time). The account must hold the `admin` role and the AI provider secrets must
+be set on the functions (`supabase/functions/README.md`):
+
+```bash
+SUPABASE_URL=... SUPABASE_PUBLISHABLE_KEY=... ADMIN_EMAIL=... ADMIN_PASSWORD=... \
+  bun scripts/embed-verses.ts --version <bible_versions.id> --batch 100
+```
+
+Leave out `--version` to embed every translation. The study assistant and
+meaning search retrieve from `WEB`, so embed that one first.
 
 > The same script works for any additional public-domain translation; for
 > licensed translations (NIV, ESV, …) confirm distribution rights first and set

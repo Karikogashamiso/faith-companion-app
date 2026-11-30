@@ -23,9 +23,9 @@
  *   "Psalms", "Song of Songs" → "Song of Solomon", "1 Cor" → "1 Corinthians").
  *
  * AFTER RUNNING
- *   Generate embeddings for semantic retrieval by invoking the in-app admin
- *   job `embedVerses` (see src/lib/ai-study.functions.ts) in batches until it
- *   reports done. Until then, retrieval falls back to full-text search.
+ *   Generate embeddings for semantic retrieval with scripts/embed-verses.ts
+ *   (admin Edge Function `embed-verses`) until it reports done. Until then,
+ *   retrieval falls back to full-text search.
  */
 
 import { createClient } from "@supabase/supabase-js";
@@ -168,7 +168,7 @@ async function main() {
     process.stdout.write(`\rUpserted ${done}/${rows.length}`);
   }
   process.stdout.write("\n");
-  console.log("Done. Next: run the in-app admin `embedVerses` job to backfill embeddings.");
+  console.log("Done. Next: run scripts/embed-verses.ts to backfill embeddings.");
 }
 
 main().catch((err) => {
