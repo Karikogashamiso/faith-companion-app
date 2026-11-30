@@ -36,7 +36,6 @@ import { Route as AuthenticatedChallengesRouteImport } from './routes/_authentic
 import { Route as AuthenticatedBibleRouteImport } from './routes/_authenticated/bible'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as ApiPublicTrackRouteImport } from './routes/api/public/track'
-import { Route as ApiCronPushDueRouteImport } from './routes/api/cron/push-due'
 import { Route as AuthenticatedGroupsGroupIdRouteImport } from './routes/_authenticated/groups.$groupId'
 import { Route as AuthenticatedChallengesSlugRouteImport } from './routes/_authenticated/challenges.$slug'
 import { Route as AuthenticatedAdminAudioRouteImport } from './routes/_authenticated/admin.audio'
@@ -180,11 +179,6 @@ const ApiPublicTrackRoute = ApiPublicTrackRouteImport.update({
   path: '/api/public/track',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiCronPushDueRoute = ApiCronPushDueRouteImport.update({
-  id: '/api/cron/push-due',
-  path: '/api/cron/push-due',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AuthenticatedGroupsGroupIdRoute =
   AuthenticatedGroupsGroupIdRouteImport.update({
     id: '/$groupId',
@@ -260,7 +254,6 @@ export interface FileRoutesByFullPath {
   '/admin/audio': typeof AuthenticatedAdminAudioRoute
   '/challenges/$slug': typeof AuthenticatedChallengesSlugRoute
   '/groups/$groupId': typeof AuthenticatedGroupsGroupIdRouteWithChildren
-  '/api/cron/push-due': typeof ApiCronPushDueRoute
   '/api/public/track': typeof ApiPublicTrackRoute
   '/api/public/demo/ask': typeof ApiPublicDemoAskRoute
   '/api/public/hooks/revenuecat': typeof ApiPublicHooksRevenuecatRoute
@@ -297,7 +290,6 @@ export interface FileRoutesByTo {
   '/admin/audio': typeof AuthenticatedAdminAudioRoute
   '/challenges/$slug': typeof AuthenticatedChallengesSlugRoute
   '/groups/$groupId': typeof AuthenticatedGroupsGroupIdRouteWithChildren
-  '/api/cron/push-due': typeof ApiCronPushDueRoute
   '/api/public/track': typeof ApiPublicTrackRoute
   '/api/public/demo/ask': typeof ApiPublicDemoAskRoute
   '/api/public/hooks/revenuecat': typeof ApiPublicHooksRevenuecatRoute
@@ -336,7 +328,6 @@ export interface FileRoutesById {
   '/_authenticated/admin/audio': typeof AuthenticatedAdminAudioRoute
   '/_authenticated/challenges/$slug': typeof AuthenticatedChallengesSlugRoute
   '/_authenticated/groups/$groupId': typeof AuthenticatedGroupsGroupIdRouteWithChildren
-  '/api/cron/push-due': typeof ApiCronPushDueRoute
   '/api/public/track': typeof ApiPublicTrackRoute
   '/api/public/demo/ask': typeof ApiPublicDemoAskRoute
   '/api/public/hooks/revenuecat': typeof ApiPublicHooksRevenuecatRoute
@@ -375,7 +366,6 @@ export interface FileRouteTypes {
     | '/admin/audio'
     | '/challenges/$slug'
     | '/groups/$groupId'
-    | '/api/cron/push-due'
     | '/api/public/track'
     | '/api/public/demo/ask'
     | '/api/public/hooks/revenuecat'
@@ -412,7 +402,6 @@ export interface FileRouteTypes {
     | '/admin/audio'
     | '/challenges/$slug'
     | '/groups/$groupId'
-    | '/api/cron/push-due'
     | '/api/public/track'
     | '/api/public/demo/ask'
     | '/api/public/hooks/revenuecat'
@@ -450,7 +439,6 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/audio'
     | '/_authenticated/challenges/$slug'
     | '/_authenticated/groups/$groupId'
-    | '/api/cron/push-due'
     | '/api/public/track'
     | '/api/public/demo/ask'
     | '/api/public/hooks/revenuecat'
@@ -465,7 +453,6 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
-  ApiCronPushDueRoute: typeof ApiCronPushDueRoute
   ApiPublicTrackRoute: typeof ApiPublicTrackRoute
   ApiPublicDemoAskRoute: typeof ApiPublicDemoAskRoute
   ApiPublicHooksRevenuecatRoute: typeof ApiPublicHooksRevenuecatRoute
@@ -664,13 +651,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicTrackRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/cron/push-due': {
-      id: '/api/cron/push-due'
-      path: '/api/cron/push-due'
-      fullPath: '/api/cron/push-due'
-      preLoaderRoute: typeof ApiCronPushDueRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/_authenticated/groups/$groupId': {
       id: '/_authenticated/groups/$groupId'
       path: '/$groupId'
@@ -838,7 +818,6 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
-  ApiCronPushDueRoute: ApiCronPushDueRoute,
   ApiPublicTrackRoute: ApiPublicTrackRoute,
   ApiPublicDemoAskRoute: ApiPublicDemoAskRoute,
   ApiPublicHooksRevenuecatRoute: ApiPublicHooksRevenuecatRoute,

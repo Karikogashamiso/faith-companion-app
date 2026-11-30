@@ -1,18 +1,7 @@
-# Operations: reminder cron + audio library
+# Operations: audio library
 
-## Automatic reminder push (GitHub Actions)
-
-`.github/workflows/push-reminders.yml` calls `/api/cron/push-due` every ~5
-minutes so closed-app reminders go out without a manual trigger.
-
-Set two repo secrets (Settings → Secrets and variables → Actions):
-
-- `APP_URL` — your deployment origin, e.g. `https://your-project.lovable.app`
-- `CRON_SECRET` — the same value as the app's `CRON_SECRET` env var
-
-You can also run it on demand from the Actions tab (workflow_dispatch). Prefer a
-different scheduler? Any cron that POSTs to `/api/cron/push-due` with the bearer
-secret works (cron-job.org, Supabase pg_cron + pg_net, etc.).
+Reminders have no server-side delivery: the app shows them while it is open, and the
+mobile app will schedule them as local notifications on the device.
 
 ## Audio library (premium content — the main paywalled asset)
 
