@@ -10,3 +10,6 @@ verify_jwt = false
 
 [functions.flag-answer]
 verify_jwt = false
+
+[functions.daily-devotional]
+verify_jwt = false

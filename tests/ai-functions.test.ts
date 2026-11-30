@@ -5,6 +5,7 @@ import {
   parseEmbeddingResponse,
 } from "../supabase/functions/_shared/ai-provider.ts";
 import { historyMessages } from "../supabase/functions/ask-study/history.ts";
+import { parseDevotional } from "../supabase/functions/daily-devotional/parse.ts";
 
 describe("parseChatResponse", () => {
   it("returns the first choice's text and finish reason", () => {
@@ -69,5 +70,19 @@ describe("historyMessages", () => {
   it("clips long messages", () => {
     const [, answer] = historyMessages([{ question: "q", answer: "x".repeat(50) }], 10);
     expect(answer.content).toBe(`${"x".repeat(10)}…`);
+  });
+});
+
+describe("parseDevotional", () => {
+  it("splits reflection and prayer", () => {
+    expect(parseDevotional("REFLECTION: You are held.\nPRAYER: Hold me, Lord.")).toEqual({
+      reflection: "You are held.",
+      prayer: "Hold me, Lord.",
+    });
+  });
+
+  it("returns null when a part is missing", () => {
+    expect(parseDevotional("REFLECTION: only this")).toBeNull();
+    expect(parseDevotional("Some free text")).toBeNull();
   });
 });

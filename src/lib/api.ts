@@ -5,7 +5,11 @@ import { ApiError, apiErrorFromBody } from "./api-error";
 export { ApiError, apiErrorMessage } from "./api-error";
 
 /** Edge Functions the app calls (supabase/functions/<name>). */
-export type FunctionName = "delete-account" | "ask-study" | "flag-answer";
+export type FunctionName =
+  | "delete-account"
+  | "ask-study"
+  | "flag-answer"
+  | "daily-devotional";
 
 type CallOptions = {
   /** Send the signed-in user's token (default). Public functions pass false. */

@@ -1,9 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { dailyDevotional } from "@/lib/ai-study.functions";
+import { ApiError, callFunction } from "@/lib/api";
 import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
 import { Constellation } from "@/components/app/constellation";
@@ -157,7 +156,6 @@ function Home() {
   }, []);
 
 
-  const devotionalFn = useServerFn(dailyDevotional);
   const [devo, setDevo] = useState<{
     reflection: string;
     prayer: string;
@@ -176,16 +174,21 @@ function Home() {
     setDevoLoading(true);
     void (async () => {
       try {
-        const r = await devotionalFn();
-        if (!cancelled && r && !r.disabled) {
+        const r = await callFunction<{ verseRef: string; reflection: string; prayer: string }>(
+          "daily-devotional",
+        );
+        if (!cancelled) {
           setDevo({
             reflection: r.reflection,
             prayer: r.prayer,
-            verse_ref: r.verse_ref,
+            verse_ref: r.verseRef,
           });
         }
-      } catch {
-        /* devotional is a bonus — never block the page */
+      } catch (err) {
+        // The devotional is a bonus: never block the page. AI off, unavailable or
+        // over the daily limit simply hides it.
+        const code = err instanceof ApiError ? err.code : null;
+        if (!code?.startsWith("ai_")) console.error("[home] devotional failed", err);
       } finally {
         if (!cancelled) setDevoLoading(false);
       }
