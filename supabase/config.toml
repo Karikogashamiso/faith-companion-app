@@ -7,3 +7,6 @@ verify_jwt = false
 
 [functions.ask-study]
 verify_jwt = false
+
+[functions.flag-answer]
+verify_jwt = false

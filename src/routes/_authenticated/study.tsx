@@ -1,8 +1,6 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { flagAnswer } from "@/lib/ai-study.functions";
 import { ApiError, apiErrorMessage, callFunction } from "@/lib/api";
 import { supabase } from "@/integrations/supabase/client";
 import { useEntitlement } from "@/hooks/use-entitlement";
@@ -65,7 +63,6 @@ const SUGGESTIONS = [
 ];
 
 function StudyPage() {
-  const flagFn = useServerFn(flagAnswer);
   const { q: initialQ } = Route.useSearch();
   const { entitlement, aiUsedToday, aiDailyLimit, reload } = useEntitlement();
   const isCompanion = entitlement?.isCompanion ?? false;
@@ -287,18 +284,7 @@ function StudyPage() {
                       </p>
                     )}
                     {/* Human-in-the-loop: let the reader flag a bad answer. */}
-                    {msg.candidates.length > 0 && (
-                      <FlagAnswer
-                        flagFn={flagFn}
-                        question={
-                          history[i - 1]?.role === "user"
-                            ? (history[i - 1] as { text: string }).text
-                            : ""
-                        }
-                        answer={msg.text}
-                        candidates={msg.candidates}
-                      />
-                    )}
+                    {msg.logId && <FlagAnswer logId={msg.logId} />}
                   </div>
                 </div>
               </div>
@@ -375,40 +361,25 @@ function StudyPage() {
   );
 }
 
-function FlagAnswer({
-  flagFn,
-  question,
-  answer,
-  candidates,
-}: {
-  flagFn: ReturnType<typeof useServerFn<typeof flagAnswer>>;
-  question: string;
-  answer: string;
-  candidates: Candidate[];
-}) {
+function FlagAnswer({ logId }: { logId: string }) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
+  const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
 
   async function submit() {
+    setSending(true);
     try {
-      await flagFn({
-        data: {
-          question,
-          answer,
-          reason: reason.trim() || undefined,
-          refs: candidates.map((c) => ({
-            book: c.book,
-            chapter: c.chapter,
-            verse: c.verse,
-          })),
-        },
-      });
-    } catch {
-      /* flagging should never block the reader */
-    } finally {
+      // The server takes the question and answer from its own log row.
+      const text = reason.trim();
+      await callFunction("flag-answer", { logId, ...(text ? { reason: text } : {}) });
       setDone(true);
       setOpen(false);
+    } catch (err) {
+      console.error("[study] report failed", err);
+      toast.error(apiErrorMessage(err));
+    } finally {
+      setSending(false);
     }
   }
 
@@ -446,7 +417,8 @@ function FlagAnswer({
       <div className="flex gap-2">
         <button
           onClick={submit}
-          className="h-8 rounded-lg bg-primary px-3 text-xs font-semibold text-on-primary hover:bg-navy-deep"
+          disabled={sending}
+          className="h-8 rounded-lg bg-primary px-3 text-xs font-semibold text-on-primary hover:bg-navy-deep disabled:opacity-40"
         >
           Submit report
         </button>

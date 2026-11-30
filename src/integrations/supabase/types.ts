@@ -630,6 +630,7 @@ export type Database = {
           answer: string
           created_at: string
           id: string
+          log_id: string | null
           question: string
           reason: string | null
           refs: NonNullable<Json>
@@ -641,6 +642,7 @@ export type Database = {
           answer: string
           created_at?: string
           id?: string
+          log_id?: string | null
           question: string
           reason?: string | null
           refs?: NonNullable<Json>
@@ -651,13 +653,22 @@ export type Database = {
           answer?: string
           created_at?: string
           id?: string
+          log_id?: string | null
           question?: string
           reason?: string | null
           refs?: NonNullable<Json>
           resolved?: boolean
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "flagged_answers_log_id_fkey"
+            columns: ["log_id"]
+            isOneToOne: false
+            referencedRelation: "ai_study_logs"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       global_prayer_prayed: {
         Row: {
