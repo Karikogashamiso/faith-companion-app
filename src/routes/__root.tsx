@@ -13,6 +13,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { themeInitScript } from "@/lib/theme";
+import { isNativePlatform } from "@/lib/native";
 
 function NotFoundComponent() {
   return (
@@ -154,7 +155,8 @@ function RootComponent() {
 
   // Register the service worker (enables Web Push / closed-app reminders).
   useEffect(() => {
-    if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
+    // Not inside the Capacitor shell: Android's https://localhost would accept it.
+    if (!isNativePlatform() && typeof navigator !== "undefined" && "serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
   }, []);
