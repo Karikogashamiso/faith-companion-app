@@ -101,6 +101,28 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_usage: {
+        Row: {
+          count: number
+          kind: string
+          usage_date: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          count?: number
+          kind: string
+          usage_date: string
+          user_id: string
+        }
+        Update: {
+          count?: number
+          kind?: string
+          usage_date?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       ai_usage_daily: {
         Row: {
           count: number
@@ -1461,6 +1483,20 @@ export type Database = {
         Args: { _limit?: number }
         Returns: {
           allowed: boolean
+          day_limit: number
+          used: number
+        }[]
+      }
+      consume_ai_quota: {
+        Args: {
+          _companion_limit: number
+          _free_limit: number
+          _kind: string
+          _user_id: string
+        }
+        Returns: {
+          allowed: boolean
+          companion: boolean
           day_limit: number
           used: number
         }[]
