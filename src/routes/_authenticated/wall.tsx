@@ -67,18 +67,11 @@ function Wall() {
     mutationFn: async () => {
       const text = body.trim();
       if (!text) return;
-      let name = "Anonymous";
-      if (!anon) {
-        const { data: p } = await supabase
-          .from("profiles")
-          .select("display_name")
-          .eq("id", user.id)
-          .maybeSingle();
-        name = (p?.display_name as string | null) || "Friend";
-      }
-      const { error } = await (supabase as any)
-        .from("global_prayers")
-        .insert({ author_id: user.id, author_name: name, body: text });
+      // The server sets the author name (profile name or "Anonymous") and the counter.
+      const { error } = await supabase.rpc("post_global_prayer", {
+        _body: text,
+        _anonymous: anon,
+      });
       if (error) throw error;
     },
     onSuccess: async () => {

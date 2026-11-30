@@ -47,15 +47,6 @@ function GroupsPage() {
     setLoaded(true);
   }
 
-  function makeJoinCode() {
-    // 6-char A-Z2-9, no ambiguous chars
-    const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    let out = "";
-    for (let i = 0; i < 6; i++)
-      out += alphabet[Math.floor(Math.random() * alphabet.length)];
-    return out;
-  }
-
   async function createGroup(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim()) return;
@@ -63,11 +54,8 @@ function GroupsPage() {
     setError(null);
     const { data, error } = await supabase
       .from("groups")
-      .insert({
-        name: name.trim(),
-        owner_id: user.id,
-        join_code: makeJoinCode(),
-      })
+      // The database generates the join code.
+      .insert({ name: name.trim(), owner_id: user.id })
       .select("id")
       .single();
     setBusy(false);
@@ -90,10 +78,14 @@ function GroupsPage() {
     setBusy(false);
     if (error) {
       setError(
-        error.message.includes("invalid_code")
-          ? "That code didn't match a group."
+        error.message.includes("too_many_attempts")
+          ? "Too many wrong codes. Please try again in an hour."
           : error.message,
       );
+      return;
+    }
+    if (!data) {
+      setError("That code didn't match a group.");
       return;
     }
     setCode("");
@@ -153,7 +145,7 @@ function GroupsPage() {
               <Input
                 value={code}
                 onChange={(e) => setCode(e.target.value.toUpperCase())}
-                placeholder="ABC123"
+                placeholder="K7QM2XWP9D"
                 maxLength={12}
                 className="font-mono uppercase"
               />

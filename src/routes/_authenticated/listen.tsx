@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useEntitlement } from "@/hooks/use-entitlement";
 import { saveTrack, deleteTrack, getOfflineUrl, savedTrackIds } from "@/lib/audio-offline";
+import { resolveAudioUrl, type AudioMedia } from "@/lib/audio-source";
 import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
 import {
@@ -27,8 +28,10 @@ type Track = {
   category: string;
   narrator: string | null;
   duration_seconds: number;
-  audio_url: string | null;
   is_premium: boolean;
+  media: AudioMedia;
+  // Resolved from media when the track is opened; signed URLs expire.
+  audio_url: string | null;
 };
 
 const CATEGORIES: { key: string; label: string; icon: string }[] = [
@@ -59,7 +62,7 @@ function Listen() {
   }, []);
 
   async function toggleDownload(t: Track) {
-    if (!t.audio_url) return;
+    if (!t.media) return;
     if (saved.has(t.id)) {
       await deleteTrack(t.id);
       setSaved((s) => {
@@ -72,7 +75,9 @@ function Listen() {
     }
     setDownloading(t.id);
     try {
-      await saveTrack(t.id, t.audio_url);
+      const url = await resolveAudioUrl(t.media);
+      if (!url) throw new Error("Audio is not available");
+      await saveTrack(t.id, url);
       setSaved((s) => new Set(s).add(t.id));
       toast.success("Saved for offline");
     } catch (e) {
@@ -88,20 +93,27 @@ function Listen() {
       const { data, error } = await (supabase as any)
         .from("audio_tracks")
         .select(
-          "id, title, subtitle, category, narrator, duration_seconds, audio_url, is_premium",
+          "id, title, subtitle, category, narrator, duration_seconds, is_premium, media:audio_track_media(storage_path, external_url)",
         )
         .order("sort");
       if (error) throw error;
-      return ((data ?? []) as unknown) as Track[];
+      return ((data ?? []) as Omit<Track, "audio_url">[]).map((t) => ({ ...t, audio_url: null }));
     },
   });
 
-  function onSelect(t: Track) {
+  async function onSelect(t: Track) {
     if (t.is_premium && !isCompanion) {
       navigate({ to: "/companion" });
       return;
     }
-    setCurrent(t);
+    try {
+      setCurrent({ ...t, audio_url: await resolveAudioUrl(t.media) });
+    } catch (e) {
+      console.error("resolveAudioUrl failed", e);
+      // A downloaded copy still plays without a fresh URL.
+      if (saved.has(t.id)) setCurrent({ ...t, audio_url: null });
+      else toast.error("Couldn't load this track", { description: (e as Error).message });
+    }
   }
 
   return (
@@ -156,7 +168,7 @@ function Listen() {
                         }`}
                       >
                         <button
-                          onClick={() => onSelect(t)}
+                          onClick={() => void onSelect(t)}
                           className="flex min-w-0 flex-1 items-center gap-3 p-3 text-left"
                         >
                           <IconBadge
@@ -194,7 +206,7 @@ function Listen() {
                             {fmt(t.duration_seconds)}
                           </span>
                         </button>
-                        {isCompanion && t.audio_url && (
+                        {isCompanion && t.media && (
                           <button
                             onClick={() => toggleDownload(t)}
                             disabled={downloading === t.id}
@@ -322,7 +334,7 @@ function Player({
 
   function toggle() {
     const el = audioRef.current;
-    if (!el || !track.audio_url) return;
+    if (!el || !srcUrl) return;
     if (playing) {
       el.pause();
     } else {
@@ -422,7 +434,7 @@ function Player({
         <div className="flex items-center gap-3">
           <button
             onClick={toggle}
-            disabled={!track.audio_url}
+            disabled={!srcUrl}
             aria-label={playing ? "Pause" : "Play"}
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary disabled:opacity-40"
           >
@@ -432,7 +444,7 @@ function Player({
             <p className="truncate text-sm font-semibold text-primary">
               {track.title}
             </p>
-            {track.audio_url ? (
+            {srcUrl ? (
               <div className="mt-1 flex items-center gap-2">
                 <span className="w-9 text-[11px] tabular-nums text-on-surface-variant">
                   {fmt(pos)}

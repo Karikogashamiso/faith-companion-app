@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { resolveAudioUrl, type AudioMedia } from "@/lib/audio-source";
 import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
 import { Button, Card, Chip, EmptyState, ScreenTitle, Skeleton } from "@/components/app/ui";
@@ -19,10 +20,12 @@ type Track = {
   category: string;
   narrator: string | null;
   duration_seconds: number;
-  audio_url: string | null;
   is_premium: boolean;
   sort: number;
+  media: AudioMedia;
 };
+
+type TrackPatch = Partial<Omit<Track, "id" | "media">>;
 
 const CATEGORIES = ["prayer", "scripture", "sleep", "worship"];
 
@@ -53,7 +56,9 @@ function AudioAdmin() {
     queryFn: async (): Promise<Track[]> => {
       const { data, error } = await (supabase as any)
         .from("audio_tracks")
-        .select("id, title, subtitle, category, narrator, duration_seconds, audio_url, is_premium, sort")
+        .select(
+          "id, title, subtitle, category, narrator, duration_seconds, is_premium, sort, media:audio_track_media(storage_path, external_url)",
+        )
         .order("category")
         .order("sort");
       if (error) throw error;
@@ -93,7 +98,7 @@ function AudioAdmin() {
   });
 
   const patch = useMutation({
-    mutationFn: async (p: { id: string; values: Partial<Track> }) => {
+    mutationFn: async (p: { id: string; values: TrackPatch }) => {
       const { error } = await (supabase as any)
         .from("audio_tracks")
         .update(p.values)
@@ -209,6 +214,7 @@ function AudioAdmin() {
                 key={t.id}
                 track={t}
                 onPatch={(values) => patch.mutate({ id: t.id, values })}
+                onUploaded={() => void qc.invalidateQueries({ queryKey: key })}
                 onDelete={() => remove.mutate(t.id)}
               />
             ))}
@@ -222,10 +228,12 @@ function AudioAdmin() {
 function TrackRow({
   track,
   onPatch,
+  onUploaded,
   onDelete,
 }: {
   track: Track;
-  onPatch: (values: Partial<Track>) => void;
+  onPatch: (values: TrackPatch) => void;
+  onUploaded: () => void;
   onDelete: () => void;
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
@@ -242,14 +250,34 @@ function TrackRow({
         .from("audio")
         .upload(path, file, { upsert: true, contentType: file.type || "audio/mpeg" });
       if (error) throw error;
-      const { data } = supabase.storage.from("audio").getPublicUrl(path);
-      onPatch({ audio_url: data.publicUrl });
+      const { error: mediaErr } = await supabase
+        .from("audio_track_media")
+        .upsert(
+          { track_id: track.id, storage_path: path, external_url: null },
+          { onConflict: "track_id" },
+        );
+      if (mediaErr) throw mediaErr;
+      onUploaded();
       toast.success("Audio uploaded", { description: track.title });
     } catch (err) {
       toast.error("Upload failed", { description: String((err as Error).message) });
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = "";
+    }
+  }
+
+  async function preview() {
+    // Open the tab synchronously so the popup blocker allows it, then point it at the signed URL.
+    const win = window.open("about:blank", "_blank");
+    try {
+      const url = await resolveAudioUrl(track.media);
+      if (!url) throw new Error("No audio source");
+      if (win) win.location.href = url;
+    } catch (err) {
+      win?.close();
+      console.error("audio preview failed", err);
+      toast.error("Preview failed", { description: String((err as Error).message) });
     }
   }
 
@@ -260,8 +288,8 @@ function TrackRow({
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-semibold text-on-surface">{track.title}</span>
-              <Chip tone={track.audio_url ? "info" : "neutral"}>
-                {track.audio_url ? "has audio" : "no audio"}
+              <Chip tone={track.media ? "info" : "neutral"}>
+                {track.media ? "has audio" : "no audio"}
               </Chip>
             </div>
             <p className="mt-0.5 text-xs text-on-surface-variant">
@@ -281,7 +309,7 @@ function TrackRow({
         <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-divider-soft pt-3">
           <input ref={fileRef} type="file" accept="audio/*" onChange={onFile} className="hidden" />
           <Button size="sm" variant="secondary" leftIcon="upload" loading={uploading} onClick={() => fileRef.current?.click()}>
-            {track.audio_url ? "Replace audio" : "Upload audio"}
+            {track.media ? "Replace audio" : "Upload audio"}
           </Button>
           <Button
             size="sm"
@@ -290,15 +318,14 @@ function TrackRow({
           >
             {track.is_premium ? "★ Companion" : "Free sample"}
           </Button>
-          {track.audio_url && (
-            <a
-              href={track.audio_url}
-              target="_blank"
-              rel="noreferrer"
+          {track.media && (
+            <button
+              type="button"
+              onClick={() => void preview()}
               className="text-sm text-primary hover:underline"
             >
               Preview
-            </a>
+            </button>
           )}
         </div>
       </Card>

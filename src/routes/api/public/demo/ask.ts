@@ -61,7 +61,9 @@ export const Route = createFileRoute("/api/public/demo/ask")({
 
         // Durable, cross-process rate limit (atomic in Postgres). Fails open
         // for the marketing page if the limiter is briefly unavailable.
-        const { data: rlRows } = await supabase.rpc("demo_rate_check" as any, {
+        // demo_rate_check is executable by the service role only.
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { data: rlRows } = await supabaseAdmin.rpc("demo_rate_check", {
           _ip: ip,
           _max: MAX_PER_WINDOW,
           _window_seconds: WINDOW_SECONDS,
@@ -114,7 +116,6 @@ export const Route = createFileRoute("/api/public/demo/ask")({
 
         // match_verses execute is revoked from anon, so retrieval must run with
         // the service role in this public endpoint (read-only; rate-limited above).
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const { data: candidates } = await supabaseAdmin.rpc("match_verses", {
           query_embedding: embedding as unknown as string,
           query_text: question,
