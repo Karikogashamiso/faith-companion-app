@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { createLovableAiGatewayProvider } from "./ai-gateway.server";
-import { stripUnsanctionedRefs, type VerseRef } from "./bible-refs.server";
+import { stripUnsanctionedRefs, type VerseRef } from "../../supabase/functions/_shared/bible-refs.ts";
 
 const DEFAULT_CHAT_MODEL = "google/gemini-3-flash-preview";
 

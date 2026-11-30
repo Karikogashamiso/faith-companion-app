@@ -9,8 +9,8 @@ import {
   CRISIS_RESOURCES,
   PASTORAL_HANDOFF,
   type CrisisLevel,
-} from "./crisis-detection.server";
-import { stripUnsanctionedRefs, type VerseRef } from "./bible-refs.server";
+} from "../../supabase/functions/_shared/crisis-detection.ts";
+import { stripUnsanctionedRefs, type VerseRef } from "../../supabase/functions/_shared/bible-refs.ts";
 
 const DEFAULT_CHAT_MODEL = "google/gemini-3-flash-preview";
 const EMBED_MODEL = "openai/text-embedding-3-small";

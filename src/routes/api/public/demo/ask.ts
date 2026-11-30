@@ -8,12 +8,15 @@ import {
   createLovableAiGatewayProvider,
   embedTexts,
 } from "@/lib/ai-gateway.server";
-import { stripUnsanctionedRefs, type VerseRef } from "@/lib/bible-refs.server";
+import {
+  stripUnsanctionedRefs,
+  type VerseRef,
+} from "../../../../../supabase/functions/_shared/bible-refs.ts";
 import {
   classifyCrisis,
   CRISIS_RESOURCES,
   PASTORAL_HANDOFF,
-} from "@/lib/crisis-detection.server";
+} from "../../../../../supabase/functions/_shared/crisis-detection.ts";
 
 /**
  * Public, anonymous AI demo for the marketing landing page.

@@ -44,7 +44,7 @@ if (!WEB_BIBLE_JSON && !WEB_BIBLE_URL) {
 }
 
 // Canonical book names, matching the aliases the AI guardrail normalizes to
-// (src/lib/bible-refs.server.ts). DB book names MUST use these exact strings
+// (supabase/functions/_shared/bible-refs.ts). DB book names MUST use these exact strings
 // so citation validation lines up.
 const CANON = new Map(
   Object.entries({

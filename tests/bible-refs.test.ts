@@ -4,7 +4,7 @@ import {
   extractRefs,
   stripUnsanctionedRefs,
   type VerseRef,
-} from "../src/lib/bible-refs.server";
+} from "../supabase/functions/_shared/bible-refs.ts";
 
 describe("canonicalizeBook", () => {
   it("normalizes aliases and spacing to canonical names", () => {
