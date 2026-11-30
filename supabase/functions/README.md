@@ -3,9 +3,16 @@
 Server code for the app runs here, as Supabase Edge Functions (Deno). The client is a
 static bundle and calls them through `callFunction` in `src/lib/api.ts`.
 
-| Function         | Access         | Does                                                                                    |
-| ---------------- | -------------- | --------------------------------------------------------------------------------------- |
-| `delete-account` | signed-in user | Deletes the caller's own account; their rows go by `ON DELETE CASCADE`. Takes no input. |
+| Function           | Access         | Does                                                                                                          |
+| ------------------ | -------------- | ------------------------------------------------------------------------------------------------------------- |
+| `delete-account`   | signed-in user | Deletes the caller's own account; their rows go by `ON DELETE CASCADE`. Takes no input.                       |
+| `ask-study`        | signed-in user | Study assistant: retrieval, answer, reference guardrail, log. History is kept per conversation on the server. |
+| `flag-answer`      | signed-in user | Reports one of the caller's own answers, by log id.                                                           |
+| `daily-devotional` | signed-in user | Reflection on the verse of the day, generated once per user per day.                                          |
+| `explain-chapter`  | signed-in user | Short summary of a chapter, cached for everyone.                                                              |
+| `search-verses`    | signed-in user | Meaning search (hybrid retrieval); keyword matches without a provider or over the cap.                        |
+| `related-verses`   | signed-in user | Verses like a given verse; uses its stored embedding when there is one.                                       |
+| `embed-verses`     | admin          | Embeds the next batch of verses without an embedding; driven by `scripts/embed-verses.ts`.                    |
 
 ## Run locally
 
@@ -42,6 +49,12 @@ bun scripts/ai-standin.ts   # http://127.0.0.1:4330/v1, reachable from Docker as
 
 It answers chat and embeddings deterministically and refuses chat calls without an
 output cap. It is a development tool only: not bundled and not deployed.
+
+**Daily caps.** Every AI call counts against a per-user, per-UTC-day cap in
+`public.ai_usage`, through the service-role-only `consume_ai_quota`. The numbers, the
+output token caps and the study history length live in `_shared/ai-limits.ts` (the web
+app imports the same file). Over the cap a function answers `429 ai_limit_reached`;
+meaning search and related verses fall back to keyword matching instead.
 
 ## Deploy
 
