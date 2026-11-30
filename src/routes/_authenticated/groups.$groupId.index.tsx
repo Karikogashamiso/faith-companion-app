@@ -6,7 +6,7 @@ import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
 import { Avatar, Button, Card, Chip, EmptyState, Textarea } from "@/components/app/ui";
 
-export const Route = createFileRoute("/_authenticated/groups/$groupId")({
+export const Route = createFileRoute("/_authenticated/groups/$groupId/")({
   head: () => ({ meta: [{ title: "Group · Candlelit Word" }] }),
   component: GroupHome,
 });
