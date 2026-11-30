@@ -14,6 +14,53 @@ export type Database = {
   }
   public: {
     Tables: {
+      achievements: {
+        Row: {
+          code: string
+          description: string
+          icon: string
+          sort: number
+          title: string
+          xp: number
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          description: string
+          icon: string
+          sort?: number
+          title: string
+          xp?: number
+        }
+        Update: {
+          code?: string
+          description?: string
+          icon?: string
+          sort?: number
+          title?: string
+          xp?: number
+        }
+        Relationships: []
+      }
+      ai_aux_usage_daily: {
+        Row: {
+          count: number
+          usage_date: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          count?: number
+          usage_date: string
+          user_id: string
+        }
+        Update: {
+          count?: number
+          usage_date?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       ai_study_logs: {
         Row: {
           answer: string
@@ -22,11 +69,12 @@ export type Database = {
           id: string
           model: string
           question: string
-          retrieved_refs: Json
-          stripped_refs: Json
+          retrieved_refs: NonNullable<Json>
+          stripped_refs: NonNullable<Json>
           tradition: Database["public"]["Enums"]["tradition"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           answer: string
           created_at?: string
@@ -34,8 +82,8 @@ export type Database = {
           id?: string
           model: string
           question: string
-          retrieved_refs?: Json
-          stripped_refs?: Json
+          retrieved_refs?: NonNullable<Json>
+          stripped_refs?: NonNullable<Json>
           tradition: Database["public"]["Enums"]["tradition"]
           user_id: string
         }
@@ -46,8 +94,8 @@ export type Database = {
           id?: string
           model?: string
           question?: string
-          retrieved_refs?: Json
-          stripped_refs?: Json
+          retrieved_refs?: NonNullable<Json>
+          stripped_refs?: NonNullable<Json>
           tradition?: Database["public"]["Enums"]["tradition"]
           user_id?: string
         }
@@ -59,6 +107,7 @@ export type Database = {
           usage_date: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           count?: number
           usage_date: string
@@ -76,16 +125,17 @@ export type Database = {
           created_at: string
           event: string
           id: string
-          props: Json
+          props: NonNullable<Json>
           user_id: string
           variant_screen1: string | null
           variant_screen10: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event: string
           id?: string
-          props?: Json
+          props?: NonNullable<Json>
           user_id: string
           variant_screen1?: string | null
           variant_screen10?: string | null
@@ -94,10 +144,110 @@ export type Database = {
           created_at?: string
           event?: string
           id?: string
-          props?: Json
+          props?: NonNullable<Json>
           user_id?: string
           variant_screen1?: string | null
           variant_screen10?: string | null
+        }
+        Relationships: []
+      }
+      audio_progress: {
+        Row: {
+          completed: boolean
+          position_seconds: number
+          track_id: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed?: boolean
+          position_seconds?: number
+          track_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completed?: boolean
+          position_seconds?: number
+          track_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audio_progress_track_id_fkey"
+            columns: ["track_id"]
+            isOneToOne: false
+            referencedRelation: "audio_tracks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      audio_track_media: {
+        Row: {
+          external_url: string | null
+          storage_path: string | null
+          track_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          external_url?: string | null
+          storage_path?: string | null
+          track_id: string
+          updated_at?: string
+        }
+        Update: {
+          external_url?: string | null
+          storage_path?: string | null
+          track_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audio_track_media_track_id_fkey"
+            columns: ["track_id"]
+            isOneToOne: true
+            referencedRelation: "audio_tracks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      audio_tracks: {
+        Row: {
+          category: string
+          created_at: string
+          duration_seconds: number
+          id: string
+          is_premium: boolean
+          narrator: string | null
+          sort: number
+          subtitle: string | null
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          created_at?: string
+          duration_seconds?: number
+          id?: string
+          is_premium?: boolean
+          narrator?: string | null
+          sort?: number
+          subtitle?: string | null
+          title: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          duration_seconds?: number
+          id?: string
+          is_premium?: boolean
+          narrator?: string | null
+          sort?: number
+          subtitle?: string | null
+          title?: string
         }
         Relationships: []
       }
@@ -112,6 +262,7 @@ export type Database = {
           license_notes: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           abbreviation: string
           api_bible_id?: string | null
@@ -134,6 +285,187 @@ export type Database = {
         }
         Relationships: []
       }
+      bookmarks: {
+        Row: {
+          collection: string
+          created_at: string
+          id: string
+          note: string | null
+          user_id: string
+          verse_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          collection?: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          user_id: string
+          verse_id: number
+        }
+        Update: {
+          collection?: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          user_id?: string
+          verse_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bookmarks_verse_id_fkey"
+            columns: ["verse_id"]
+            isOneToOne: false
+            referencedRelation: "verses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      challenge_days: {
+        Row: {
+          challenge_id: string
+          day_number: number
+          id: string
+          prayer: string | null
+          prompt: string | null
+          scripture_ref: string | null
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          challenge_id: string
+          day_number: number
+          id?: string
+          prayer?: string | null
+          prompt?: string | null
+          scripture_ref?: string | null
+          title: string
+        }
+        Update: {
+          challenge_id?: string
+          day_number?: number
+          id?: string
+          prayer?: string | null
+          prompt?: string | null
+          scripture_ref?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "challenge_days_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "challenges"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      challenge_participants: {
+        Row: {
+          challenge_id: string
+          completed_at: string | null
+          joined_at: string
+          last_completed_day: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          challenge_id: string
+          completed_at?: string | null
+          joined_at?: string
+          last_completed_day?: number
+          user_id: string
+        }
+        Update: {
+          challenge_id?: string
+          completed_at?: string | null
+          joined_at?: string
+          last_completed_day?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "challenge_participants_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "challenges"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      challenges: {
+        Row: {
+          accent: string | null
+          created_at: string
+          day_count: number
+          description: string | null
+          id: string
+          is_active: boolean
+          slug: string
+          sort: number
+          subtitle: string | null
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          accent?: string | null
+          created_at?: string
+          day_count?: number
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          slug: string
+          sort?: number
+          subtitle?: string | null
+          title: string
+        }
+        Update: {
+          accent?: string | null
+          created_at?: string
+          day_count?: number
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          slug?: string
+          sort?: number
+          subtitle?: string | null
+          title?: string
+        }
+        Relationships: []
+      }
+      chapter_summaries: {
+        Row: {
+          book: string
+          chapter: number
+          created_at: string
+          summary: string
+          version_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          book: string
+          chapter: number
+          created_at?: string
+          summary: string
+          version_id: string
+        }
+        Update: {
+          book?: string
+          chapter?: number
+          created_at?: string
+          summary?: string
+          version_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chapter_summaries_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: false
+            referencedRelation: "bible_versions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       churches: {
         Row: {
           created_at: string
@@ -142,6 +474,7 @@ export type Database = {
           region: string | null
           verified: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -165,6 +498,7 @@ export type Database = {
           source: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           activity_date: string
           created_at?: string
@@ -179,12 +513,41 @@ export type Database = {
         }
         Relationships: []
       }
+      daily_devotionals: {
+        Row: {
+          created_at: string
+          devo_date: string
+          prayer: string
+          reflection: string
+          user_id: string
+          verse_ref: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          devo_date: string
+          prayer: string
+          reflection: string
+          user_id: string
+          verse_ref: string
+        }
+        Update: {
+          created_at?: string
+          devo_date?: string
+          prayer?: string
+          reflection?: string
+          user_id?: string
+          verse_ref?: string
+        }
+        Relationships: []
+      }
       demo_rate_limits: {
         Row: {
           count: number
           ip: string
           window_start: string
         }
+        ComputedFields: never
         Insert: {
           count?: number
           ip: string
@@ -204,17 +567,20 @@ export type Database = {
           rc_app_user_id: string | null
           source: string | null
           store: string | null
+          stripe_customer_id: string | null
           tier: string
           trial_ends_at: string | null
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           expires_at?: string | null
           product_id?: string | null
           rc_app_user_id?: string | null
           source?: string | null
           store?: string | null
+          stripe_customer_id?: string | null
           tier?: string
           trial_ends_at?: string | null
           updated_at?: string
@@ -226,10 +592,103 @@ export type Database = {
           rc_app_user_id?: string | null
           source?: string | null
           store?: string | null
+          stripe_customer_id?: string | null
           tier?: string
           trial_ends_at?: string | null
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      flagged_answers: {
+        Row: {
+          answer: string
+          created_at: string
+          id: string
+          question: string
+          reason: string | null
+          refs: NonNullable<Json>
+          resolved: boolean
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          answer: string
+          created_at?: string
+          id?: string
+          question: string
+          reason?: string | null
+          refs?: NonNullable<Json>
+          resolved?: boolean
+          user_id: string
+        }
+        Update: {
+          answer?: string
+          created_at?: string
+          id?: string
+          question?: string
+          reason?: string | null
+          refs?: NonNullable<Json>
+          resolved?: boolean
+          user_id?: string
+        }
+        Relationships: []
+      }
+      global_prayer_prayed: {
+        Row: {
+          created_at: string
+          prayer_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          prayer_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          prayer_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "global_prayer_prayed_prayer_id_fkey"
+            columns: ["prayer_id"]
+            isOneToOne: false
+            referencedRelation: "global_prayers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      global_prayers: {
+        Row: {
+          author_id: string
+          author_name: string
+          body: string
+          created_at: string
+          id: string
+          prayed_count: number
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id: string
+          author_name?: string
+          body: string
+          created_at?: string
+          id?: string
+          prayed_count?: number
+          status?: string
+        }
+        Update: {
+          author_id?: string
+          author_name?: string
+          body?: string
+          created_at?: string
+          id?: string
+          prayed_count?: number
+          status?: string
         }
         Relationships: []
       }
@@ -241,6 +700,7 @@ export type Database = {
           role: Database["public"]["Enums"]["group_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           group_id: string
           id?: string
@@ -275,12 +735,13 @@ export type Database = {
           name: string
           owner_id: string
         }
+        ComputedFields: never
         Insert: {
           active_plan_id?: string | null
           church_id?: string | null
           created_at?: string
           id?: string
-          join_code: string
+          join_code?: string
           name: string
           owner_id: string
         }
@@ -310,6 +771,71 @@ export type Database = {
           },
         ]
       }
+      landing_events: {
+        Row: {
+          anon_id: string
+          created_at: string
+          event: string
+          id: string
+          path: string | null
+          props: NonNullable<Json>
+          referrer: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          anon_id: string
+          created_at?: string
+          event: string
+          id?: string
+          path?: string | null
+          props?: NonNullable<Json>
+          referrer?: string | null
+        }
+        Update: {
+          anon_id?: string
+          created_at?: string
+          event?: string
+          id?: string
+          path?: string | null
+          props?: NonNullable<Json>
+          referrer?: string | null
+        }
+        Relationships: []
+      }
+      memory_verses: {
+        Row: {
+          created_at: string
+          due_at: string
+          id: string
+          reviewed_at: string | null
+          stage: number
+          user_id: string
+          verse_ref: string
+          verse_text: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          due_at?: string
+          id?: string
+          reviewed_at?: string | null
+          stage?: number
+          user_id: string
+          verse_ref: string
+          verse_text: string
+        }
+        Update: {
+          created_at?: string
+          due_at?: string
+          id?: string
+          reviewed_at?: string | null
+          stage?: number
+          user_id?: string
+          verse_ref?: string
+          verse_text?: string
+        }
+        Relationships: []
+      }
       notification_logs: {
         Row: {
           id: string
@@ -318,6 +844,7 @@ export type Database = {
           target_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           kind: string
@@ -348,6 +875,7 @@ export type Database = {
           variant_screen1: string | null
           variant_screen10: string | null
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           daily_minutes?: number | null
@@ -376,6 +904,37 @@ export type Database = {
         }
         Relationships: []
       }
+      personal_prayers: {
+        Row: {
+          answered: boolean
+          answered_at: string | null
+          answered_note: string | null
+          body: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          answered?: boolean
+          answered_at?: string | null
+          answered_note?: string | null
+          body: string
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          answered?: boolean
+          answered_at?: string | null
+          answered_note?: string | null
+          body?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       plan_days: {
         Row: {
           day_number: number
@@ -385,6 +944,7 @@ export type Database = {
           prayer_md: string | null
           reflection_md: string | null
         }
+        ComputedFields: never
         Insert: {
           day_number: number
           id?: string
@@ -423,6 +983,7 @@ export type Database = {
           testimony: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           answered_at?: string | null
           author_id: string
@@ -464,6 +1025,7 @@ export type Database = {
           request_id: string
           responder_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -492,6 +1054,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          active_plan_id: string | null
           ai_enabled: boolean
           ai_provider: Database["public"]["Enums"]["ai_provider"] | null
           created_at: string
@@ -504,9 +1067,11 @@ export type Database = {
           share_progress: boolean
           tradition: Database["public"]["Enums"]["tradition"]
           updated_at: string
-          welcome_progress: Json
+          welcome_progress: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
+          active_plan_id?: string | null
           ai_enabled?: boolean
           ai_provider?: Database["public"]["Enums"]["ai_provider"] | null
           created_at?: string
@@ -519,9 +1084,10 @@ export type Database = {
           share_progress?: boolean
           tradition?: Database["public"]["Enums"]["tradition"]
           updated_at?: string
-          welcome_progress?: Json
+          welcome_progress?: NonNullable<Json>
         }
         Update: {
+          active_plan_id?: string | null
           ai_enabled?: boolean
           ai_provider?: Database["public"]["Enums"]["ai_provider"] | null
           created_at?: string
@@ -534,9 +1100,16 @@ export type Database = {
           share_progress?: boolean
           tradition?: Database["public"]["Enums"]["tradition"]
           updated_at?: string
-          welcome_progress?: Json
+          welcome_progress?: NonNullable<Json>
         }
         Relationships: [
+          {
+            foreignKeyName: "profiles_active_plan_id_fkey"
+            columns: ["active_plan_id"]
+            isOneToOne: false
+            referencedRelation: "reading_plans"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "profiles_default_version_id_fkey"
             columns: ["default_version_id"]
@@ -545,6 +1118,37 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          last_seen_at: string
+          p256dh: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          last_seen_at?: string
+          p256dh: string
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          last_seen_at?: string
+          p256dh?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       reading_plans: {
         Row: {
@@ -556,6 +1160,7 @@ export type Database = {
           title: string
           tradition: Database["public"]["Enums"]["tradition"] | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           day_count: number
@@ -576,6 +1181,73 @@ export type Database = {
         }
         Relationships: []
       }
+      reminders: {
+        Row: {
+          at_time: string
+          created_at: string
+          days: number[]
+          enabled: boolean
+          id: string
+          kind: string
+          label: string
+          last_pushed_on: string | null
+          tz: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          at_time: string
+          created_at?: string
+          days?: number[]
+          enabled?: boolean
+          id?: string
+          kind?: string
+          label?: string
+          last_pushed_on?: string | null
+          tz?: string
+          user_id: string
+        }
+        Update: {
+          at_time?: string
+          created_at?: string
+          days?: number[]
+          enabled?: boolean
+          id?: string
+          kind?: string
+          label?: string
+          last_pushed_on?: string | null
+          tz?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_achievements: {
+        Row: {
+          code: string
+          earned_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          earned_at?: string
+          user_id: string
+        }
+        Update: {
+          code?: string
+          earned_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_achievements_code_fkey"
+            columns: ["code"]
+            isOneToOne: false
+            referencedRelation: "achievements"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
       user_highlights: {
         Row: {
           color: string
@@ -585,6 +1257,7 @@ export type Database = {
           user_id: string
           verse_id: number
         }
+        ComputedFields: never
         Insert: {
           color?: string
           created_at?: string
@@ -620,6 +1293,7 @@ export type Database = {
           user_id: string
           verse_id: number
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -654,6 +1328,7 @@ export type Database = {
           plan_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string
           day_completed: number
@@ -685,6 +1360,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -699,6 +1375,28 @@ export type Database = {
         }
         Relationships: []
       }
+      user_stats: {
+        Row: {
+          streak_freezes: number
+          updated_at: string
+          user_id: string
+          xp: number
+        }
+        ComputedFields: never
+        Insert: {
+          streak_freezes?: number
+          updated_at?: string
+          user_id: string
+          xp?: number
+        }
+        Update: {
+          streak_freezes?: number
+          updated_at?: string
+          user_id?: string
+          xp?: number
+        }
+        Relationships: []
+      }
       verses: {
         Row: {
           book: string
@@ -710,6 +1408,7 @@ export type Database = {
           verse: number
           version_id: string
         }
+        ComputedFields: never
         Insert: {
           book: string
           chapter: number
@@ -745,6 +1444,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      add_xp: { Args: { _amount: number }; Returns: number }
+      admin_funnel_metrics: { Args: { _days?: number }; Returns: Json }
       bible_books: {
         Args: { p_version_id: string }
         Returns: {
@@ -752,9 +1453,17 @@ export type Database = {
           chapters: number
         }[]
       }
-      can_access_request: {
-        Args: { _request_id: string; _user_id: string }
-        Returns: boolean
+      challenge_participant_count: {
+        Args: { _challenge_id: string }
+        Returns: number
+      }
+      consume_ai_generation: {
+        Args: { _limit?: number }
+        Returns: {
+          allowed: boolean
+          day_limit: number
+          used: number
+        }[]
       }
       consume_ai_session: {
         Args: { _limit?: number }
@@ -771,18 +1480,8 @@ export type Database = {
           remaining: number
         }[]
       }
-      has_role: {
-        Args: {
-          _role: Database["public"]["Enums"]["app_role"]
-          _user_id: string
-        }
-        Returns: boolean
-      }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_companion: { Args: { _user_id: string }; Returns: boolean }
-      is_group_member: {
-        Args: { _group_id: string; _user_id: string }
-        Returns: boolean
-      }
       join_group_by_code: { Args: { _code: string }; Returns: string }
       match_verses: {
         Args: {
@@ -800,7 +1499,13 @@ export type Database = {
           verse: number
         }[]
       }
+      post_global_prayer: {
+        Args: { _anonymous?: boolean; _body: string }
+        Returns: string
+      }
+      pray_for_global: { Args: { _prayer_id: string }; Returns: number }
       shares_group_with: { Args: { _a: string; _b: string }; Returns: boolean }
+      unlock_achievement: { Args: { _code: string }; Returns: boolean }
       verse_of_the_day: {
         Args: { p_date?: string; p_version_id: string }
         Returns: {
@@ -809,6 +1514,15 @@ export type Database = {
           id: number
           text: string
           verse: number
+        }[]
+      }
+      versions_with_content: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          abbreviation: string
+          id: string
+          language: string
+          name: string
         }[]
       }
     }

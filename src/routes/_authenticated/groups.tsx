@@ -55,10 +55,7 @@ function GroupsPage() {
     const { data, error } = await supabase
       .from("groups")
       // The database generates the join code.
-      .insert({
-        name: name.trim(),
-        owner_id: user.id,
-      } as any)
+      .insert({ name: name.trim(), owner_id: user.id })
       .select("id")
       .single();
     setBusy(false);
