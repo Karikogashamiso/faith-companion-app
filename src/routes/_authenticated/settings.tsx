@@ -1,8 +1,7 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import { deleteMyAccount } from "@/lib/account.functions";
+import { apiErrorMessage, callFunction } from "@/lib/api";
 import type { Database } from "@/integrations/supabase/types";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app/app-shell";
@@ -87,7 +86,6 @@ type Version = { id: string; name: string; abbreviation: string };
 function Settings() {
   const navigate = useNavigate();
   const { user } = Route.useRouteContext();
-  const deleteAccount = useServerFn(deleteMyAccount);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [versions, setVersions] = useState<Version[]>([]);
   const [saving, setSaving] = useState(false);
@@ -150,14 +148,14 @@ function Settings() {
     )
       return;
     try {
-      await deleteAccount();
-      await supabase.auth.signOut();
-      navigate({ to: "/", replace: true });
+      await callFunction("delete-account");
     } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Failed to delete account",
-      );
+      console.error("[settings] delete-account failed", err);
+      toast.error("Couldn't delete your account", { description: apiErrorMessage(err) });
+      return;
     }
+    await supabase.auth.signOut();
+    navigate({ to: "/", replace: true });
   }
 
   if (!profile) {

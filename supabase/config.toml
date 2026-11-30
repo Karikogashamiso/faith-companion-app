@@ -1,1 +1,6 @@
 project_id = "jwsfflvchdcaoumtolaf"
+
+# Edge Functions verify the caller's token themselves (supabase/functions/_shared/auth.ts),
+# so the gateway check is off: it would answer with its own error shape and CORS headers.
+[functions.delete-account]
+verify_jwt = false
