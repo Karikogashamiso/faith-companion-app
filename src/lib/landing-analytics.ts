@@ -70,3 +70,14 @@ export function takeConversionAnonId(): string | null {
     return null;
   }
 }
+
+/** Forget this device's visitor id, so the next account is not linked to the previous funnel. */
+export function clearLandingVisitor(): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.removeItem(ANON_KEY);
+    localStorage.removeItem(CONV_KEY);
+  } catch (err) {
+    console.warn("[landing-analytics] could not clear", err);
+  }
+}

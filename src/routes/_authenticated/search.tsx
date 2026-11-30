@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { semanticVerseSearch } from "@/lib/search.functions";
+import { addRecentSearch, clearRecentSearches, loadRecentSearches } from "@/lib/recent-searches";
 import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
 import { Button, Card, Chip, ScreenTitle, Skeleton } from "@/components/app/ui";
@@ -36,28 +37,6 @@ async function keywordSearch(term: string): Promise<Hit[]> {
   return (data ?? []) as Hit[];
 }
 
-const RECENTS_KEY = "fc_recent_searches";
-function loadRecents(): string[] {
-  try {
-    const v = JSON.parse(localStorage.getItem(RECENTS_KEY) || "[]");
-    return Array.isArray(v) ? v.slice(0, 6) : [];
-  } catch {
-    return [];
-  }
-}
-function pushRecent(term: string): string[] {
-  const t = term.trim();
-  const base = loadRecents();
-  if (!t) return base;
-  const next = [t, ...base.filter((x) => x.toLowerCase() !== t.toLowerCase())].slice(0, 6);
-  try {
-    localStorage.setItem(RECENTS_KEY, JSON.stringify(next));
-  } catch {
-    /* storage unavailable */
-  }
-  return next;
-}
-
 function SearchPage() {
   const [q, setQ] = useState("");
   const [submitted, setSubmitted] = useState("");
@@ -66,13 +45,13 @@ function SearchPage() {
   const semanticFn = useServerFn(semanticVerseSearch);
 
   useEffect(() => {
-    setRecents(loadRecents());
+    setRecents(loadRecentSearches());
   }, []);
 
   function runSearch(term: string) {
     setQ(term);
     setSubmitted(term);
-    setRecents(pushRecent(term));
+    setRecents(addRecentSearch(term));
   }
 
   const query = useQuery({
@@ -169,11 +148,7 @@ function SearchPage() {
             ))}
             <button
               onClick={() => {
-                try {
-                  localStorage.removeItem(RECENTS_KEY);
-                } catch {
-                  /* ignore */
-                }
+                clearRecentSearches();
                 setRecents([]);
               }}
               className="text-xs text-on-surface-variant underline-offset-2 hover:underline"
