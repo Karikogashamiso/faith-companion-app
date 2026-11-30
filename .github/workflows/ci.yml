@@ -36,11 +36,11 @@ jobs:
       - name: Build
         run: bun run build
 
-  # The codebase has never passed the formatter, so lint reports but does not block.
+  # The codebase has never passed the formatter, so lint reports in the log but
+  # does not fail the check.
   lint:
     name: Lint (not blocking)
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -53,4 +53,5 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Lint
+        continue-on-error: true
         run: bun run lint
