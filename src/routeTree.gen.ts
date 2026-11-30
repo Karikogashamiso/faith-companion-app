@@ -29,7 +29,6 @@ import { Route as AuthenticatedMemorizeRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedListenRouteImport } from './routes/_authenticated/listen'
 import { Route as AuthenticatedHomeRouteImport } from './routes/_authenticated/home'
 import { Route as AuthenticatedGroupsRouteImport } from './routes/_authenticated/groups'
-import { Route as AuthenticatedGitSyncRouteImport } from './routes/_authenticated/git-sync'
 import { Route as AuthenticatedFeelingsRouteImport } from './routes/_authenticated/feelings'
 import { Route as AuthenticatedCompanionRouteImport } from './routes/_authenticated/companion'
 import { Route as AuthenticatedChallengesRouteImport } from './routes/_authenticated/challenges'
@@ -144,11 +143,6 @@ const AuthenticatedGroupsRoute = AuthenticatedGroupsRouteImport.update({
   path: '/groups',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedGitSyncRoute = AuthenticatedGitSyncRouteImport.update({
-  id: '/git-sync',
-  path: '/git-sync',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedFeelingsRoute = AuthenticatedFeelingsRouteImport.update({
   id: '/feelings',
   path: '/feelings',
@@ -235,7 +229,6 @@ export interface FileRoutesByFullPath {
   '/challenges': typeof AuthenticatedChallengesRouteWithChildren
   '/companion': typeof AuthenticatedCompanionRoute
   '/feelings': typeof AuthenticatedFeelingsRoute
-  '/git-sync': typeof AuthenticatedGitSyncRoute
   '/groups': typeof AuthenticatedGroupsRouteWithChildren
   '/home': typeof AuthenticatedHomeRoute
   '/listen': typeof AuthenticatedListenRoute
@@ -271,7 +264,6 @@ export interface FileRoutesByTo {
   '/challenges': typeof AuthenticatedChallengesRouteWithChildren
   '/companion': typeof AuthenticatedCompanionRoute
   '/feelings': typeof AuthenticatedFeelingsRoute
-  '/git-sync': typeof AuthenticatedGitSyncRoute
   '/groups': typeof AuthenticatedGroupsRouteWithChildren
   '/home': typeof AuthenticatedHomeRoute
   '/listen': typeof AuthenticatedListenRoute
@@ -309,7 +301,6 @@ export interface FileRoutesById {
   '/_authenticated/challenges': typeof AuthenticatedChallengesRouteWithChildren
   '/_authenticated/companion': typeof AuthenticatedCompanionRoute
   '/_authenticated/feelings': typeof AuthenticatedFeelingsRoute
-  '/_authenticated/git-sync': typeof AuthenticatedGitSyncRoute
   '/_authenticated/groups': typeof AuthenticatedGroupsRouteWithChildren
   '/_authenticated/home': typeof AuthenticatedHomeRoute
   '/_authenticated/listen': typeof AuthenticatedListenRoute
@@ -347,7 +338,6 @@ export interface FileRouteTypes {
     | '/challenges'
     | '/companion'
     | '/feelings'
-    | '/git-sync'
     | '/groups'
     | '/home'
     | '/listen'
@@ -383,7 +373,6 @@ export interface FileRouteTypes {
     | '/challenges'
     | '/companion'
     | '/feelings'
-    | '/git-sync'
     | '/groups'
     | '/home'
     | '/listen'
@@ -420,7 +409,6 @@ export interface FileRouteTypes {
     | '/_authenticated/challenges'
     | '/_authenticated/companion'
     | '/_authenticated/feelings'
-    | '/_authenticated/git-sync'
     | '/_authenticated/groups'
     | '/_authenticated/home'
     | '/_authenticated/listen'
@@ -602,13 +590,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedGroupsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/git-sync': {
-      id: '/_authenticated/git-sync'
-      path: '/git-sync'
-      fullPath: '/git-sync'
-      preLoaderRoute: typeof AuthenticatedGitSyncRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/feelings': {
       id: '/_authenticated/feelings'
       path: '/feelings'
@@ -767,7 +748,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedChallengesRoute: typeof AuthenticatedChallengesRouteWithChildren
   AuthenticatedCompanionRoute: typeof AuthenticatedCompanionRoute
   AuthenticatedFeelingsRoute: typeof AuthenticatedFeelingsRoute
-  AuthenticatedGitSyncRoute: typeof AuthenticatedGitSyncRoute
   AuthenticatedGroupsRoute: typeof AuthenticatedGroupsRouteWithChildren
   AuthenticatedHomeRoute: typeof AuthenticatedHomeRoute
   AuthenticatedListenRoute: typeof AuthenticatedListenRoute
@@ -791,7 +771,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedChallengesRoute: AuthenticatedChallengesRouteWithChildren,
   AuthenticatedCompanionRoute: AuthenticatedCompanionRoute,
   AuthenticatedFeelingsRoute: AuthenticatedFeelingsRoute,
-  AuthenticatedGitSyncRoute: AuthenticatedGitSyncRoute,
   AuthenticatedGroupsRoute: AuthenticatedGroupsRouteWithChildren,
   AuthenticatedHomeRoute: AuthenticatedHomeRoute,
   AuthenticatedListenRoute: AuthenticatedListenRoute,
