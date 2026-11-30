@@ -9,7 +9,8 @@ export type FunctionName =
   | "delete-account"
   | "ask-study"
   | "flag-answer"
-  | "daily-devotional";
+  | "daily-devotional"
+  | "explain-chapter";
 
 type CallOptions = {
   /** Send the signed-in user's token (default). Public functions pass false. */

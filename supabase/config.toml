@@ -13,3 +13,6 @@ verify_jwt = false
 
 [functions.daily-devotional]
 verify_jwt = false
+
+[functions.explain-chapter]
+verify_jwt = false

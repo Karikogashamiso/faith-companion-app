@@ -7,7 +7,7 @@ import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
 import { Button, Sheet, Skeleton } from "@/components/app/ui";
 import { VerseImageSheet } from "@/components/app/verse-image";
-import { explainChapter } from "@/lib/bible.functions";
+import { ApiError, apiErrorMessage, callFunction } from "@/lib/api";
 import { relatedVerses } from "@/lib/search.functions";
 import { getReadingPosition, setReadingPosition } from "@/lib/reading-position";
 import {
@@ -89,7 +89,6 @@ function Bible() {
   } | null>(null);
   const [explainText, setExplainText] = useState<string | null>(null);
   const [explainLoading, setExplainLoading] = useState(false);
-  const explainFn = useServerFn(explainChapter);
   const relatedFn = useServerFn(relatedVerses);
   const versionBtnRef = useRef<HTMLDivElement | null>(null);
 
@@ -420,10 +419,13 @@ function Bible() {
     if (!versionId || !book) return;
     setExplainLoading(true);
     try {
-      const r = await explainFn({ data: { version_id: versionId, book, chapter } });
-      setExplainText(r && !r.disabled ? r.summary : "AI explanations are off or unavailable for this chapter.");
-    } catch {
-      setExplainText("Couldn't generate an explanation right now.");
+      const r = await callFunction<{ summary: string }>("explain-chapter", { versionId, book, chapter });
+      setExplainText(r.summary);
+    } catch (err) {
+      // AI off, unavailable or over the daily limit: the server's message says which.
+      const code = err instanceof ApiError ? err.code : null;
+      if (!code?.startsWith("ai_")) console.error("[bible] explain failed", err);
+      setExplainText(code?.startsWith("ai_") ? apiErrorMessage(err) : "Couldn't generate an explanation right now.");
     } finally {
       setExplainLoading(false);
     }
