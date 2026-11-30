@@ -74,19 +74,19 @@ function StudyPage() {
   const [busy, setBusy] = useState(false);
   const [listening, setListening] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
-  const askedInitial = useRef(false);
+  const prefilled = useRef(false);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [history, busy]);
 
-  // Deep-link: "Ask about this verse" arrives as ?q=… and auto-asks once.
+  // Deep-link: "Ask about this verse" arrives as ?q=… and only fills the input; the
+  // user decides whether to send it.
   useEffect(() => {
-    if (initialQ && !askedInitial.current) {
-      askedInitial.current = true;
-      void submit(undefined, initialQ);
+    if (initialQ && !prefilled.current) {
+      prefilled.current = true;
+      setQuestion(initialQ);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialQ]);
 
   function startVoice() {
@@ -114,9 +114,9 @@ function StudyPage() {
     }
   }
 
-  async function submit(e?: React.FormEvent, override?: string) {
+  async function submit(e?: React.FormEvent) {
     e?.preventDefault();
-    const q = (override ?? question).trim();
+    const q = question.trim();
     if (!q || busy) return;
     setQuestion("");
     setBusy(true);
