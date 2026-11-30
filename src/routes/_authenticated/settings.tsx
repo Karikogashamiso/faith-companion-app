@@ -1,8 +1,9 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
+import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { deleteMyAccount } from "@/lib/account.functions";
+import { apiErrorMessage, callFunction } from "@/lib/api";
+import { signOut } from "@/lib/sign-out";
 import type { Database } from "@/integrations/supabase/types";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app/app-shell";
@@ -86,8 +87,8 @@ type Version = { id: string; name: string; abbreviation: string };
 
 function Settings() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { user } = Route.useRouteContext();
-  const deleteAccount = useServerFn(deleteMyAccount);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [versions, setVersions] = useState<Version[]>([]);
   const [saving, setSaving] = useState(false);
@@ -137,8 +138,8 @@ function Settings() {
     setTimeout(() => setMsg(null), 1500);
   }
 
-  async function signOut() {
-    await supabase.auth.signOut();
+  async function handleSignOut() {
+    await signOut(queryClient);
     navigate({ to: "/auth", replace: true });
   }
 
@@ -150,14 +151,14 @@ function Settings() {
     )
       return;
     try {
-      await deleteAccount();
-      await supabase.auth.signOut();
-      navigate({ to: "/", replace: true });
+      await callFunction("delete-account");
     } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Failed to delete account",
-      );
+      console.error("[settings] delete-account failed", err);
+      toast.error("Couldn't delete your account", { description: apiErrorMessage(err) });
+      return;
     }
+    await signOut(queryClient);
+    navigate({ to: "/", replace: true });
   }
 
   if (!profile) {
@@ -383,7 +384,7 @@ function Settings() {
         </Field>
 
         <section className="space-y-2 border-t border-divider-soft pt-6">
-          <Button variant="secondary" block leftIcon="logout" onClick={signOut}>
+          <Button variant="secondary" block leftIcon="logout" onClick={handleSignOut}>
             Sign out
           </Button>
           <Button variant="destructive" block onClick={handleDelete}>

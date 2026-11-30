@@ -153,7 +153,7 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
-  // Register the service worker (enables Web Push / closed-app reminders).
+  // Register the service worker (offline support for the app shell and static assets).
   useEffect(() => {
     // Not inside the Capacitor shell: Android's https://localhost would accept it.
     if (!isNativePlatform() && typeof navigator !== "undefined" && "serviceWorker" in navigator) {

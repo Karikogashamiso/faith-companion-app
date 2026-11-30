@@ -13,7 +13,6 @@ import {
   Skeleton,
 } from "@/components/app/ui";
 import { ALL_DAYS, DAY_LETTERS, describeDays, formatTime } from "@/lib/reminders";
-import { usePush } from "@/lib/use-push";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/reminders")({
@@ -42,31 +41,6 @@ function Reminders() {
   const [perm, setPerm] = useState<NotificationPermission | "unsupported">(
     typeof Notification === "undefined" ? "unsupported" : Notification.permission,
   );
-  const push = usePush();
-
-  async function toggleBackground() {
-    if (push.subscribed) {
-      await push.disable();
-      toast("Background delivery off", {
-        description: "Reminders will only notify while the app is open.",
-      });
-      return;
-    }
-    const res = await push.enable();
-    if (res.ok) {
-      toast.success("Background delivery on", {
-        description: "Reminders will reach you even when the app is closed.",
-      });
-    } else if (res.reason === "denied") {
-      toast.error("Notifications blocked", {
-        description: "Allow notifications in your browser settings to enable this.",
-      });
-    } else {
-      toast.error("Couldn't enable background delivery", {
-        description: "Your browser may not support push, or it isn't configured yet.",
-      });
-    }
-  }
 
   const q = useQuery({
     queryKey: key,
@@ -124,25 +98,6 @@ function Reminders() {
     onError: (e) => toast.error("Couldn't delete reminder", { description: (e as Error).message }),
   });
 
-  // Mark a reminder as already handled for today so it won't fire again.
-  const skipToday = useMutation({
-    mutationFn: async (id: string) => {
-      const tz =
-        (typeof Intl !== "undefined" && Intl.DateTimeFormat().resolvedOptions().timeZone) || "UTC";
-      const localDate = new Date().toLocaleDateString("en-CA", { timeZone: tz });
-      const { error } = await (supabase as any)
-        .from("reminders")
-        .update({ last_pushed_on: localDate })
-        .eq("id", id);
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      toast("Skipped for today");
-      qc.invalidateQueries({ queryKey: key });
-    },
-    onError: (e) => toast.error("Couldn't skip", { description: (e as Error).message }),
-  });
-
   async function askPermission() {
     if (typeof Notification === "undefined") return;
     try {
@@ -176,35 +131,11 @@ function Reminders() {
                 Turn on notifications
               </p>
               <p className="text-xs text-on-surface-variant">
-                So your reminders can reach you.
+                So your reminders can notify you while the app is open.
               </p>
             </div>
             <Button size="sm" onClick={askPermission}>
               Enable
-            </Button>
-          </Card>
-        )}
-
-        {push.supported && (
-          <Card className="flex items-center gap-3">
-            <IconBadge name="notifications_active" tone={push.subscribed ? "info" : "neutral"} />
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-primary">
-                Background delivery
-              </p>
-              <p className="text-xs text-on-surface-variant">
-                {push.subscribed
-                  ? "On — reminders reach you even when the app is closed."
-                  : "Get reminders even when Candlelit Word is closed."}
-              </p>
-            </div>
-            <Button
-              size="sm"
-              variant={push.subscribed ? "ghost" : "primary"}
-              loading={push.busy}
-              onClick={toggleBackground}
-            >
-              {push.subscribed ? "Turn off" : "Turn on"}
             </Button>
           </Card>
         )}
@@ -347,14 +278,6 @@ function Reminders() {
                       ))}
                     </div>
                     <div className="flex items-center gap-3">
-                      {r.enabled && (
-                        <button
-                          onClick={() => skipToday.mutate(r.id)}
-                          className="text-xs font-semibold text-on-surface-variant transition-gentle hover:text-primary"
-                        >
-                          Skip today
-                        </button>
-                      )}
                       <button
                         onClick={() => remove.mutate(r.id)}
                         aria-label="Delete reminder"

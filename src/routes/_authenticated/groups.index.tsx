@@ -16,7 +16,7 @@ import {
   Skeleton,
 } from "@/components/app/ui";
 
-export const Route = createFileRoute("/_authenticated/groups")({
+export const Route = createFileRoute("/_authenticated/groups/")({
   head: () => ({ meta: [{ title: "Groups · Candlelit Word" }] }),
   component: GroupsPage,
 });

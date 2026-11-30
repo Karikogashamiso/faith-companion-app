@@ -29,3 +29,12 @@ export function setReadingPosition(p: ReadingPosition): void {
     /* storage unavailable */
   }
 }
+
+export function clearReadingPosition(): void {
+  if (typeof localStorage === "undefined") return;
+  try {
+    localStorage.removeItem(KEY);
+  } catch (err) {
+    console.warn("[reading-position] could not clear", err);
+  }
+}

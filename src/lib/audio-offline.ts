@@ -68,3 +68,13 @@ export async function savedTrackIds(): Promise<string[]> {
     return [];
   }
 }
+
+/** Remove every downloaded track from this device. */
+export async function clearOfflineAudio(): Promise<void> {
+  if (typeof indexedDB === "undefined") return;
+  try {
+    await run("readwrite", (s) => s.clear());
+  } catch (err) {
+    console.warn("[audio-offline] could not clear", err);
+  }
+}

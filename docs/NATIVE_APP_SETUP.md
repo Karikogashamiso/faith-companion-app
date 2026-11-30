@@ -2,7 +2,7 @@
 
 This ships the **existing web app** as native iOS/Android apps via **Capacitor**
 — no UI rewrite. The same screens run inside a native shell that adds in-app
-purchases (RevenueCat) and native push. The web build is unaffected: the native
+purchases (RevenueCat) and, later, local reminder notifications. The web build is unaffected: the native
 bridge (`src/lib/native.ts`, `src/lib/native-iap.ts`) loads the RevenueCat
 plugin only at runtime inside the shell, so `bun install` / the web build never
 depend on any Capacitor package.
@@ -32,7 +32,6 @@ the **same `entitlements` table**, so the rest of the app is billing-agnostic.
 ```bash
 npm install @capacitor/core @capacitor/cli \
   @capacitor/ios @capacitor/android \
-  @capacitor/push-notifications \
   @revenuecat/purchases-capacitor
 ```
 
@@ -88,12 +87,13 @@ npx cap open android   # opens Android Studio
 Test a sandbox purchase; confirm the `entitlements` row flips to `companion`
 (via the RevenueCat webhook) and the app shows Companion.
 
-## 6. Native push (optional, later)
+## 6. Reminders (later)
 
-`@capacitor/push-notifications` gives APNs/FCM tokens. That's a separate delivery
-channel from web push (it would post to APNs/FCM rather than the Web Push
-endpoints). The reminder data model already exists; wiring native tokens is a
-follow-up. Web push (PWA) already works today — see `docs/PUSH_SETUP.md`.
+Reminders will be delivered as local notifications scheduled on the device from the
+`reminders` table (for example with `@capacitor/local-notifications`). There is no
+server push: the web push sender, its cron and the push subscription flow were removed.
+While the app is open, `src/components/app/reminder-scheduler.tsx` shows due reminders
+as in-app notifications.
 
 ## 7. Store submission checklist
 

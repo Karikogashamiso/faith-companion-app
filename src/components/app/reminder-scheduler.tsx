@@ -4,9 +4,9 @@ import { nextOccurrence } from "@/lib/reminders";
 
 /**
  * Fires in-app notifications for enabled reminders while the app is open.
- * RLS scopes the query to the signed-in user. Renders nothing. (Background
- * delivery when the app is closed requires push infra — stored server-side
- * and ready for that; this covers the open-app case.)
+ * RLS scopes the query to the signed-in user. Renders nothing. There is no
+ * delivery while the app is closed; the mobile app will schedule reminders as
+ * local notifications instead.
  */
 export function ReminderScheduler() {
   useEffect(() => {

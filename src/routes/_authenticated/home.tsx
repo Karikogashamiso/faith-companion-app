@@ -29,6 +29,7 @@ import {
   getReadingPosition,
   type ReadingPosition,
 } from "@/lib/reading-position";
+import { planDay1StartedKey, planDay1ViewedKey } from "@/lib/plan-day-progress";
 
 export const Route = createFileRoute("/_authenticated/home")({
   head: () => ({ meta: [{ title: "Today · Candlelit Word" }] }),
@@ -77,8 +78,8 @@ function Home() {
   // Local per-device tracking of Day 1 "started" + which sub-items the user
   // has actually seen. Enables the "Resume Day 1" affordance and lets us
   // scroll to the first item that hasn't been viewed yet.
-  const startedKey = activePlanId ? `plan-started:${activePlanId}:day1` : null;
-  const viewedKey = activePlanId ? `plan-viewed:${activePlanId}:day1` : null;
+  const startedKey = activePlanId ? planDay1StartedKey(activePlanId) : null;
+  const viewedKey = activePlanId ? planDay1ViewedKey(activePlanId) : null;
   useEffect(() => {
     if (!startedKey || !viewedKey) return;
     try {

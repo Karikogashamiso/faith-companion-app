@@ -1,0 +1,72 @@
+/** Error codes the Edge Functions return (supabase/functions/_shared/errors.ts) plus client-side ones. */
+export type ApiErrorCode =
+  | "unauthorized"
+  | "forbidden"
+  | "origin_not_allowed"
+  | "invalid_input"
+  | "payload_too_large"
+  | "method_not_allowed"
+  | "not_found"
+  | "rate_limited"
+  | "internal"
+  | "network";
+
+const FALLBACK_MESSAGES: Record<ApiErrorCode, string> = {
+  unauthorized: "Please sign in again.",
+  forbidden: "You don't have access to this.",
+  origin_not_allowed: "This app is not allowed to call this service.",
+  invalid_input: "The request was not valid.",
+  payload_too_large: "The request is too large.",
+  method_not_allowed: "This method is not supported.",
+  not_found: "Not found.",
+  rate_limited: "Too many requests. Please try again later.",
+  internal: "Something went wrong. Please try again.",
+  network: "Couldn't reach the server. Check your connection and try again.",
+};
+
+/** An error from an Edge Function call; `message` is safe to show in the UI. */
+export class ApiError extends Error {
+  readonly code: ApiErrorCode;
+  readonly status: number;
+  readonly requestId?: string;
+
+  constructor(code: ApiErrorCode, status: number, message?: string, requestId?: string) {
+    super(message || FALLBACK_MESSAGES[code]);
+    this.name = "ApiError";
+    this.code = code;
+    this.status = status;
+    this.requestId = requestId;
+  }
+}
+
+function isKnownCode(code: unknown): code is ApiErrorCode {
+  return typeof code === "string" && code in FALLBACK_MESSAGES;
+}
+
+/** Build an ApiError from a function's error response body (`{ error: { code, message, requestId } }`). */
+export function apiErrorFromBody(status: number, body: unknown): ApiError {
+  const err =
+    body && typeof body === "object" && "error" in body
+      ? (body as { error: unknown }).error
+      : undefined;
+  if (err && typeof err === "object") {
+    const { code, message, requestId } = err as Record<string, unknown>;
+    if (isKnownCode(code)) {
+      return new ApiError(
+        code,
+        status,
+        typeof message === "string" ? message : undefined,
+        typeof requestId === "string" ? requestId : undefined,
+      );
+    }
+  }
+  // Not our error shape (gateway, proxy): never show its text.
+  if (status === 401) return new ApiError("unauthorized", status);
+  if (status === 429) return new ApiError("rate_limited", status);
+  return new ApiError("internal", status);
+}
+
+/** Text to show for any error thrown by an API call. */
+export function apiErrorMessage(err: unknown): string {
+  return err instanceof ApiError ? err.message : FALLBACK_MESSAGES.internal;
+}
