@@ -67,8 +67,8 @@ web app uses.
 
 **Auth.** `access: "user"` runs `requireUser` (`_shared/auth.ts`) before anything else: it
 verifies the bearer token's signature and expiry with `auth.getClaims` and requires role
-`authenticated`, so a missing, forged or expired token and the bare anon key all get
-`401 unauthorized`. The gateway JWT check is off (`verify_jwt = false`) because it would
+`authenticated`, so a missing, malformed, forged or expired token and the bare anon key
+all get `401 unauthorized`; only an unreachable or failing auth server gives `500 internal`. The gateway JWT check is off (`verify_jwt = false`) because it would
 reply with its own error shape and CORS headers. A token stays valid until it expires (one
 hour) even after sign-out or account deletion; a function that must know the account still
 exists should check it with `adminClient().auth.admin.getUserById(user.id)`.

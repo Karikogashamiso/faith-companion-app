@@ -1,5 +1,5 @@
 import { ApiError } from "./errors.ts";
-import { createClient } from "./deps.ts";
+import { createClient, isAuthRetryableFetchError } from "./deps.ts";
 import { requireEnv } from "./env.ts";
 
 export type AuthUser = {
@@ -15,6 +15,25 @@ function bearerToken(req: Request): string | null {
   return match ? match[1] : null;
 }
 
+function decodeSegment(segment: string): unknown {
+  const base64 = segment.replace(/-/g, "+").replace(/_/g, "/");
+  const binary = atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, "="));
+  const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+  return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+}
+
+/** Three base64url segments whose header and payload are JSON objects. */
+function isWellFormedJwt(token: string): boolean {
+  const parts = token.split(".");
+  if (parts.length !== 3 || !parts.every((p) => /^[A-Za-z0-9_-]+$/.test(p))) return false;
+  try {
+    const [header, payload] = [decodeSegment(parts[0]), decodeSegment(parts[1])];
+    return [header, payload].every((v) => v !== null && typeof v === "object" && !Array.isArray(v));
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Verify the caller's access token and return the signed-in user. Rejects a
  * missing, expired or forged token and the bare anon key with `unauthorized`.
@@ -27,9 +46,24 @@ export async function requireUser(req: Request): Promise<AuthUser> {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   }).auth;
 
+  if (!isWellFormedJwt(token)) {
+    throw new ApiError("unauthorized", { cause: new Error("Malformed token") });
+  }
+
   // getClaims checks the signature against the project's JWKS (or asks the auth
-  // server for symmetric keys) and the expiry.
-  const { data, error } = await auth.getClaims(token);
+  // server for symmetric keys) and the expiry. Network and auth server failures
+  // come back as a returned error; what it throws on a decodable token comes from
+  // the token itself (unknown alg, key or signature that cannot be used).
+  let result: Awaited<ReturnType<typeof auth.getClaims>>;
+  try {
+    result = await auth.getClaims(token);
+  } catch (err) {
+    throw new ApiError("unauthorized", { cause: err });
+  }
+  const { data, error } = result;
+  if (error && (isAuthRetryableFetchError(error) || (error.status ?? 0) >= 500)) {
+    throw new ApiError("internal", { cause: error });
+  }
   const claims = data?.claims;
   if (error || !claims) throw new ApiError("unauthorized", { cause: error ?? "No claims" });
   if (claims.role !== "authenticated" || typeof claims.sub !== "string" || !claims.sub) {
