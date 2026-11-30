@@ -4,3 +4,6 @@ project_id = "jwsfflvchdcaoumtolaf"
 # so the gateway check is off: it would answer with its own error shape and CORS headers.
 [functions.delete-account]
 verify_jwt = false
+
+[functions.ask-study]
+verify_jwt = false

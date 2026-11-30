@@ -64,6 +64,7 @@ export type Database = {
       ai_study_logs: {
         Row: {
           answer: string
+          conversation_id: string | null
           created_at: string
           crisis_level: string
           id: string
@@ -77,6 +78,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           answer: string
+          conversation_id?: string | null
           created_at?: string
           crisis_level: string
           id?: string
@@ -89,6 +91,7 @@ export type Database = {
         }
         Update: {
           answer?: string
+          conversation_id?: string | null
           created_at?: string
           crisis_level?: string
           id?: string
