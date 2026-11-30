@@ -68,10 +68,10 @@ function Wall() {
       const text = body.trim();
       if (!text) return;
       // The server sets the author name (profile name or "Anonymous") and the counter.
-      const { error } = await supabase.rpc("post_global_prayer" as any, {
+      const { error } = await supabase.rpc("post_global_prayer", {
         _body: text,
         _anonymous: anon,
-      } as any);
+      });
       if (error) throw error;
     },
     onSuccess: async () => {

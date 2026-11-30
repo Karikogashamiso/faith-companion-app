@@ -63,7 +63,7 @@ export const Route = createFileRoute("/api/public/demo/ask")({
         // for the marketing page if the limiter is briefly unavailable.
         // demo_rate_check is executable by the service role only.
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const { data: rlRows } = await supabaseAdmin.rpc("demo_rate_check" as any, {
+        const { data: rlRows } = await supabaseAdmin.rpc("demo_rate_check", {
           _ip: ip,
           _max: MAX_PER_WINDOW,
           _window_seconds: WINDOW_SECONDS,

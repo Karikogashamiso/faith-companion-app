@@ -250,7 +250,7 @@ function TrackRow({
         .from("audio")
         .upload(path, file, { upsert: true, contentType: file.type || "audio/mpeg" });
       if (error) throw error;
-      const { error: mediaErr } = await (supabase as any)
+      const { error: mediaErr } = await supabase
         .from("audio_track_media")
         .upsert(
           { track_id: track.id, storage_path: path, external_url: null },
