@@ -1,10 +1,9 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { semanticVerseSearch } from "@/lib/search.functions";
+import { callFunction } from "@/lib/api";
 import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
 import { Button, Card, Chip, EmptyState, ScreenTitle, Skeleton } from "@/components/app/ui";
@@ -40,7 +39,6 @@ type Hit = { id: number; book: string; chapter: number; verse: number; text: str
 function Feelings() {
   const { user } = Route.useRouteContext();
   const navigate = useNavigate();
-  const searchFn = useServerFn(semanticVerseSearch);
   const [mood, setMood] = useState<Mood | null>(null);
   const [shareVerse, setShareVerse] = useState<Hit | null>(null);
 
@@ -49,8 +47,8 @@ function Feelings() {
     enabled: Boolean(mood),
     staleTime: 10 * 60 * 1000,
     queryFn: async (): Promise<Hit[]> => {
-      const r = await searchFn({ data: { query: mood!.query } });
-      return ((r.results ?? []) as Hit[]).slice(0, 6);
+      const r = await callFunction<{ results: Hit[] }>("search-verses", { query: mood!.query });
+      return (r.results ?? []).slice(0, 6);
     },
   });
 

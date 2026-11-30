@@ -1,6 +1,5 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app/app-shell";
@@ -8,7 +7,6 @@ import { Icon } from "@/components/app/icon";
 import { Button, Sheet, Skeleton } from "@/components/app/ui";
 import { VerseImageSheet } from "@/components/app/verse-image";
 import { ApiError, apiErrorMessage, callFunction } from "@/lib/api";
-import { relatedVerses } from "@/lib/search.functions";
 import { getReadingPosition, setReadingPosition } from "@/lib/reading-position";
 import {
   BASE_PX,
@@ -89,7 +87,6 @@ function Bible() {
   } | null>(null);
   const [explainText, setExplainText] = useState<string | null>(null);
   const [explainLoading, setExplainLoading] = useState(false);
-  const relatedFn = useServerFn(relatedVerses);
   const versionBtnRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -345,11 +342,15 @@ function Bible() {
     if (!versionId) return;
     setRelated({ loading: true, hits: [] });
     try {
-      const r = await relatedFn({
-        data: { text: v.text, version_id: versionId, book: v.book, chapter: v.chapter, verse: v.verse },
+      const r = await callFunction<{ results: NonNullable<typeof related>["hits"] }>("related-verses", {
+        versionId,
+        book: v.book,
+        chapter: v.chapter,
+        verse: v.verse,
       });
       setRelated({ loading: false, hits: r.results ?? [] });
-    } catch {
+    } catch (err) {
+      console.error("[bible] related verses failed", err);
       setRelated({ loading: false, hits: [] });
     }
   }

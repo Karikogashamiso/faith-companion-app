@@ -10,7 +10,9 @@ export type FunctionName =
   | "ask-study"
   | "flag-answer"
   | "daily-devotional"
-  | "explain-chapter";
+  | "explain-chapter"
+  | "search-verses"
+  | "related-verses";
 
 type CallOptions = {
   /** Send the signed-in user's token (default). Public functions pass false. */

@@ -1,4 +1,5 @@
-import { embed } from "./ai-provider.ts";
+import { embed, isAiConfigured } from "./ai-provider.ts";
+import { consumeQuota } from "./ai-quota.ts";
 import type { VerseRef } from "./bible-refs.ts";
 import type { SupabaseClient } from "./deps.ts";
 import { ApiError } from "./errors.ts";
@@ -72,4 +73,24 @@ export async function matchVerses(
 
 export function refsOf(verses: VerseRef[]): VerseRef[] {
   return verses.map((v) => ({ book: v.book, chapter: v.chapter, verse: v.verse }));
+}
+
+export type RetrievalMode = "meaning" | "keyword";
+/** Why a meaning search fell back to keywords: no provider, or the daily cap. */
+export type FallbackReason = "unavailable" | "limit" | null;
+
+/**
+ * Embed `text` for a meaning search if the provider is configured and the user is
+ * within the daily embedding cap; otherwise null and the reason, for a keyword search.
+ */
+export async function meteredQueryEmbedding(
+  userId: string,
+  text: string,
+  feature: string,
+): Promise<{ embedding: number[] | null; fallback: FallbackReason }> {
+  if (!isAiConfigured()) return { embedding: null, fallback: "unavailable" };
+  const quota = await consumeQuota(userId, "embed");
+  if (!quota.allowed) return { embedding: null, fallback: "limit" };
+  const embedding = await embedForRetrieval(text, feature);
+  return { embedding, fallback: embedding ? null : "unavailable" };
 }

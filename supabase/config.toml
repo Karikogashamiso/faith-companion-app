@@ -16,3 +16,9 @@ verify_jwt = false
 
 [functions.explain-chapter]
 verify_jwt = false
+
+[functions.search-verses]
+verify_jwt = false
+
+[functions.related-verses]
+verify_jwt = false
