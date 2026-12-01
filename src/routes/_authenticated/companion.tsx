@@ -5,18 +5,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { type Entitlement, useEntitlement } from "@/hooks/use-entitlement";
 import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
-import { getLocalizedPricing } from "@/lib/pricing";
+import { getLocalizedPricing, PLAN_IDS, type PlanId, TRIAL_DAYS } from "@/lib/pricing";
 import { APP_STORE_PAGES } from "@/lib/app-store-pages";
 import { storeLinks } from "@/lib/store-subscriptions";
 import { isNativePlatform } from "@/lib/native";
 import { configureIap, purchasePlan, restoreNative } from "@/lib/native-iap";
 import { AI_DAILY_LIMITS } from "../../../supabase/functions/_shared/ai-limits.ts";
-
-type PlanId =
-  | "companion_weekly"
-  | "companion_monthly"
-  | "companion_annual"
-  | "companion_lifetime";
 
 export const Route = createFileRoute("/_authenticated/companion")({
   beforeLoad: async () => {
@@ -172,44 +166,24 @@ function CompanionPaywall() {
           <>
             <section className="grid gap-3 sm:grid-cols-2">
               <PlanCard
-                id="companion_weekly"
-                label="Weekly"
-                price={pricing.weekly}
-                cadence="per week"
-                note="Most flexible"
-                onSelect={canPurchase ? handleSubscribe : undefined}
-                busy={busyPlan === "companion_weekly"}
-                disabled={busyPlan !== null}
-              />
-              <PlanCard
-                id="companion_monthly"
+                id={PLAN_IDS.monthly}
                 label="Monthly"
                 price={pricing.monthly}
                 cadence="per month"
-                note=""
+                note={`${TRIAL_DAYS} days free`}
                 onSelect={canPurchase ? handleSubscribe : undefined}
-                busy={busyPlan === "companion_monthly"}
+                busy={busyPlan === PLAN_IDS.monthly}
                 disabled={busyPlan !== null}
               />
               <PlanCard
-                id="companion_annual"
-                label="Annual"
-                price={pricing.annual}
+                id={PLAN_IDS.yearly}
+                label="Yearly"
+                price={pricing.yearly}
                 cadence="per year"
-                note={`${pricing.annualPerMonth}/mo · save ${pricing.annualSavingsPct}%`}
+                note={`${TRIAL_DAYS} days free · ${pricing.yearlyPerMonth}/mo · save ${pricing.yearlySavingsPct}%`}
                 highlight
                 onSelect={canPurchase ? handleSubscribe : undefined}
-                busy={busyPlan === "companion_annual"}
-                disabled={busyPlan !== null}
-              />
-              <PlanCard
-                id="companion_lifetime"
-                label="Lifetime"
-                price={pricing.lifetime}
-                cadence="one payment"
-                note=""
-                onSelect={canPurchase ? handleSubscribe : undefined}
-                busy={busyPlan === "companion_lifetime"}
+                busy={busyPlan === PLAN_IDS.yearly}
                 disabled={busyPlan !== null}
               />
             </section>
@@ -222,9 +196,9 @@ function CompanionPaywall() {
 
         <section className="space-y-2 rounded-xl border border-divider-soft bg-surface-container-low p-5 text-sm text-on-surface-variant">
           <p>
-            <strong className="text-primary">Honest terms.</strong> 7-day free
-            trial on annual; cancel anytime from your store account and you keep
-            access through the period you paid for. We never sell or share your
+            <strong className="text-primary">Honest terms.</strong> Both plans
+            start with a {TRIAL_DAYS}-day free trial; cancel anytime from your store
+            account and you keep access through the period you paid for. We never sell or share your
             reading, prayer, or AI history.
           </p>
           {canPurchase && (
