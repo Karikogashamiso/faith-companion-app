@@ -1,4 +1,3 @@
-import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Icon } from "@/components/app/icon";
 import { cn } from "@/lib/utils";
@@ -17,14 +16,7 @@ export function AuthCard({
     <main className="flex min-h-screen items-center justify-center bg-scripture-cream px-margin-mobile py-stack-md">
       <div className="w-full max-w-sm space-y-stack-md">
         <div className="text-center">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1 text-sm text-on-surface-variant hover:text-primary"
-          >
-            <Icon name="arrow_back" className="text-base" />
-            Home
-          </Link>
-          <div className="mt-stack-md flex justify-center">
+          <div className="flex justify-center">
             <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-primary text-on-primary">
               <Icon name="menu_book" className="text-3xl" />
             </div>

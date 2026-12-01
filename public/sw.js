@@ -41,7 +41,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
   if (url.origin !== self.location.origin) return; // leave Supabase / cross-origin alone
-  if (url.pathname.startsWith("/api/")) return; // never cache API responses
 
   // Hashed static assets: stale-while-revalidate.
   if (isStaticAsset(url)) {
