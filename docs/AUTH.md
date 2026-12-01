@@ -3,11 +3,11 @@
 Everything goes through Supabase Auth with the PKCE flow. The flows live in
 `src/lib/auth/flows.ts`; screens call them and never the Supabase auth API directly.
 
-| Route | Does |
-| --- | --- |
-| `/auth` | Sign in, create an account, ask for a reset link; Google and Apple buttons |
-| `/auth/callback` | Return address of Google and Apple: exchanges the code, or shows why it failed |
-| `/auth/confirm` | Opened from email links: confirms an email or opens a reset session, after a click |
+| Route            | Does                                                                               |
+| ---------------- | ---------------------------------------------------------------------------------- |
+| `/auth`          | Sign in, create an account, ask for a reset link; Google and Apple buttons         |
+| `/auth/callback` | Return address of Google and Apple: exchanges the code, or shows why it failed     |
+| `/auth/confirm`  | Opened from email links: confirms an email or opens a reset session, after a click |
 
 ## Return addresses
 
@@ -19,6 +19,25 @@ site's domain, or a custom scheme); that address must be on the redirect allow l
 Email links are built by the templates from the Site URL, so they always open
 `<site>/auth/confirm`. They carry a token hash, which works in any browser or device;
 the browser that asked for the email is not needed.
+
+## Google and Apple buttons
+
+`src/components/auth/provider-buttons.tsx`. Both are white, 44px high, full width, 12px
+corner radius; titles "Sign in with ..." on the sign-in screen and "Sign up with ..." on the
+create-account screen.
+
+- Apple: title in the system font at 19px (Apple: "the title's font size would be 43% of the
+  button's height"), Apple's left-aligned black logo, large size, at the full 44px height.
+  White on the dark themes; white with a black outline on the light theme.
+- Google: light theme colours, Google Sans Medium. Google's 40px design (14/20 text, 20px "G",
+  padding 12 / 10 / 12) is scaled as a whole by 1.3: 18.2px text on a 26px line, 26px "G",
+  padding 15.6 / 13 / 15.6. Google: "You can scale the button as needed for different devices and
+  screen sizes, but you must preserve the aspect ratio so that the Google logo is not stretched."
+- Why these numbers: Google Sans has lower, lighter letters than Apple's system font, so at
+  1.3 (title 163px wide vs Apple's 154px) the two titles read as the same size, and the 26px
+  "G" sits next to Apple's large logo (about 24pt); the pair has "similar visual weight"
+  (Google) and Apple's button is "no smaller than other sign-in buttons" (Apple); Apple offers
+  logo sizes "so you can match logo sizes in all the sign-up buttons you display".
 
 ## Hosted project settings
 

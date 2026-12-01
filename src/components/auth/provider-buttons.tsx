@@ -1,17 +1,18 @@
 import { cn } from "@/lib/utils";
 import { PROVIDER_NAMES, type OAuthProvider } from "@/lib/auth/messages";
 import googleLogo from "@/assets/brand/google/g-logo@4x.png";
-import appleLogo from "@/assets/brand/apple/siwa-left-aligned-black-medium.svg";
+import appleLogo from "@/assets/brand/apple/siwa-left-aligned-black-large.svg";
 
 /**
  * Google and Apple buttons, built to each vendor's rules (see docs/AUTH.md):
- * - Google: light theme (white fill, #747775 1px inside stroke, #1F1F1F text,
- *   Google Sans Medium 14/20), the standard colour "G" from Google's asset pack,
- *   12px before the logo, 10px after it, 12px after the text.
  * - Apple: white style on the dark themes, white with a black outline on the
- *   light one; Apple's left-aligned black logo (medium, the size that matches
- *   the 20px "G") at the full button height, title in the system font at 43%
- *   of the button height.
+ *   light one; Apple's left-aligned black logo (large) at the full button
+ *   height, title in the system font at 43% of the button height.
+ * - Google: light theme (white fill, #747775 1px inside stroke, #1F1F1F text,
+ *   Google Sans Medium), the standard colour "G" from Google's asset pack. Its
+ *   content (14/20 text, 20px logo, 12 / 10 / 12px padding) is scaled as a
+ *   whole by GOOGLE_SCALE, which Google allows, so that both titles and both
+ *   logos carry the same weight next to Apple's fixed proportions.
  * Both have the same size and corner radius, and the titles never change.
  */
 
@@ -21,6 +22,10 @@ const VERB: Record<ProviderButtonsMode, string> = { signin: "Sign in", signup: "
 
 /** 44px: Apple's minimum touch target; both vendors allow scaling the height. */
 const HEIGHT = 44;
+
+/** Google's content scale: 18.2px title, 26px "G", next to Apple's 19px title and large logo. */
+const GOOGLE_SCALE = 1.3;
+const g = (px: number) => px * GOOGLE_SCALE;
 
 // No hover tint or disabled fade: neither vendor allows other colours. The focus
 // ring sits outside the button, and a status line says when one is busy.
@@ -70,13 +75,23 @@ function GoogleButton({ title, busy, disabled, onClick }: ButtonProps) {
       onClick={onClick}
       disabled={disabled || busy}
       aria-busy={busy || undefined}
-      style={{ height: HEIGHT, fontFamily: '"Google Sans", Roboto, Arial, sans-serif' }}
-      className={cn(
-        frame,
-        "bg-white px-3 text-[14px] leading-5 font-medium text-[#1F1F1F] shadow-[inset_0_0_0_1px_#747775]",
-      )}
+      style={{
+        height: HEIGHT,
+        paddingInline: g(12),
+        fontSize: g(14),
+        lineHeight: `${g(20)}px`,
+        fontFamily: '"Google Sans", Roboto, Arial, sans-serif',
+      }}
+      className={cn(frame, "bg-white font-medium text-[#1F1F1F] shadow-[inset_0_0_0_1px_#747775]")}
     >
-      <img src={googleLogo} alt="" width={20} height={20} className="mr-2.5 shrink-0" />
+      <img
+        src={googleLogo}
+        alt=""
+        width={g(20)}
+        height={g(20)}
+        style={{ marginRight: g(10) }}
+        className="shrink-0"
+      />
       <span className="truncate">{title}</span>
     </button>
   );
