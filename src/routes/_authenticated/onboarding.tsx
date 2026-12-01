@@ -5,6 +5,8 @@ import { track, assignVariant } from "@/lib/analytics";
 import { takeConversionAnonId } from "@/lib/landing-analytics";
 import type { Database } from "@/integrations/supabase/types";
 import { Icon } from "@/components/app/icon";
+import { isNativePlatform } from "@/lib/native";
+import { getLocalizedPricing, TRIAL_DAYS } from "@/lib/pricing";
 
 type Tradition = Database["public"]["Enums"]["tradition"];
 type Variant = "A" | "B";
@@ -690,7 +692,7 @@ function Screen1({
 // ---------------------------------------------------------------------------
 // SCREEN 10 — Paywall (A/B variants)
 //
-// Variant A: outcome-led, annual highlighted (existing copy bank).
+// Variant A: outcome-led, yearly highlighted (existing copy bank).
 // Variant B: trust-led, identical pricing, different headline + ordering.
 // In BOTH variants the "Continue with the free version" link is always
 // visible and tappable. No countdown timers, no pre-checked upsells.
@@ -712,6 +714,7 @@ function PaywallScreen({
 }) {
   const phrase = goal ? GOAL_PHRASE[goal] ?? "go deeper" : "go deeper";
   const greeting = name ? `${name}, ` : "";
+  const pricing = getLocalizedPricing();
 
   const headline =
     variant === "A"
@@ -721,10 +724,14 @@ function PaywallScreen({
   const subtitle =
     variant === "A"
       ? "Outcomes, not features. Pick what fits — or stay on the free plan."
-      : "Try Companion free for 14 days. Bible reading, search, and community stay free, forever.";
+      : `Try Companion free for ${TRIAL_DAYS} days. Bible reading, search, and community stay free, forever.`;
 
-  const ctaLabel =
-    variant === "A" ? "Start my plan" : "Start 14-day free trial";
+  // In a browser nothing can be bought; the button opens the Companion screen, which says where to get it.
+  const ctaLabel = !isNativePlatform()
+    ? "See Companion plans"
+    : variant === "A"
+      ? "Start my plan"
+      : `Start ${TRIAL_DAYS}-day free trial`;
 
   return (
     <div className="flex flex-1 flex-col">
@@ -741,19 +748,24 @@ function PaywallScreen({
       <div className="space-y-3">
         <div className="rounded-xl border-2 border-primary bg-card p-5">
           <div className="flex items-baseline justify-between">
-            <p className="font-semibold text-primary">Annual · recommended</p>
+            <p className="font-semibold text-primary">Yearly · recommended</p>
             <span className="rounded-lg bg-crisis-blue px-2 py-0.5 text-xs font-bold text-primary">
-              14-day free trial
+              {TRIAL_DAYS}-day free trial
             </span>
           </div>
-          <p className="mt-1 font-serif text-3xl text-primary">$39.99 / year</p>
+          <p className="mt-1 font-serif text-3xl text-primary">{pricing.yearly} / year</p>
           <p className="text-xs text-on-surface-variant">
-            ≈ $3.33 / month · best value
+            ≈ {pricing.yearlyPerMonth} / month · best value
           </p>
         </div>
         <div className="rounded-xl border border-divider-soft bg-card p-5">
-          <p className="font-semibold text-primary">Monthly</p>
-          <p className="mt-1 font-serif text-3xl text-primary">$4.99 / month</p>
+          <div className="flex items-baseline justify-between">
+            <p className="font-semibold text-primary">Monthly</p>
+            <span className="rounded-lg bg-crisis-blue px-2 py-0.5 text-xs font-bold text-primary">
+              {TRIAL_DAYS}-day free trial
+            </span>
+          </div>
+          <p className="mt-1 font-serif text-3xl text-primary">{pricing.monthly} / month</p>
         </div>
       </div>
 

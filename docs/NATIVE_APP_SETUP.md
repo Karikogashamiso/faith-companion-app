@@ -11,17 +11,18 @@ depend on any Capacitor package.
 > app. Capacitor wraps it as-is; Expo would mean rebuilding every screen in
 > React Native. Capacitor reuses 100% of the work.
 
-## How billing routes itself
+## How billing works
 
-| Surface | Purchase path | Records entitlement via |
-|---------|---------------|--------------------------|
-| Web browser | Stripe Checkout | Stripe webhook |
-| iOS / Android app | RevenueCat IAP (required by the stores) | `revenuecat-webhook` Edge Function |
+Companion is sold only in the App Store and Google Play. In the native shell the
+subscription screen (`companion.tsx`) buys through RevenueCat (required by the stores)
+and offers "Restore purchases"; the `revenuecat-webhook` Edge Function records the
+store's grant. In a browser nothing can be bought: the screen says Companion is bought
+in the mobile app, and links the store pages listed in `src/lib/app-store-pages.ts`
+once the apps are published.
 
-`companion.tsx` calls `isNativePlatform()` and picks the right path. Access is decided
-by `public.entitlement_grants`: each source (store, web, gift, promo, manual) keeps its
-own rows and the app is a subscriber while any of them is active, so the rest of the
-app is billing-agnostic.
+Access is decided by `public.entitlement_grants`: each source (store, gift, promo,
+manual) keeps its own rows and the app is a subscriber while any of them is active, so
+the rest of the app is billing-agnostic.
 
 ## Prerequisites (on your machine, not the cloud sandbox)
 
@@ -66,9 +67,10 @@ npx cap sync
 ## 4. Configure RevenueCat
 
 1. In RevenueCat, create an app for iOS and one for Android.
-2. Create products in App Store Connect / Play Console with identifiers that
-   match the plan ids the app requests: `companion_weekly`, `companion_monthly`,
-   `companion_annual` (or map them in RevenueCat offerings).
+2. Create two auto-renewing subscriptions in App Store Connect / Play Console with
+   identifiers that match the plan ids the app requests (`PLAN_IDS` in
+   `src/lib/pricing.ts`): `companion_monthly` and `companion_yearly`, each with a
+   7-day free trial as its introductory offer (`TRIAL_DAYS`). No other plans are sold.
 3. Put the products in a RevenueCat **Offering** marked *current*.
 4. Set the **public SDK keys** as env vars (safe in the client):
    - `VITE_RC_IOS_KEY`, `VITE_RC_ANDROID_KEY`

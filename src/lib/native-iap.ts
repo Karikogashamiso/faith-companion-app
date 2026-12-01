@@ -2,7 +2,7 @@
  * Native in-app purchases via RevenueCat, used ONLY inside the Capacitor native
  * shell. The web build never depends on the RevenueCat plugin: it's loaded with
  * a runtime dynamic import behind an `isNativePlatform()` guard, so on the web
- * this module is inert and the app falls back to Stripe checkout.
+ * this module is inert and nothing can be bought there.
  *
  * Flow: purchase here → RevenueCat → the `revenuecat-webhook` Edge Function
  * records the store grant → the app reflects Companion. We set the
