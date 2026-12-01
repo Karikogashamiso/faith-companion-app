@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils";
 import { PROVIDER_NAMES, type OAuthProvider } from "@/lib/auth/messages";
 import googleLogo from "@/assets/brand/google/g-logo@4x.png";
+import appleLogo from "@/assets/brand/apple/siwa-left-aligned-black-medium.svg";
 
 /**
  * Google and Apple buttons, built to each vendor's rules (see docs/AUTH.md):
@@ -8,19 +9,11 @@ import googleLogo from "@/assets/brand/google/g-logo@4x.png";
  *   Google Sans Medium 14/20), the standard colour "G" from Google's asset pack,
  *   12px before the logo, 10px after it, 12px after the text.
  * - Apple: white style on the dark themes, white with a black outline on the
- *   light one; logo artwork from Apple Design Resources at the full button
- *   height, title in the system font at 43% of the button height.
+ *   light one; Apple's left-aligned black logo (medium, the size that matches
+ *   the 20px "G") at the full button height, title in the system font at 43%
+ *   of the button height.
  * Both have the same size and corner radius, and the titles never change.
  */
-
-// Apple's artwork is only licensed to Apple Developer Program members, so it is
-// added by the account owner (src/assets/brand/apple/README.md).
-const appleLogos = import.meta.glob<string>("/src/assets/brand/apple/logo-black.svg", {
-  eager: true,
-  query: "?url",
-  import: "default",
-});
-const appleLogo: string | undefined = Object.values(appleLogos)[0];
 
 export type ProviderButtonsMode = "signin" | "signup";
 
@@ -104,12 +97,13 @@ function AppleButton({ title, busy, disabled, onClick }: ButtonProps) {
       }}
       className={cn(
         frame,
-        "bg-white px-[8%] font-medium text-black",
+        "relative bg-white px-[8%] font-medium text-black",
         // The light theme puts the button on a light page: Apple's "white with outline".
-        "[.theme-candlelit_&]:shadow-[inset_0_0_0_1px_#000]",
+        // Drawn above the content, since the logo file has an opaque background.
+        "[.theme-candlelit_&]:after:pointer-events-none [.theme-candlelit_&]:after:absolute [.theme-candlelit_&]:after:inset-0 [.theme-candlelit_&]:after:rounded-lg [.theme-candlelit_&]:after:shadow-[inset_0_0_0_1px_#000] [.theme-candlelit_&]:after:content-['']",
       )}
     >
-      {appleLogo && <img src={appleLogo} alt="" style={{ height: HEIGHT }} className="shrink-0" />}
+      <img src={appleLogo} alt="" style={{ height: HEIGHT }} className="shrink-0" />
       <span className="truncate">{title}</span>
     </button>
   );

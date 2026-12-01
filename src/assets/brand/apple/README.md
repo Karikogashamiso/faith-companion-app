@@ -1,11 +1,12 @@
-# Apple logo (to be added)
+# Apple logo
 
-The Sign in with Apple button expects Apple's black logo for buttons with a title
-(not the logo-only file) here as `logo-black.svg`; until the file exists the button shows its title only.
+`siwa-left-aligned-black-medium.svg` is Apple's "Logo - SIWA - Left-aligned - Black - Medium.svg"
+from the "Sign in with Apple - Left Aligned" set in `Logo-Sign-in-with-Apple.dmg`
+(https://developer.apple.com/design/resources/), copied unchanged. The left-aligned set is
+the one the Human Interface Guidelines give for buttons with a title; black is for the white
+button; medium matches the size of the Google "G" next to it. The button shows the file at its
+own height, as the guidelines require.
 
-Apple publishes the artwork at https://developer.apple.com/design/resources/
-("Sign in with Apple" > Logo, `Logo-Sign-in-with-Apple.dmg`). It comes under Apple's
-Developer Artwork License Agreement for Sign in with Apple, which only Apple Developer
-Program members may accept, so the owner of the app's Apple Developer account adds it.
-Take the black SVG of the logo for buttons with text and do not change it: the button scales it to its own
-height, as the Human Interface Guidelines require.
+Use is governed by Apple's Developer Artwork License Agreement for Sign in with Apple, accepted
+by the project's Apple Developer Program member, and by the Human Interface Guidelines:
+https://developer.apple.com/design/human-interface-guidelines/sign-in-with-apple
