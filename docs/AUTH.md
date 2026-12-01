@@ -5,6 +5,7 @@ Everything goes through Supabase Auth with the PKCE flow. The flows live in
 
 | Route            | Does                                                                               |
 | ---------------- | ---------------------------------------------------------------------------------- |
+| `/`              | App entry: a signed-in user goes to `/home`, anyone else to `/auth`                |
 | `/auth`          | Sign in, create an account, ask for a reset link; Google and Apple buttons         |
 | `/auth/callback` | Return address of Google and Apple: exchanges the code, or shows why it failed     |
 | `/auth/confirm`  | Opened from email links: confirms an email or opens a reset session, after a click |
