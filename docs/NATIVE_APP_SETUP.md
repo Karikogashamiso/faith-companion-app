@@ -16,10 +16,12 @@ depend on any Capacitor package.
 | Surface | Purchase path | Records entitlement via |
 |---------|---------------|--------------------------|
 | Web browser | Stripe Checkout | Stripe webhook |
-| iOS / Android app | RevenueCat IAP (required by the stores) | RevenueCat webhook (already built) |
+| iOS / Android app | RevenueCat IAP (required by the stores) | `revenuecat-webhook` Edge Function |
 
-`companion.tsx` calls `isNativePlatform()` and picks the right path. Both write
-the **same `entitlements` table**, so the rest of the app is billing-agnostic.
+`companion.tsx` calls `isNativePlatform()` and picks the right path. Access is decided
+by `public.entitlement_grants`: each source (store, web, gift, promo, manual) keeps its
+own rows and the app is a subscriber while any of them is active, so the rest of the
+app is billing-agnostic.
 
 ## Prerequisites (on your machine, not the cloud sandbox)
 
@@ -70,12 +72,17 @@ npx cap sync
 3. Put the products in a RevenueCat **Offering** marked *current*.
 4. Set the **public SDK keys** as env vars (safe in the client):
    - `VITE_RC_IOS_KEY`, `VITE_RC_ANDROID_KEY`
-5. Point the RevenueCat **webhook** at
-   `https://YOUR-PROJECT.lovable.app/api/public/hooks/revenuecat` with the
-   `Authorization: Bearer <REVENUECAT_WEBHOOK_AUTH>` header (already implemented).
+5. Create the entitlement **`companion`** and attach the monthly and yearly
+   products to it. The webhook grants access from the event's `entitlement_ids`,
+   so a product added later only needs to be attached to this entitlement.
+6. Add a **webhook** (Integrations → Webhooks) as described in
+   `supabase/functions/README.md` ("RevenueCat webhook"): the function URL, the
+   authorization header value, production and sandbox events, all apps.
+7. Leave **Restore behavior** on the default, "Transfer to new App User ID".
 
 Because we call `Purchases.configure({ appUserID: <supabase uid> })`, the
-webhook's `app_user_id` matches `auth.users.id` and reconciles automatically.
+webhook's `app_user_id` matches `auth.users.id`; events for anonymous RevenueCat
+ids are acknowledged and grant nothing.
 
 ## 5. Run / build
 
@@ -84,8 +91,10 @@ npx cap open ios       # opens Xcode → run on a device/simulator
 npx cap open android   # opens Android Studio
 ```
 
-Test a sandbox purchase; confirm the `entitlements` row flips to `companion`
-(via the RevenueCat webhook) and the app shows Companion.
+Sandbox purchases grant nothing on a project unless the function secret
+`REVENUECAT_ALLOW_SANDBOX` is `true` (see the functions README). With it on, test a
+sandbox purchase and confirm a `SANDBOX/...` row appears in `entitlement_grants` and
+the app shows Companion; turn it off again before release.
 
 ## 6. Reminders (later)
 

@@ -3,16 +3,17 @@
 Server code for the app runs here, as Supabase Edge Functions (Deno). The client is a
 static bundle and calls them through `callFunction` in `src/lib/api.ts`.
 
-| Function           | Access         | Does                                                                                                          |
-| ------------------ | -------------- | ------------------------------------------------------------------------------------------------------------- |
-| `delete-account`   | signed-in user | Deletes the caller's own account; their rows go by `ON DELETE CASCADE`. Takes no input.                       |
-| `ask-study`        | signed-in user | Study assistant: retrieval, answer, reference guardrail, log. History is kept per conversation on the server. |
-| `flag-answer`      | signed-in user | Reports one of the caller's own answers, by log id.                                                           |
-| `daily-devotional` | signed-in user | Reflection on the verse of the day, generated once per user per day.                                          |
-| `explain-chapter`  | signed-in user | Short summary of a chapter, cached for everyone.                                                              |
-| `search-verses`    | signed-in user | Meaning search (hybrid retrieval); keyword matches without a provider or over the cap.                        |
-| `related-verses`   | signed-in user | Verses like a given verse; uses its stored embedding when there is one.                                       |
-| `embed-verses`     | admin          | Embeds the next batch of verses without an embedding; driven by `scripts/embed-verses.ts`.                    |
+| Function             | Access         | Does                                                                                                          |
+| -------------------- | -------------- | ------------------------------------------------------------------------------------------------------------- |
+| `delete-account`     | signed-in user | Deletes the caller's own account; their rows go by `ON DELETE CASCADE`. Takes no input.                       |
+| `ask-study`          | signed-in user | Study assistant: retrieval, answer, reference guardrail, log. History is kept per conversation on the server. |
+| `flag-answer`        | signed-in user | Reports one of the caller's own answers, by log id.                                                           |
+| `daily-devotional`   | signed-in user | Reflection on the verse of the day, generated once per user per day.                                          |
+| `explain-chapter`    | signed-in user | Short summary of a chapter, cached for everyone.                                                              |
+| `search-verses`      | signed-in user | Meaning search (hybrid retrieval); keyword matches without a provider or over the cap.                        |
+| `related-verses`     | signed-in user | Verses like a given verse; uses its stored embedding when there is one.                                       |
+| `embed-verses`       | admin          | Embeds the next batch of verses without an embedding; driven by `scripts/embed-verses.ts`.                    |
+| `revenuecat-webhook` | RevenueCat     | Store subscription events; records the store's grant in `entitlement_grants`. See "RevenueCat webhook".       |
 
 ## Run locally
 
@@ -55,6 +56,59 @@ output cap. It is a development tool only: not bundled and not deployed.
 output token caps and the study history length live in `_shared/ai-limits.ts` (the web
 app imports the same file). Over the cap a function answers `429 ai_limit_reached`;
 meaning search and related verses fall back to keyword matching instead.
+
+## RevenueCat webhook
+
+`revenuecat-webhook` is called by RevenueCat's servers, never by the app. Access to
+Companion is decided by `public.entitlement_grants`: every source (`revenuecat`,
+`stripe`, `gift`, `promo`, `manual`) keeps its own rows, and a user is a subscriber while
+any row is active and not past `expires_at` (`private.is_companion`). The app reads its
+own summary through `get_my_entitlement()`. Clients cannot read or write either table.
+
+What the function does with each event, per the RevenueCat documentation
+(<https://www.revenuecat.com/docs/integrations/webhooks/event-types-and-fields>):
+
+- Grants until `expiration_at_ms`: `INITIAL_PURCHASE`, `RENEWAL`, `UNCANCELLATION`,
+  `SUBSCRIPTION_EXTENDED`, `REFUND_REVERSED`; `NON_RENEWING_PURCHASE` grants with no end
+  when it has no expiration. Only if `entitlement_ids` contains the Companion entitlement.
+- `CANCELLATION` keeps access to the end of the period; with `cancel_reason`
+  `CUSTOMER_SUPPORT` (a refund) or a negative price it ends access now. `EXPIRATION` ends
+  access. `BILLING_ISSUE` keeps access until the grace period ends.
+- `TRANSFER` moves the store rows from `transferred_from` to `transferred_to`.
+- Everything else (`TEST`, `PRODUCT_CHANGE`, `SUBSCRIPTION_PAUSED`,
+  `TEMPORARY_ENTITLEMENT_GRANT`, unknown types, ...) is acknowledged and changes nothing.
+
+Each store row is keyed by environment, store and product, and remembers the newest event
+applied to it: an event id seen before answers `duplicate`, an older event than the row's
+answers `stale`. Users are found by Supabase id in `app_user_id`, `original_app_user_id`
+and `aliases`; an event for an anonymous or unknown id is recorded in
+`revenuecat_events` and grants nothing. RevenueCat retries anything but `200`, so the
+function answers `200` with `{ ok, decision }` for every event it understood, `400`/`413`
+for a body it cannot read, `401` for a wrong header or signature, and `500` only when the
+database fails (worth a retry) or the secret is not set.
+
+Secrets:
+
+| Name                                | Required | For                                                                                                                         |
+| ----------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `REVENUECAT_WEBHOOK_AUTH`           | yes      | The exact `Authorization` header value set in RevenueCat, e.g. `Bearer <random>`. Empty: every call is refused.             |
+| `REVENUECAT_WEBHOOK_SIGNING_SECRET` | no       | HMAC signing secret from RevenueCat; when set, every delivery must carry a valid `X-RevenueCat-Webhook-Signature`.          |
+| `REVENUECAT_ALLOW_SANDBOX`          | no       | `true` lets sandbox purchases grant access (store testing on the one hosted project). Off by default; anything else is off. |
+| `REVENUECAT_ENTITLEMENT_ID`         | no       | Entitlement identifier in RevenueCat that unlocks Companion; default `companion`.                                           |
+
+In the RevenueCat dashboard (Integrations → Webhooks → Add new configuration):
+
+- URL: `https://<project-ref>.supabase.co/functions/v1/revenuecat-webhook`
+- Authorization header value: the value of `REVENUECAT_WEBHOOK_AUTH`, character for character
+- Environment: production and sandbox (sandbox events grant nothing while the switch is off)
+- Apps: all apps of the project; events: all
+- Optional: turn on HMAC signing and put the signing secret into `REVENUECAT_WEBHOOK_SIGNING_SECRET`
+
+Sandbox testing: set `REVENUECAT_ALLOW_SANDBOX=true` for the store testing phase only.
+Sandbox purchases get their own `SANDBOX/...` rows, so a sandbox expiry never touches a
+production purchase. When the switch goes back off, rows granted meanwhile stay until
+their (short, sandbox) expiry; to end them at once run
+`update public.entitlement_grants set active = false where environment = 'SANDBOX';`.
 
 ## Deploy
 

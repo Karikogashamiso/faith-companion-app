@@ -4,8 +4,8 @@
  * a runtime dynamic import behind an `isNativePlatform()` guard, so on the web
  * this module is inert and the app falls back to Stripe checkout.
  *
- * Flow: purchase here → RevenueCat → the existing /api/public/hooks/revenuecat
- * webhook writes the `entitlements` row → the app reflects Companion. We set the
+ * Flow: purchase here → RevenueCat → the `revenuecat-webhook` Edge Function
+ * records the store grant → the app reflects Companion. We set the
  * RevenueCat appUserID to the Supabase auth uid so the webhook reconciles cleanly.
  */
 import { isNativePlatform, nativePlatform } from "./native";
