@@ -1,32 +1,38 @@
 name: E2E smoke
 
-# Manual for now (workflow_dispatch). To run on every push, uncomment the
-# `push:` trigger AND add the Supabase repo secrets referenced below — without
-# them SSR can't render and the build step will fail.
+# Manual for now. The smoke tests need no project: the app is built with placeholder
+# Supabase values and the tests stay on screens that work without a backend.
 on:
   workflow_dispatch: {}
-  # push:
-  #   branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
   e2e:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
-      - run: bun install
-      # Playwright is intentionally NOT a committed dependency (keeps the main
-      # build's install surface small); add it just for this job.
-      - run: bun add -D @playwright/test
-      - run: bunx playwright install --with-deps chromium
-      - run: bunx playwright test
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.5
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # The browser that matches the Playwright version in bun.lock.
+      - name: Install Chromium
+        run: bunx playwright install --with-deps chromium
+
+      - name: Smoke tests
+        run: bunx playwright test
         env:
-          NODE_ENV: production
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
-      - uses: actions/upload-artifact@v4
+          VITE_SUPABASE_URL: https://ci-placeholder.supabase.invalid
+          VITE_SUPABASE_PUBLISHABLE_KEY: ci-placeholder-publishable-key
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: ${{ !cancelled() }}
         with:
           name: playwright-report
