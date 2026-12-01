@@ -61,7 +61,7 @@ max_frequency = "1s"
 # Phone sign-in is off, but the Auth server hides whether an email is already
 # registered on sign-up only when phone confirmations are on as well.
 [auth.sms]
-enable_signup = false
+enabled = false
 enable_confirmations = true
 
 [auth.email.template.confirmation]
