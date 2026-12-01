@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { AuthCard, AuthField, AuthMessage, AuthPrimaryButton } from "@/components/auth/auth-card";
+import { ProviderButtons } from "@/components/auth/provider-buttons";
 import {
   requestPasswordReset,
   signInWithEmail,
@@ -18,6 +19,13 @@ export const Route = createFileRoute("/auth")({
     meta: [
       { title: "Sign in · Candlelit Word" },
       { name: "description", content: "Sign in or create your account." },
+    ],
+    // The Google button's font (Google's branding guidelines).
+    links: [
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Google+Sans:wght@500&display=swap",
+      },
     ],
   }),
   component: AuthPage,
@@ -113,22 +121,12 @@ function AuthPage() {
     <AuthCard title={TITLES[mode].h} subtitle={TITLES[mode].sub}>
       {mode !== "forgot" && (
         <>
-          <div className="space-y-2">
-            <button
-              onClick={() => handleOAuth("google")}
-              disabled={isBusy}
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-lg border border-divider-soft bg-card text-sm font-semibold text-primary transition-colors hover:border-wood-warm disabled:opacity-50"
-            >
-              Continue with Google
-            </button>
-            <button
-              onClick={() => handleOAuth("apple")}
-              disabled={isBusy}
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-lg border border-divider-soft bg-card text-sm font-semibold text-primary transition-colors hover:border-wood-warm disabled:opacity-50"
-            >
-              Continue with Apple
-            </button>
-          </div>
+          <ProviderButtons
+            mode={mode === "signup" ? "signup" : "signin"}
+            busy={busy === "google" || busy === "apple" ? busy : null}
+            disabled={isBusy}
+            onSelect={handleOAuth}
+          />
 
           <div className="flex items-center gap-3" aria-hidden="true">
             <div className="h-px flex-1 bg-divider-soft" />
