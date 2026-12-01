@@ -1,13 +1,8 @@
 {
   "appId": "app.faithcompanion",
   "appName": "Candlelit Word",
-  "webDir": "dist",
+  "webDir": "dist/client",
   "server": {
     "androidScheme": "https"
-  },
-  "plugins": {
-    "PushNotifications": {
-      "presentationOptions": ["badge", "sound", "alert"]
-    }
   }
 }

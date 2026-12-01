@@ -41,24 +41,20 @@ npm install @capacitor/core @capacitor/cli \
 `capacitor.config.json` is already committed (appId `app.faithcompanion`).
 Change `appId`/`appName` if you want your own bundle id.
 
-## 2. Choose how the shell loads the app
+## 2. How the shell loads the app
 
-This is an SSR app, so the simplest, most reliable option is to point the shell
-at your **hosted** deployment. Add this to `capacitor.config.json`:
-
-```jsonc
-"server": {
-  "url": "https://YOUR-PROJECT.lovable.app",
-  "androidScheme": "https"
-}
-```
-
-(Alternatively, produce a static client build and set `webDir` to its output —
-more work with SSR; the hosted URL is recommended to start.)
+The app is a static single-page build and the shell carries it inside the app; there
+is no web server. `bun run build` writes it to `dist/client`, which is the `webDir` in
+`capacitor.config.json`, and `npx cap sync` copies it into the native projects. The
+app talks to Supabase directly: build with the hosted project's values (README,
+"Environment") and set `VITE_AUTH_RETURN_BASE` to the app's return address
+(`docs/AUTH.md`). The Edge Functions always accept the shell's origins
+(`capacitor://localhost` on iOS, `https://localhost` on Android).
 
 ## 3. Add the platforms
 
 ```bash
+bun run build
 npx cap add ios
 npx cap add android
 npx cap sync
@@ -88,7 +84,10 @@ ids are acknowledged and grant nothing.
 
 ## 5. Run / build
 
+After every change to the web app, rebuild and copy it into the shell:
+
 ```bash
+bun run build && npx cap sync
 npx cap open ios       # opens Xcode → run on a device/simulator
 npx cap open android   # opens Android Studio
 ```
@@ -101,8 +100,8 @@ the app shows Companion; turn it off again before release.
 ## 6. Reminders (later)
 
 Reminders will be delivered as local notifications scheduled on the device from the
-`reminders` table (for example with `@capacitor/local-notifications`). There is no
-server push: the web push sender, its cron and the push subscription flow were removed.
+`reminders` table (for example with `@capacitor/local-notifications`); nothing is
+pushed from a server.
 While the app is open, `src/components/app/reminder-scheduler.tsx` shows due reminders
 as in-app notifications.
 
