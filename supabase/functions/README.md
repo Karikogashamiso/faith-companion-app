@@ -61,7 +61,7 @@ meaning search and related verses fall back to keyword matching instead.
 
 `revenuecat-webhook` is called by RevenueCat's servers, never by the app. Access to
 Companion is decided by `public.entitlement_grants`: every source (`revenuecat`,
-`stripe`, `gift`, `promo`, `manual`) keeps its own rows, and a user is a subscriber while
+`gift`, `promo`, `manual`) keeps its own rows, and a user is a subscriber while
 any row is active and not past `expires_at` (`private.is_companion`). The app reads its
 own summary through `get_my_entitlement()`. Clients cannot read or write either table.
 

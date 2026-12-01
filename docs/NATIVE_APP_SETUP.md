@@ -11,17 +11,18 @@ depend on any Capacitor package.
 > app. Capacitor wraps it as-is; Expo would mean rebuilding every screen in
 > React Native. Capacitor reuses 100% of the work.
 
-## How billing routes itself
+## How billing works
 
-| Surface | Purchase path | Records entitlement via |
-|---------|---------------|--------------------------|
-| Web browser | Stripe Checkout | Stripe webhook |
-| iOS / Android app | RevenueCat IAP (required by the stores) | `revenuecat-webhook` Edge Function |
+Companion is sold only in the App Store and Google Play. In the native shell the
+subscription screen (`companion.tsx`) buys through RevenueCat (required by the stores)
+and offers "Restore purchases"; the `revenuecat-webhook` Edge Function records the
+store's grant. In a browser nothing can be bought: the screen says Companion is bought
+in the mobile app, and links the store pages listed in `src/lib/app-store-pages.ts`
+once the apps are published.
 
-`companion.tsx` calls `isNativePlatform()` and picks the right path. Access is decided
-by `public.entitlement_grants`: each source (store, web, gift, promo, manual) keeps its
-own rows and the app is a subscriber while any of them is active, so the rest of the
-app is billing-agnostic.
+Access is decided by `public.entitlement_grants`: each source (store, gift, promo,
+manual) keeps its own rows and the app is a subscriber while any of them is active, so
+the rest of the app is billing-agnostic.
 
 ## Prerequisites (on your machine, not the cloud sandbox)
 
