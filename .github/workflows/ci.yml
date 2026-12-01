@@ -35,6 +35,10 @@ jobs:
 
       - name: Build
         run: bun run build
+        env:
+          # Placeholders: the check builds the bundle and never talks to a project.
+          VITE_SUPABASE_URL: https://ci-placeholder.supabase.invalid
+          VITE_SUPABASE_PUBLISHABLE_KEY: ci-placeholder-publishable-key
 
   # The codebase has never passed the formatter, so lint reports in the log but
   # does not fail the check.
