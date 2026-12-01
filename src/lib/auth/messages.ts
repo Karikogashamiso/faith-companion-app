@@ -1,6 +1,10 @@
+import { PASSWORD_MIN_LENGTH } from "./password";
+
 /**
  * Every message the sign-in screens show. Raw provider or Auth server text never
  * reaches the screen: callers log the original error and show one of these.
+ * Sign-up, sign-in and password reset answer the same way whether or not an
+ * account exists for the email.
  */
 
 export type OAuthProvider = "google" | "apple";
@@ -17,6 +21,26 @@ export const AUTH_MESSAGES = {
   generic: "Something went wrong. Please try again.",
   network: "We couldn't reach the server. Check your connection and try again.",
   tooManyRequests: "Too many attempts. Please wait a minute and try again.",
+
+  signUpSent:
+    "Check your inbox. If this email can be used for a new account, we've sent a link to confirm it. Already have an account? Sign in or reset your password.",
+  signInFailed: "That email and password don't match. Try again, or reset your password.",
+  emailNotConfirmed:
+    "Please confirm your email first: open the link we sent you. To get a new link, create your account again with the same email.",
+  resetSent:
+    "If there's an account for this email, we've sent a link to reset the password. It can take a minute to arrive.",
+  weakPassword: `Choose a stronger password: at least ${PASSWORD_MIN_LENGTH} characters.`,
+  samePassword: "Choose a password you haven't used for this account.",
+
+  linkInvalid:
+    "This link has expired or was already used. You can ask for a new one on the sign-in screen.",
+  linkIncomplete: "This link is incomplete. Open it again from your email, or ask for a new one.",
+  linkOtherBrowser:
+    "This link only works in the browser where you started. If it was confirming your email, you can sign in now; to reset your password, ask for a new link.",
+  emailConfirmed: "Your email is confirmed. Welcome!",
+  recoveryExpired: "Your reset link has expired. Ask for a new one.",
+  passwordUpdated: "Your password has been changed.",
+
   oauthCancelled: "Sign-in was cancelled. You can try again or use your email.",
   oauthFailed: "We couldn't finish signing you in. Please try again or use your email.",
   oauthExpired:
@@ -35,11 +59,84 @@ function isRateLimited(error: AuthErrorLike): boolean {
   return error.status === 429 || error.code === "over_request_rate_limit";
 }
 
+function isWeakPassword(error: AuthErrorLike): boolean {
+  return error.code === "weak_password" || error.name === "AuthWeakPasswordError";
+}
+
 /**
- * Message for a failed OAuth return. `error` is the OAuth `error` parameter of
- * the return address (RFC 6749 4.1.2.1), or an Auth error from the code exchange.
+ * Sign-up. `null` means "answer as if it worked": an existing account, or a
+ * confirmation email already on its way, must look the same as a new sign-up.
  */
-export function oauthCallbackMessage(error: AuthErrorLike & { oauthError?: string | null }): string {
+export function signUpMessage(error: AuthErrorLike): string | null {
+  if (
+    error.code === "user_already_exists" ||
+    error.code === "email_exists" ||
+    error.code === "over_email_send_rate_limit"
+  ) {
+    return null;
+  }
+  if (isWeakPassword(error)) return AUTH_MESSAGES.weakPassword;
+  if (isNetworkError(error)) return AUTH_MESSAGES.network;
+  if (isRateLimited(error)) return AUTH_MESSAGES.tooManyRequests;
+  return AUTH_MESSAGES.generic;
+}
+
+/**
+ * Sign-in with email and password. Unknown email and wrong password read the
+ * same; "not confirmed" is only ever returned for the right password.
+ */
+export function signInMessage(error: AuthErrorLike): string {
+  if (error.code === "email_not_confirmed") return AUTH_MESSAGES.emailNotConfirmed;
+  if (isNetworkError(error)) return AUTH_MESSAGES.network;
+  if (isRateLimited(error)) return AUTH_MESSAGES.tooManyRequests;
+  return AUTH_MESSAGES.signInFailed;
+}
+
+/**
+ * Password reset request. `null` means "answer as if it worked": the per-email
+ * send limit only ever applies to an existing account.
+ */
+export function resetRequestMessage(error: AuthErrorLike): string | null {
+  if (error.code === "over_email_send_rate_limit") return null;
+  if (isNetworkError(error)) return AUTH_MESSAGES.network;
+  if (isRateLimited(error)) return AUTH_MESSAGES.tooManyRequests;
+  return AUTH_MESSAGES.generic;
+}
+
+/** Opening a confirmation or reset link. */
+export function emailLinkMessage(error: AuthErrorLike): string {
+  if (isNetworkError(error)) return AUTH_MESSAGES.network;
+  if (isRateLimited(error)) return AUTH_MESSAGES.tooManyRequests;
+  if (error.name === "AuthPKCECodeVerifierMissingError") return AUTH_MESSAGES.linkOtherBrowser;
+  return AUTH_MESSAGES.linkInvalid;
+}
+
+/** Setting the new password in a recovery session. */
+export function newPasswordMessage(error: AuthErrorLike): string {
+  if (isWeakPassword(error)) return AUTH_MESSAGES.weakPassword;
+  if (error.code === "same_password") return AUTH_MESSAGES.samePassword;
+  if (isNetworkError(error)) return AUTH_MESSAGES.network;
+  if (isRateLimited(error)) return AUTH_MESSAGES.tooManyRequests;
+  if (
+    error.code === "session_not_found" ||
+    error.code === "session_expired" ||
+    error.code === "reauthentication_needed" ||
+    error.name === "AuthSessionMissingError" ||
+    error.status === 401 ||
+    error.status === 403
+  ) {
+    return AUTH_MESSAGES.recoveryExpired;
+  }
+  return AUTH_MESSAGES.generic;
+}
+
+/**
+ * Message for a failed OAuth return. `oauthError` is the OAuth `error` parameter
+ * of the return address (RFC 6749 4.1.2.1); the rest comes from the code exchange.
+ */
+export function oauthCallbackMessage(
+  error: AuthErrorLike & { oauthError?: string | null },
+): string {
   if (error.oauthError === "access_denied" || error.oauthError === "user_cancelled_authorize") {
     return AUTH_MESSAGES.oauthCancelled;
   }

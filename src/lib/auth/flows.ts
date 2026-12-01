@@ -2,8 +2,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { authReturnUrl } from "./return-url";
 import {
   AUTH_MESSAGES,
+  emailLinkMessage,
+  newPasswordMessage,
   oauthCallbackMessage,
   providerUnavailableMessage,
+  resetRequestMessage,
+  signInMessage,
+  signUpMessage,
   type OAuthProvider,
 } from "./messages";
 
@@ -35,6 +40,16 @@ async function isProviderEnabled(provider: OAuthProvider): Promise<boolean | nul
   }
 }
 
+/** Query and fragment parameters of a return address; the Auth server uses both for errors. */
+function readReturnParams(href: string): URLSearchParams {
+  const url = new URL(href);
+  const params = new URLSearchParams(url.search);
+  new URLSearchParams(url.hash.replace(/^#/, "")).forEach((value, key) => {
+    if (!params.has(key)) params.set(key, value);
+  });
+  return params;
+}
+
 /**
  * Starts Google or Apple sign-in. On success the browser leaves for the
  * provider and comes back to the callback route.
@@ -60,13 +75,7 @@ export async function startOAuth(provider: OAuthProvider): Promise<AuthResult> {
  * put on the return address and exchanges the code for a session.
  */
 export async function completeOAuthCallback(href: string): Promise<AuthResult> {
-  const url = new URL(href);
-  const params = new URLSearchParams(url.search);
-  // Errors may come in the query or, from older Auth versions, in the fragment.
-  new URLSearchParams(url.hash.replace(/^#/, "")).forEach((value, key) => {
-    if (!params.has(key)) params.set(key, value);
-  });
-
+  const params = readReturnParams(href);
   const oauthError = params.get("error");
   const errorCode = params.get("error_code");
   if (oauthError || errorCode || params.has("error_description")) {
@@ -85,6 +94,119 @@ export async function completeOAuthCallback(href: string): Promise<AuthResult> {
   if (error) {
     console.error("[auth] code exchange failed", error);
     return fail(oauthCallbackMessage(error));
+  }
+  return ok;
+}
+
+/**
+ * Creates an account. `signedIn` is false when the email must be confirmed
+ * first. An email that already has an account gets the same answer as a new
+ * one, so the screen cannot tell them apart.
+ */
+export async function signUpWithEmail(input: {
+  email: string;
+  password: string;
+  displayName?: string;
+}): Promise<{ ok: true; signedIn: boolean } | { ok: false; message: string }> {
+  const displayName = input.displayName?.trim();
+  const { data, error } = await supabase.auth.signUp({
+    email: input.email,
+    password: input.password,
+    options: {
+      emailRedirectTo: authReturnUrl("confirm"),
+      data: displayName ? { display_name: displayName } : undefined,
+    },
+  });
+  if (error) {
+    const message = signUpMessage(error);
+    if (message === null) return { ok: true, signedIn: false };
+    console.error("[auth] sign-up failed", error);
+    return { ok: false, message };
+  }
+  return { ok: true, signedIn: Boolean(data.session) };
+}
+
+export async function signInWithEmail(email: string, password: string): Promise<AuthResult> {
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) {
+    if (error.code !== "invalid_credentials") console.error("[auth] sign-in failed", error);
+    return fail(signInMessage(error));
+  }
+  return ok;
+}
+
+/** Sends a reset link if the email has an account; answers the same either way. */
+export async function requestPasswordReset(email: string): Promise<AuthResult> {
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: authReturnUrl("confirm"),
+  });
+  if (error) {
+    const message = resetRequestMessage(error);
+    if (message === null) return ok;
+    console.error("[auth] reset request failed", error);
+    return fail(message);
+  }
+  return ok;
+}
+
+/** What an email link carries, read once from the confirm route's address. */
+export type EmailLinkParams =
+  | { kind: "token"; tokenHash: string; type: "email" | "recovery" }
+  | { kind: "code"; code: string }
+  | { kind: "error"; code: string | null }
+  | { kind: "none" };
+
+export function parseEmailLink(href: string): EmailLinkParams {
+  const params = readReturnParams(href);
+  if (params.has("error") || params.has("error_code") || params.has("error_description")) {
+    return { kind: "error", code: params.get("error_code") ?? params.get("error") };
+  }
+  const tokenHash = params.get("token_hash");
+  const type = params.get("type");
+  if (tokenHash && (type === "email" || type === "signup")) {
+    return { kind: "token", tokenHash, type: "email" };
+  }
+  if (tokenHash && type === "recovery") return { kind: "token", tokenHash, type: "recovery" };
+  const code = params.get("code");
+  if (code) return { kind: "code", code };
+  return { kind: "none" };
+}
+
+/**
+ * Verifies a confirmation or reset link with its token hash. Works in any
+ * browser: nothing from the browser that asked for the email is needed.
+ */
+export async function verifyEmailLink(
+  tokenHash: string,
+  type: "email" | "recovery",
+): Promise<AuthResult> {
+  const { data, error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
+  if (error || !data.session) {
+    console.error("[auth] email link verification failed", error);
+    return fail(error ? emailLinkMessage(error) : AUTH_MESSAGES.linkInvalid);
+  }
+  return ok;
+}
+
+/**
+ * Fallback for links built from the default templates, which return a PKCE
+ * code that only the browser that asked for the email can exchange.
+ */
+export async function exchangeEmailLinkCode(code: string): Promise<AuthResult> {
+  const { error } = await supabase.auth.exchangeCodeForSession(code);
+  if (error) {
+    console.error("[auth] email link code exchange failed", error);
+    return fail(emailLinkMessage(error));
+  }
+  return ok;
+}
+
+/** Sets a new password in the session a reset link has just opened. */
+export async function setRecoveredPassword(password: string): Promise<AuthResult> {
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    console.error("[auth] password update failed", error);
+    return fail(newPasswordMessage(error));
   }
   return ok;
 }
