@@ -1,7 +1,9 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
+import { startOAuth } from "@/lib/auth/flows";
+import type { OAuthProvider } from "@/lib/auth/messages";
+import { takeAuthNotice } from "@/lib/auth/notice";
 import { Icon } from "@/components/app/icon";
 
 export const Route = createFileRoute("/auth")({
@@ -26,6 +28,12 @@ function AuthPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    const handedOver = takeAuthNotice();
+    if (handedOver?.kind === "error") setError(handedOver.text);
+    else if (handedOver) setNotice(handedOver.text);
+  }, []);
 
   useEffect(() => {
     const isRecovery =
@@ -120,14 +128,13 @@ function AuthPage() {
     }
   }
 
-  async function handleOAuth(provider: "google" | "apple") {
+  async function handleOAuth(provider: OAuthProvider) {
     setError(null);
+    setNotice(null);
     setLoading(true);
-    const result = await lovable.auth.signInWithOAuth(provider, {
-      redirect_uri: window.location.origin,
-    });
-    if (result.error) {
-      setError(result.error.message ?? "Sign-in failed");
+    const result = await startOAuth(provider);
+    if (!result.ok) {
+      setError(result.message);
       setLoading(false);
     }
   }

@@ -23,6 +23,9 @@ function createSupabaseClient() {
       storage: typeof window !== 'undefined' ? localStorage : undefined,
       persistSession: true,
       autoRefreshToken: true,
+      flowType: 'pkce',
+      // Return addresses are handled by the auth routes (src/lib/auth/flows.ts), not on every page load.
+      detectSessionInUrl: false,
     }
   });
 }
