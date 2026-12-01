@@ -10,6 +10,7 @@ import { getLocalizedPricing } from "@/lib/pricing";
 import { createCheckout, createBillingPortal } from "@/lib/billing.functions";
 import { isNativePlatform } from "@/lib/native";
 import { configureIap, purchasePlan, restoreNative } from "@/lib/native-iap";
+import { AI_DAILY_LIMITS } from "../../../supabase/functions/_shared/ai-limits.ts";
 
 type PlanId =
   | "companion_weekly"
@@ -41,7 +42,7 @@ export const Route = createFileRoute("/_authenticated/companion")({
       {
         name: "description",
         content:
-          "Companion unlocks depth — unlimited AI study, advanced plans, leader tools. Scripture itself is always free.",
+          "Companion unlocks depth — more AI study each day, advanced plans, leader tools. Scripture itself is always free.",
       },
     ],
   }),
@@ -231,7 +232,7 @@ function CompanionPaywall() {
           <FeatureList
             accent="primary"
             items={[
-              "Unlimited AI study sessions",
+              `${AI_DAILY_LIMITS.ask.companion} AI study questions a day`,
               "Full audio library — guided prayer, Scripture & sleep",
               "Multiple reading plans & saved study notes",
               "Group leader tools: larger groups, plan scheduling, exports",

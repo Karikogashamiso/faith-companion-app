@@ -4,6 +4,7 @@ import { Icon } from "@/components/app/icon";
 import { Constellation } from "@/components/app/constellation";
 import { trackLanding } from "@/lib/landing-analytics";
 import sunsetUrl from "@/assets/sunset.jpg";
+import { AI_DAILY_LIMITS } from "../../supabase/functions/_shared/ai-limits.ts";
 
 
 type Testimonial = { quote: string; name: string; role: string; rating?: number };
@@ -560,7 +561,7 @@ function LiveDemo() {
           {err && <p className="mt-4 border-t border-divider-soft pt-4 text-sm text-destructive">{err}</p>}
         </Reveal>
         <p className="text-center text-xs text-on-surface-variant">
-          A few free questions per visitor · unlimited in the app.
+          A few free questions per visitor · more in the app.
         </p>
       </div>
     </section>
@@ -849,7 +850,7 @@ function Pricing() {
           <h2 className="font-serif text-3xl text-primary md:text-4xl">The Bible is free. Always.</h2>
           <p className="mx-auto mt-3 max-w-xl text-on-surface-variant">
             Reading, search, the daily verse, groups, and prayer are free forever.
-            Companion adds unlimited AI, the full audio library, and leader tools.
+            Companion adds more AI study each day, the full audio library, and leader tools.
           </p>
         </div>
         <div className="grid gap-gutter md:grid-cols-2">
@@ -890,7 +891,7 @@ function Pricing() {
             </p>
             <ul className="mt-5 space-y-2 text-sm">
               {[
-                "Unlimited AI study sessions",
+                `${AI_DAILY_LIMITS.ask.companion} AI study questions a day`,
                 "Full guided audio library",
                 "Multiple plans & saved study notes",
                 "Group leader tools & scheduling",

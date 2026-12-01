@@ -220,7 +220,7 @@ function Settings() {
                     Companion
                   </span>
                   <span className="block text-xs text-on-surface-variant">
-                    Unlimited study, plans & leader tools
+                    More study each day, plans & leader tools
                   </span>
                 </span>
               </span>
