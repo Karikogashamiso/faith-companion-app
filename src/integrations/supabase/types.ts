@@ -585,6 +585,64 @@ export type Database = {
         }
         Relationships: []
       }
+      entitlement_grants: {
+        Row: {
+          active: boolean
+          created_at: string
+          environment: string | null
+          expires_at: string | null
+          id: number
+          last_event_at: string
+          last_event_id: string | null
+          note: string | null
+          product_id: string | null
+          source: string
+          source_ref: string
+          store: string | null
+          trial_ends_at: string | null
+          updated_at: string
+          user_id: string
+          will_renew: boolean | null
+        }
+        ComputedFields: never
+        Insert: {
+          active: boolean
+          created_at?: string
+          environment?: string | null
+          expires_at?: string | null
+          id?: never
+          last_event_at?: string
+          last_event_id?: string | null
+          note?: string | null
+          product_id?: string | null
+          source: string
+          source_ref: string
+          store?: string | null
+          trial_ends_at?: string | null
+          updated_at?: string
+          user_id: string
+          will_renew?: boolean | null
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          environment?: string | null
+          expires_at?: string | null
+          id?: never
+          last_event_at?: string
+          last_event_id?: string | null
+          note?: string | null
+          product_id?: string | null
+          source?: string
+          source_ref?: string
+          store?: string | null
+          trial_ends_at?: string | null
+          updated_at?: string
+          user_id?: string
+          will_renew?: boolean | null
+        }
+        Relationships: []
+      }
       entitlements: {
         Row: {
           expires_at: string | null
@@ -1528,6 +1586,16 @@ export type Database = {
         Returns: {
           allowed: boolean
           remaining: number
+        }[]
+      }
+      get_my_entitlement: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          expires_at: string
+          is_companion: boolean
+          store_subscriptions: string[]
+          tier: string
+          trial_ends_at: string
         }[]
       }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
