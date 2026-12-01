@@ -55,6 +55,8 @@ function Home() {
   const [activePlanId, setActivePlanId] = useState<string | null>(null);
   const [planCurrentDay, setPlanCurrentDay] = useState<number | null>(null);
   const [planComplete, setPlanComplete] = useState(false);
+  // The active plan is a Companion plan and the server shows its days to subscribers only.
+  const [planLocked, setPlanLocked] = useState(false);
   const [planDayCount, setPlanDayCount] = useState(0);
   const [xp, setXp] = useState(0);
   const season = currentSeason();
@@ -236,12 +238,13 @@ function Home() {
     setActivePlanId(planId);
     setPlanDay(null);
     setPlanComplete(false);
+    setPlanLocked(false);
     setPlanCurrentDay(null);
     if (planId) {
       const [{ data: plan }, { data: prog }] = await Promise.all([
         supabase
           .from("reading_plans")
-          .select("title, day_count")
+          .select("title, day_count, is_premium")
           .eq("id", planId)
           .maybeSingle(),
         supabase
@@ -264,8 +267,13 @@ function Home() {
           .eq("plan_id", planId)
           .eq("day_number", nextDay)
           .maybeSingle();
-        setPlanDay(pd as PlanDay | null);
-        setPlanCurrentDay(nextDay);
+        if (!pd && (plan as { is_premium: boolean } | null)?.is_premium) {
+          // No current day, so "mark today" does not advance a plan the user cannot read.
+          setPlanLocked(true);
+        } else {
+          setPlanDay(pd as PlanDay | null);
+          setPlanCurrentDay(nextDay);
+        }
       } else {
         setPlanComplete(true);
       }
@@ -883,6 +891,35 @@ function Home() {
                 </div>
               )}
             </div>
+          ) : planLocked ? (
+            <Card>
+              <div className="flex items-center gap-3">
+                <IconBadge name="lock" tone="wood" />
+                <p className="font-serif text-lg text-primary">
+                  {planTitle ?? "Your plan"} is a Companion plan
+                </p>
+              </div>
+              <p className="mt-2 text-sm text-on-surface-variant">
+                Its daily readings open with Companion. Your progress is saved: subscribe to
+                pick up where you left off, or start one of the free plans.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+                <Link
+                  to="/companion"
+                  className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:text-wood-warm"
+                >
+                  See Companion
+                  <Icon name="arrow_forward" className="text-base" />
+                </Link>
+                <Link
+                  to="/plans"
+                  className="inline-flex items-center gap-1 text-sm font-semibold text-wood-warm hover:text-primary"
+                >
+                  Browse free plans
+                  <Icon name="arrow_forward" className="text-base" />
+                </Link>
+              </div>
+            </Card>
           ) : planComplete ? (
             <Card className="text-center">
               <div className="flex justify-center">
