@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
+import { pathAfterSignIn } from "@/lib/auth/after-sign-in";
 import { completeOAuthCallback, type AuthResult } from "@/lib/auth/flows";
 import { setAuthNotice } from "@/lib/auth/notice";
 
@@ -19,11 +20,12 @@ function AuthCallbackPage() {
     const href = window.location.href;
     if (inFlight?.href !== href) inFlight = { href, result: completeOAuthCallback(href) };
     let active = true;
-    void inFlight.result.then((result) => {
+    void inFlight.result.then(async (result) => {
       if (!active) return;
       // `replace` drops the code or error from the address bar and the history.
       if (result.ok) {
-        navigate({ to: "/onboarding", replace: true });
+        const to = await pathAfterSignIn();
+        if (active) navigate({ to, replace: true });
       } else {
         setAuthNotice({ kind: "error", text: result.message });
         navigate({ to: "/auth", replace: true });

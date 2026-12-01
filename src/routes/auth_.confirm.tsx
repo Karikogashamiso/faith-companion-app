@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { AuthCard, AuthField, AuthMessage, AuthPrimaryButton } from "@/components/auth/auth-card";
+import { pathAfterSignIn } from "@/lib/auth/after-sign-in";
 import {
   exchangeEmailLinkCode,
   parseEmailLink,
@@ -40,9 +41,9 @@ function AuthConfirmPage() {
     if (link.kind === "token") {
       setStep({ name: "ready", link });
     } else if (link.kind === "code") {
-      void exchangeEmailLinkCode(link.code).then((result) => {
+      void exchangeEmailLinkCode(link.code).then(async (result) => {
         if (result.ok) {
-          navigate({ to: "/onboarding", replace: true });
+          navigate({ to: await pathAfterSignIn(), replace: true });
         } else {
           setAuthNotice({ kind: "error", text: result.message });
           navigate({ to: "/auth", replace: true });
@@ -68,7 +69,7 @@ function AuthConfirmPage() {
       setStep({ name: "new-password" });
     } else {
       toast.success(AUTH_MESSAGES.emailConfirmed);
-      navigate({ to: "/onboarding", replace: true });
+      navigate({ to: await pathAfterSignIn(), replace: true });
     }
   }
 
@@ -83,7 +84,7 @@ function AuthConfirmPage() {
       return;
     }
     toast.success(AUTH_MESSAGES.passwordUpdated);
-    navigate({ to: "/onboarding", replace: true });
+    navigate({ to: await pathAfterSignIn(), replace: true });
   }
 
   if (step.name === "new-password") {

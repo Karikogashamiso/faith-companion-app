@@ -7,6 +7,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { Icon } from "@/components/app/icon";
 import { isNativePlatform } from "@/lib/native";
 import { getLocalizedPricing, TRIAL_DAYS } from "@/lib/pricing";
+import { ONBOARDING_STEPS, onboardingResumeStep } from "@/lib/onboarding";
 
 type Tradition = Database["public"]["Enums"]["tradition"];
 type Variant = "A" | "B";
@@ -80,13 +81,15 @@ export const Route = createFileRoute("/_authenticated/onboarding")({
   component: Onboarding,
 });
 
-const TOTAL_STEPS = 10;
+const TOTAL_STEPS = ONBOARDING_STEPS;
 
 function Onboarding() {
   const navigate = useNavigate();
   const { user } = Route.useRouteContext();
 
   const [step, setStep] = useState(1);
+  // The saved answers decide the first screen; nothing is shown until they are read.
+  const [ready, setReady] = useState(false);
   const [name, setName] = useState<string>("");
   const [goal, setGoal] = useState<string | null>(null);
   const [tradition, setTradition] = useState<Tradition | null>(null);
@@ -105,6 +108,16 @@ function Onboarding() {
   // Load any prior partial answers + the user's display name.
   useEffect(() => {
     void (async () => {
+      try {
+        await loadSaved();
+      } catch (e) {
+        console.error("[onboarding] loading saved answers failed", e);
+      } finally {
+        setReady(true);
+      }
+    })();
+
+    async function loadSaved() {
       const { data: prof } = await supabase
         .from("profiles")
         .select("display_name, tradition, ai_enabled, daily_minutes, reminder_time")
@@ -117,13 +130,15 @@ function Onboarding() {
       if (prof?.reminder_time)
         setReminderTime(String(prof.reminder_time).slice(0, 5));
 
-      const { data: ans } = await supabase
+      const { data: ans, error: ansError } = await supabase
         .from("onboarding_answers")
         .select(
-          "goal, journey_stage, struggles, daily_minutes, reminder_time, join_code, variant_screen1, variant_screen10",
+          "goal, journey_stage, struggles, daily_minutes, reminder_time, join_code, variant_screen1, variant_screen10, completed_at",
         )
         .eq("user_id", user.id)
         .maybeSingle();
+      if (ansError) console.error("[onboarding] reading saved answers failed", ansError);
+      setStep(onboardingResumeStep(ans));
       if (ans?.goal) setGoal(ans.goal);
       if (ans?.journey_stage) setStage(ans.journey_stage);
       if (ans?.struggles?.length) setStruggles(ans.struggles);
@@ -152,12 +167,13 @@ function Onboarding() {
           { variant_screen1: v1, variant_screen10: v10 },
         );
       }
-    })();
+    }
   }, [user.id]);
 
   // Fire screen-view events once per screen so trial-start (Screen 1) and
   // trial-to-paid (Screen 10) funnels can be computed per variant.
   useEffect(() => {
+    if (!ready) return;
     if (step === 1 && !screen1ViewedRef.current) {
       screen1ViewedRef.current = true;
       void track("screen1_viewed", { variant_screen1: variantScreen1 });
@@ -166,7 +182,7 @@ function Onboarding() {
       paywallViewedRef.current = true;
       void track("paywall_viewed", { variant_screen10: variantScreen10 }, { goal });
     }
-  }, [step, variantScreen1, variantScreen10, goal]);
+  }, [ready, step, variantScreen1, variantScreen10, goal]);
 
   // Persist on every step transition (best-effort, fire-and-forget).
   async function persist() {
@@ -214,13 +230,16 @@ function Onboarding() {
         { variant_screen1: variantScreen1, variant_screen10: variantScreen10 },
         { goal, from_step: step },
       );
-    } catch {
+    } catch (e) {
       // Best-effort: don't trap the user on the paywall if a write fails.
+      console.error("[onboarding] saving the end of onboarding failed", e);
     } finally {
       setSaving(false);
       navigate({ to: toCompanion ? "/companion" : "/home" });
     }
   }
+
+  if (!ready) return <div className="min-h-screen bg-scripture-cream" aria-busy="true" />;
 
   return (
     <div className="flex min-h-screen flex-col bg-scripture-cream">

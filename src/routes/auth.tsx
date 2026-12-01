@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { AuthCard, AuthField, AuthMessage, AuthPrimaryButton } from "@/components/auth/auth-card";
 import { ProviderButtons } from "@/components/auth/provider-buttons";
+import { pathAfterSignIn } from "@/lib/auth/after-sign-in";
 import {
   requestPasswordReset,
   signInWithEmail,
@@ -57,8 +58,10 @@ function AuthPage() {
     else if (handedOver) setNotice(handedOver.text);
 
     let active = true;
-    void supabase.auth.getSession().then(({ data }) => {
-      if (active && data.session) navigate({ to: "/onboarding", replace: true });
+    void supabase.auth.getSession().then(async ({ data }) => {
+      if (!active || !data.session) return;
+      const to = await pathAfterSignIn();
+      if (active) navigate({ to, replace: true });
     });
     return () => {
       active = false;
@@ -81,7 +84,7 @@ function AuthPage() {
       const result = await signUpWithEmail({ email, password, displayName });
       setBusy(null);
       if (!result.ok) return setError(result.message);
-      if (result.signedIn) return navigate({ to: "/onboarding" });
+      if (result.signedIn) return navigate({ to: await pathAfterSignIn() });
       setNotice(AUTH_MESSAGES.signUpSent);
       setPassword("");
       setMode("signin");
@@ -89,7 +92,7 @@ function AuthPage() {
       const result = await signInWithEmail(email, password);
       setBusy(null);
       if (!result.ok) return setError(result.message);
-      navigate({ to: "/onboarding" });
+      navigate({ to: await pathAfterSignIn() });
     }
   }
 

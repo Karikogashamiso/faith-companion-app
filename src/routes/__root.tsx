@@ -157,7 +157,9 @@ function RootComponent() {
   useEffect(() => {
     // Not inside the Capacitor shell: Android's https://localhost would accept it.
     if (!isNativePlatform() && typeof navigator !== "undefined" && "serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch(() => {});
+      navigator.serviceWorker.register("/sw.js").catch((err) => {
+        console.error("[sw] registration failed", err);
+      });
     }
   }, []);
 

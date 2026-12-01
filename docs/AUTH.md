@@ -3,12 +3,19 @@
 Everything goes through Supabase Auth with the PKCE flow. The flows live in
 `src/lib/auth/flows.ts`; screens call them and never the Supabase auth API directly.
 
-| Route            | Does                                                                               |
-| ---------------- | ---------------------------------------------------------------------------------- |
-| `/`              | App entry: a signed-in user goes to `/home`, anyone else to `/auth`                |
-| `/auth`          | Sign in, create an account, ask for a reset link; Google and Apple buttons         |
-| `/auth/callback` | Return address of Google and Apple: exchanges the code, or shows why it failed     |
-| `/auth/confirm`  | Opened from email links: confirms an email or opens a reset session, after a click |
+| Route            | Does                                                                                   |
+| ---------------- | -------------------------------------------------------------------------------------- |
+| `/`              | App entry: a signed-in user goes on as after a sign-in (below), anyone else to `/auth` |
+| `/auth`          | Sign in, create an account, ask for a reset link; Google and Apple buttons             |
+| `/auth/callback` | Return address of Google and Apple: exchanges the code, or shows why it failed         |
+| `/auth/confirm`  | Opened from email links: confirms an email or opens a reset session, after a click     |
+
+## After a sign-in
+
+Every way in (password, Google or Apple, an email link, a reset, the app opening with a
+session) ends in `pathAfterSignIn()` (`src/lib/auth/after-sign-in.ts`): a user whose
+onboarding is finished or skipped (`onboarding_answers.completed_at`) goes to `/home`,
+anyone else to `/onboarding`, which resumes at the first question without a saved answer.
 
 ## Return addresses
 

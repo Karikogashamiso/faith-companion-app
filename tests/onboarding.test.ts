@@ -1,0 +1,65 @@
+import { describe, expect, it } from "bun:test";
+import {
+  isOnboardingFinished,
+  onboardingResumeStep,
+  signedInPath,
+  type OnboardingAnswers,
+} from "../src/lib/onboarding";
+
+const started: OnboardingAnswers = {
+  completed_at: null,
+  goal: null,
+  journey_stage: null,
+  struggles: [],
+};
+
+describe("signedInPath", () => {
+  it("sends a user who finished or skipped onboarding to the app", () => {
+    const done = { ...started, completed_at: "2026-12-01T10:00:00Z" };
+    expect(isOnboardingFinished(done)).toBe(true);
+    expect(signedInPath(done)).toBe("/home");
+  });
+
+  it("sends a user who has not finished to onboarding", () => {
+    expect(signedInPath(null)).toBe("/onboarding");
+    expect(signedInPath(started)).toBe("/onboarding");
+    expect(signedInPath({ ...started, goal: "habit", journey_stage: "new" })).toBe("/onboarding");
+  });
+});
+
+describe("onboardingResumeStep", () => {
+  it("starts at the beginning without answers", () => {
+    expect(onboardingResumeStep(null)).toBe(1);
+    expect(onboardingResumeStep(started)).toBe(1);
+  });
+
+  it("resumes on the first question without an answer", () => {
+    expect(onboardingResumeStep({ ...started, goal: "habit" })).toBe(3);
+    expect(onboardingResumeStep({ ...started, goal: "habit", journey_stage: "new" })).toBe(5);
+    expect(
+      onboardingResumeStep({
+        ...started,
+        goal: "habit",
+        journey_stage: "new",
+        struggles: ["time"],
+      }),
+    ).toBe(6);
+  });
+
+  it("treats missing struggles like none chosen", () => {
+    expect(
+      onboardingResumeStep({ ...started, goal: "habit", journey_stage: "new", struggles: null }),
+    ).toBe(5);
+  });
+
+  it("starts over when a finished user opens onboarding again", () => {
+    expect(
+      onboardingResumeStep({
+        completed_at: "2026-12-01T10:00:00Z",
+        goal: "habit",
+        journey_stage: "new",
+        struggles: ["time"],
+      }),
+    ).toBe(1);
+  });
+});
