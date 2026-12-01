@@ -42,25 +42,6 @@ export type Database = {
         }
         Relationships: []
       }
-      ai_aux_usage_daily: {
-        Row: {
-          count: number
-          usage_date: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          count?: number
-          usage_date: string
-          user_id: string
-        }
-        Update: {
-          count?: number
-          usage_date?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
       ai_study_logs: {
         Row: {
           answer: string
@@ -121,25 +102,6 @@ export type Database = {
         Update: {
           count?: number
           kind?: string
-          usage_date?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      ai_usage_daily: {
-        Row: {
-          count: number
-          usage_date: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          count?: number
-          usage_date: string
-          user_id: string
-        }
-        Update: {
-          count?: number
           usage_date?: string
           user_id?: string
         }
@@ -566,25 +528,6 @@ export type Database = {
         }
         Relationships: []
       }
-      demo_rate_limits: {
-        Row: {
-          count: number
-          ip: string
-          window_start: string
-        }
-        ComputedFields: never
-        Insert: {
-          count?: number
-          ip: string
-          window_start: string
-        }
-        Update: {
-          count?: number
-          ip?: string
-          window_start?: string
-        }
-        Relationships: []
-      }
       entitlement_grants: {
         Row: {
           active: boolean
@@ -640,46 +583,6 @@ export type Database = {
           updated_at?: string
           user_id?: string
           will_renew?: boolean | null
-        }
-        Relationships: []
-      }
-      entitlements: {
-        Row: {
-          expires_at: string | null
-          product_id: string | null
-          rc_app_user_id: string | null
-          source: string | null
-          store: string | null
-          stripe_customer_id: string | null
-          tier: string
-          trial_ends_at: string | null
-          updated_at: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          expires_at?: string | null
-          product_id?: string | null
-          rc_app_user_id?: string | null
-          source?: string | null
-          store?: string | null
-          stripe_customer_id?: string | null
-          tier?: string
-          trial_ends_at?: string | null
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          expires_at?: string | null
-          product_id?: string | null
-          rc_app_user_id?: string | null
-          source?: string | null
-          store?: string | null
-          stripe_customer_id?: string | null
-          tier?: string
-          trial_ends_at?: string | null
-          updated_at?: string
-          user_id?: string
         }
         Relationships: []
       }
@@ -865,37 +768,6 @@ export type Database = {
           },
         ]
       }
-      landing_events: {
-        Row: {
-          anon_id: string
-          created_at: string
-          event: string
-          id: string
-          path: string | null
-          props: NonNullable<Json>
-          referrer: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          anon_id: string
-          created_at?: string
-          event: string
-          id?: string
-          path?: string | null
-          props?: NonNullable<Json>
-          referrer?: string | null
-        }
-        Update: {
-          anon_id?: string
-          created_at?: string
-          event?: string
-          id?: string
-          path?: string | null
-          props?: NonNullable<Json>
-          referrer?: string | null
-        }
-        Relationships: []
-      }
       memory_verses: {
         Row: {
           created_at: string
@@ -927,31 +799,6 @@ export type Database = {
           user_id?: string
           verse_ref?: string
           verse_text?: string
-        }
-        Relationships: []
-      }
-      notification_logs: {
-        Row: {
-          id: string
-          kind: string
-          sent_at: string
-          target_id: string | null
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          id?: string
-          kind: string
-          sent_at?: string
-          target_id?: string | null
-          user_id: string
-        }
-        Update: {
-          id?: string
-          kind?: string
-          sent_at?: string
-          target_id?: string | null
-          user_id?: string
         }
         Relationships: []
       }
@@ -1212,37 +1059,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      push_subscriptions: {
-        Row: {
-          auth: string
-          created_at: string
-          endpoint: string
-          id: string
-          last_seen_at: string
-          p256dh: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          auth: string
-          created_at?: string
-          endpoint: string
-          id?: string
-          last_seen_at?: string
-          p256dh: string
-          user_id: string
-        }
-        Update: {
-          auth?: string
-          created_at?: string
-          endpoint?: string
-          id?: string
-          last_seen_at?: string
-          p256dh?: string
-          user_id?: string
-        }
-        Relationships: []
       }
       reading_plans: {
         Row: {
@@ -1576,7 +1392,6 @@ export type Database = {
     }
     Functions: {
       add_xp: { Args: { _amount: number }; Returns: number }
-      admin_funnel_metrics: { Args: { _days?: number }; Returns: Json }
       apply_revenuecat_event: {
         Args: {
           _action: string
@@ -1612,14 +1427,6 @@ export type Database = {
         Args: { _challenge_id: string }
         Returns: number
       }
-      consume_ai_generation: {
-        Args: { _limit?: number }
-        Returns: {
-          allowed: boolean
-          day_limit: number
-          used: number
-        }[]
-      }
       consume_ai_quota: {
         Args: {
           _companion_limit: number
@@ -1634,21 +1441,6 @@ export type Database = {
           used: number
         }[]
       }
-      consume_ai_session: {
-        Args: { _limit?: number }
-        Returns: {
-          allowed: boolean
-          day_limit: number
-          used: number
-        }[]
-      }
-      demo_rate_check: {
-        Args: { _ip: string; _max?: number; _window_seconds?: number }
-        Returns: {
-          allowed: boolean
-          remaining: number
-        }[]
-      }
       get_my_entitlement: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1660,7 +1452,6 @@ export type Database = {
         }[]
       }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
-      is_companion: { Args: { _user_id: string }; Returns: boolean }
       join_group_by_code: { Args: { _code: string }; Returns: string }
       match_verses: {
         Args: {
@@ -1683,7 +1474,6 @@ export type Database = {
         Returns: string
       }
       pray_for_global: { Args: { _prayer_id: string }; Returns: number }
-      shares_group_with: { Args: { _a: string; _b: string }; Returns: boolean }
       unlock_achievement: { Args: { _code: string }; Returns: boolean }
       verse_of_the_day: {
         Args: { p_date?: string; p_version_id: string }
