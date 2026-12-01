@@ -97,13 +97,10 @@ function CompanionPaywall() {
               <Icon name="diamond" filled />
             </div>
           </div>
-          <h1 className="font-serif text-4xl tracking-tight text-primary">
-            Companion
-          </h1>
+          <h1 className="font-serif text-4xl tracking-tight text-primary">Companion</h1>
           <p className="mx-auto max-w-md text-on-surface-variant">
-            Depth, not access. The Bible, search, the daily verse, one reading
-            plan, groups, and prayer requests are{" "}
-            <strong className="text-primary">free forever</strong>.
+            Depth, not access. The Bible, search, the daily verse, one reading plan, groups, and
+            prayer requests are <strong className="text-primary">free forever</strong>.
           </p>
         </header>
 
@@ -112,9 +109,8 @@ function CompanionPaywall() {
         ) : (
           <section className="space-y-1 rounded-xl border border-divider-soft bg-card p-5">
             <p className="text-sm text-on-surface">
-              You've used <strong className="text-primary">{aiUsedToday}</strong>{" "}
-              of <strong className="text-primary">{aiDailyLimit}</strong> free AI
-              study sessions today.
+              You've used <strong className="text-primary">{aiUsedToday}</strong> of{" "}
+              <strong className="text-primary">{aiDailyLimit}</strong> free AI study sessions today.
             </p>
             <p className="text-xs text-on-surface-variant">
               The free allowance resets each day. No tricks, no nags.
@@ -185,10 +181,10 @@ function CompanionPaywall() {
 
         <section className="space-y-2 rounded-xl border border-divider-soft bg-surface-container-low p-5 text-sm text-on-surface-variant">
           <p>
-            <strong className="text-primary">Honest terms.</strong> Both plans
-            start with a {TRIAL_DAYS}-day free trial; cancel anytime from your store
-            account and you keep access through the period you paid for. We never sell or share your
-            reading, prayer, or AI history.
+            <strong className="text-primary">Honest terms.</strong> Both plans start with a{" "}
+            {TRIAL_DAYS}-day free trial; cancel anytime from your store account and you keep access
+            through the period you paid for. We never sell or share your reading, prayer, or AI
+            history.
           </p>
           {canPurchase && (
             <button
@@ -226,8 +222,8 @@ function SubscriberCard({ entitlement }: { entitlement: Entitlement }) {
           <p className="text-sm text-on-surface-variant">Current period ends {periodEnds}.</p>
         ) : null}
         <p className="text-sm text-on-surface-variant">
-          Thanks for supporting the work. Your subscription is managed in the store you
-          subscribed in.
+          Thanks for supporting the work. Your subscription is managed in the store you subscribed
+          in.
         </p>
         {links.map((l) => (
           <a
@@ -257,8 +253,8 @@ function GetTheApp() {
         Companion is bought in the mobile app
       </p>
       <p className="text-on-surface-variant">
-        Subscribe in the Candlelit Word app for iPhone or Android, signed in with this
-        account. Companion then unlocks here too.
+        Subscribe in the Candlelit Word app for iPhone or Android, signed in with this account.
+        Companion then unlocks here too.
       </p>
       {APP_STORE_PAGES.map((p) => (
         <a
@@ -275,13 +271,7 @@ function GetTheApp() {
   );
 }
 
-function FeatureList({
-  items,
-  accent,
-}: {
-  items: string[];
-  accent: "primary" | "wood-warm";
-}) {
+function FeatureList({ items, accent }: { items: string[]; accent: "primary" | "wood-warm" }) {
   return (
     <ul className="space-y-2 text-sm">
       {items.map((it) => (

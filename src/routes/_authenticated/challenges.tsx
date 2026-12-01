@@ -36,9 +36,7 @@ function Challenges() {
       const { data: mine } = await (supabase as any)
         .from("challenge_participants")
         .select("challenge_id, last_completed_day, completed_at");
-      const byId = new Map(
-        ((mine ?? []) as any[]).map((m) => [m.challenge_id as string, m]),
-      );
+      const byId = new Map(((mine ?? []) as any[]).map((m) => [m.challenge_id as string, m]));
 
       // Participant count is just social proof — never let one failing RPC
       // (or a transport error) take down the whole list.
@@ -80,7 +78,11 @@ function Challenges() {
             <Skeleton className="h-28" />
           </div>
         ) : q.isError ? (
-          <EmptyState icon="error" title="Couldn't load challenges" description="Please try again." />
+          <EmptyState
+            icon="error"
+            title="Couldn't load challenges"
+            description="Please try again."
+          />
         ) : rows.length === 0 ? (
           <EmptyState
             icon="flag"

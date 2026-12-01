@@ -103,8 +103,7 @@ function BottomNav() {
   return (
     <nav className="fixed bottom-0 left-0 z-50 flex w-full items-center justify-around rounded-t-xl border-t border-outline-variant bg-surface-container px-4 py-3 shadow-lg">
       {NAV.map((item) => {
-        const active =
-          pathname === item.to || pathname.startsWith(`${item.to}/`);
+        const active = pathname === item.to || pathname.startsWith(`${item.to}/`);
         return (
           <Link
             key={item.to}
@@ -117,9 +116,7 @@ function BottomNav() {
             )}
           >
             <Icon name={item.icon} filled={active} />
-            <span className="font-label-caps text-label-caps mt-0.5 uppercase">
-              {item.label}
-            </span>
+            <span className="font-label-caps text-label-caps mt-0.5 uppercase">{item.label}</span>
           </Link>
         );
       })}

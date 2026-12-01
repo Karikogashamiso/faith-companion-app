@@ -8,13 +8,7 @@ import { saveTrack, deleteTrack, getOfflineUrl, savedTrackIds } from "@/lib/audi
 import { resolveAudioUrl, type AudioMedia } from "@/lib/audio-source";
 import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
-import {
-  Card,
-  EmptyState,
-  IconBadge,
-  ScreenTitle,
-  Skeleton,
-} from "@/components/app/ui";
+import { Card, EmptyState, IconBadge, ScreenTitle, Skeleton } from "@/components/app/ui";
 
 export const Route = createFileRoute("/_authenticated/listen")({
   head: () => ({ meta: [{ title: "Listen · Candlelit Word" }] }),
@@ -144,17 +138,13 @@ function Listen() {
           />
         ) : (
           CATEGORIES.map((cat) => {
-            const items = (tracksQuery.data ?? []).filter(
-              (t) => t.category === cat.key,
-            );
+            const items = (tracksQuery.data ?? []).filter((t) => t.category === cat.key);
             if (items.length === 0) return null;
             return (
               <section key={cat.key} className="space-y-3">
                 <div className="flex items-center gap-2">
                   <Icon name={cat.icon} className="text-wood-warm" />
-                  <h2 className="font-serif text-2xl text-primary">
-                    {cat.label}
-                  </h2>
+                  <h2 className="font-serif text-2xl text-primary">{cat.label}</h2>
                 </div>
                 <ul className="space-y-2">
                   {items.map((t) => {
@@ -171,16 +161,10 @@ function Listen() {
                           onClick={() => void onSelect(t)}
                           className="flex min-w-0 flex-1 items-center gap-3 p-3 text-left"
                         >
-                          <IconBadge
-                            name={locked ? "lock" : "play_arrow"}
-                            filled
-                            tone="info"
-                          />
+                          <IconBadge name={locked ? "lock" : "play_arrow"} filled tone="info" />
                           <span className="min-w-0 flex-1">
                             <span className="flex items-center gap-2">
-                              <span className="truncate font-semibold text-primary">
-                                {t.title}
-                              </span>
+                              <span className="truncate font-semibold text-primary">{t.title}</span>
                               {t.is_premium && (
                                 <Icon
                                   name="diamond"
@@ -210,7 +194,9 @@ function Listen() {
                           <button
                             onClick={() => toggleDownload(t)}
                             disabled={downloading === t.id}
-                            aria-label={saved.has(t.id) ? "Remove download" : "Download for offline"}
+                            aria-label={
+                              saved.has(t.id) ? "Remove download" : "Download for offline"
+                            }
                             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:text-primary disabled:opacity-50"
                           >
                             <Icon
@@ -237,11 +223,7 @@ function Listen() {
 
         {!isCompanion && (
           <Link to="/companion" className="block">
-            <Card
-              tone="ink"
-              interactive
-              className="flex items-center justify-between gap-4"
-            >
+            <Card tone="ink" interactive className="flex items-center justify-between gap-4">
               <div>
                 <p className="font-serif text-lg text-primary-foreground">
                   Unlock the full library
@@ -256,22 +238,12 @@ function Listen() {
         )}
       </div>
 
-      {current && (
-        <Player track={current} userId={user.id} onClose={() => setCurrent(null)} />
-      )}
+      {current && <Player track={current} userId={user.id} onClose={() => setCurrent(null)} />}
     </AppShell>
   );
 }
 
-function Player({
-  track,
-  userId,
-  onClose,
-}: {
-  track: Track;
-  userId: string;
-  onClose: () => void;
-}) {
+function Player({ track, userId, onClose }: { track: Track; userId: string; onClose: () => void }) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [pos, setPos] = useState(0);
@@ -423,8 +395,7 @@ function Player({
             }
           }}
           onLoadedMetadata={(e) => {
-            if (Number.isFinite(e.currentTarget.duration))
-              setDur(e.currentTarget.duration);
+            if (Number.isFinite(e.currentTarget.duration)) setDur(e.currentTarget.duration);
           }}
           onEnded={() => {
             setPlaying(false);
@@ -441,9 +412,7 @@ function Player({
             <Icon name={playing ? "pause" : "play_arrow"} filled />
           </button>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-primary">
-              {track.title}
-            </p>
+            <p className="truncate text-sm font-semibold text-primary">{track.title}</p>
             {srcUrl ? (
               <div className="mt-1 flex items-center gap-2">
                 <span className="w-9 text-[11px] tabular-nums text-on-surface-variant">

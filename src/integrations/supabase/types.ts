@@ -1,1505 +1,1499 @@
-export type Json =
-  | string
-  | number
-  | boolean
-  | null
-  | { [key: string]: Json | undefined }
-  | Json[]
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
-  }
+    PostgrestVersion: "14.5";
+  };
   public: {
     Tables: {
       achievements: {
         Row: {
-          code: string
-          description: string
-          icon: string
-          sort: number
-          title: string
-          xp: number
-        }
-        ComputedFields: never
+          code: string;
+          description: string;
+          icon: string;
+          sort: number;
+          title: string;
+          xp: number;
+        };
+        ComputedFields: never;
         Insert: {
-          code: string
-          description: string
-          icon: string
-          sort?: number
-          title: string
-          xp?: number
-        }
+          code: string;
+          description: string;
+          icon: string;
+          sort?: number;
+          title: string;
+          xp?: number;
+        };
         Update: {
-          code?: string
-          description?: string
-          icon?: string
-          sort?: number
-          title?: string
-          xp?: number
-        }
-        Relationships: []
-      }
+          code?: string;
+          description?: string;
+          icon?: string;
+          sort?: number;
+          title?: string;
+          xp?: number;
+        };
+        Relationships: [];
+      };
       ai_study_logs: {
         Row: {
-          answer: string
-          conversation_id: string | null
-          created_at: string
-          crisis_level: string
-          id: string
-          model: string
-          question: string
-          retrieved_refs: NonNullable<Json>
-          stripped_refs: NonNullable<Json>
-          tradition: Database["public"]["Enums"]["tradition"]
-          user_id: string
-        }
-        ComputedFields: never
+          answer: string;
+          conversation_id: string | null;
+          created_at: string;
+          crisis_level: string;
+          id: string;
+          model: string;
+          question: string;
+          retrieved_refs: NonNullable<Json>;
+          stripped_refs: NonNullable<Json>;
+          tradition: Database["public"]["Enums"]["tradition"];
+          user_id: string;
+        };
+        ComputedFields: never;
         Insert: {
-          answer: string
-          conversation_id?: string | null
-          created_at?: string
-          crisis_level: string
-          id?: string
-          model: string
-          question: string
-          retrieved_refs?: NonNullable<Json>
-          stripped_refs?: NonNullable<Json>
-          tradition: Database["public"]["Enums"]["tradition"]
-          user_id: string
-        }
+          answer: string;
+          conversation_id?: string | null;
+          created_at?: string;
+          crisis_level: string;
+          id?: string;
+          model: string;
+          question: string;
+          retrieved_refs?: NonNullable<Json>;
+          stripped_refs?: NonNullable<Json>;
+          tradition: Database["public"]["Enums"]["tradition"];
+          user_id: string;
+        };
         Update: {
-          answer?: string
-          conversation_id?: string | null
-          created_at?: string
-          crisis_level?: string
-          id?: string
-          model?: string
-          question?: string
-          retrieved_refs?: NonNullable<Json>
-          stripped_refs?: NonNullable<Json>
-          tradition?: Database["public"]["Enums"]["tradition"]
-          user_id?: string
-        }
-        Relationships: []
-      }
+          answer?: string;
+          conversation_id?: string | null;
+          created_at?: string;
+          crisis_level?: string;
+          id?: string;
+          model?: string;
+          question?: string;
+          retrieved_refs?: NonNullable<Json>;
+          stripped_refs?: NonNullable<Json>;
+          tradition?: Database["public"]["Enums"]["tradition"];
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       ai_usage: {
         Row: {
-          count: number
-          kind: string
-          usage_date: string
-          user_id: string
-        }
-        ComputedFields: never
+          count: number;
+          kind: string;
+          usage_date: string;
+          user_id: string;
+        };
+        ComputedFields: never;
         Insert: {
-          count?: number
-          kind: string
-          usage_date: string
-          user_id: string
-        }
+          count?: number;
+          kind: string;
+          usage_date: string;
+          user_id: string;
+        };
         Update: {
-          count?: number
-          kind?: string
-          usage_date?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
+          count?: number;
+          kind?: string;
+          usage_date?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       analytics_events: {
         Row: {
-          created_at: string
-          event: string
-          id: string
-          props: NonNullable<Json>
-          user_id: string
-          variant_screen1: string | null
-          variant_screen10: string | null
-        }
-        ComputedFields: never
+          created_at: string;
+          event: string;
+          id: string;
+          props: NonNullable<Json>;
+          user_id: string;
+          variant_screen1: string | null;
+          variant_screen10: string | null;
+        };
+        ComputedFields: never;
         Insert: {
-          created_at?: string
-          event: string
-          id?: string
-          props?: NonNullable<Json>
-          user_id: string
-          variant_screen1?: string | null
-          variant_screen10?: string | null
-        }
+          created_at?: string;
+          event: string;
+          id?: string;
+          props?: NonNullable<Json>;
+          user_id: string;
+          variant_screen1?: string | null;
+          variant_screen10?: string | null;
+        };
         Update: {
-          created_at?: string
-          event?: string
-          id?: string
-          props?: NonNullable<Json>
-          user_id?: string
-          variant_screen1?: string | null
-          variant_screen10?: string | null
-        }
-        Relationships: []
-      }
+          created_at?: string;
+          event?: string;
+          id?: string;
+          props?: NonNullable<Json>;
+          user_id?: string;
+          variant_screen1?: string | null;
+          variant_screen10?: string | null;
+        };
+        Relationships: [];
+      };
       audio_progress: {
         Row: {
-          completed: boolean
-          position_seconds: number
-          track_id: string
-          updated_at: string
-          user_id: string
-        }
-        ComputedFields: never
+          completed: boolean;
+          position_seconds: number;
+          track_id: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
         Insert: {
-          completed?: boolean
-          position_seconds?: number
-          track_id: string
-          updated_at?: string
-          user_id: string
-        }
+          completed?: boolean;
+          position_seconds?: number;
+          track_id: string;
+          updated_at?: string;
+          user_id: string;
+        };
         Update: {
-          completed?: boolean
-          position_seconds?: number
-          track_id?: string
-          updated_at?: string
-          user_id?: string
-        }
+          completed?: boolean;
+          position_seconds?: number;
+          track_id?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "audio_progress_track_id_fkey"
-            columns: ["track_id"]
-            isOneToOne: false
-            referencedRelation: "audio_tracks"
-            referencedColumns: ["id"]
+            foreignKeyName: "audio_progress_track_id_fkey";
+            columns: ["track_id"];
+            isOneToOne: false;
+            referencedRelation: "audio_tracks";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       audio_track_media: {
         Row: {
-          external_url: string | null
-          storage_path: string | null
-          track_id: string
-          updated_at: string
-        }
-        ComputedFields: never
+          external_url: string | null;
+          storage_path: string | null;
+          track_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
         Insert: {
-          external_url?: string | null
-          storage_path?: string | null
-          track_id: string
-          updated_at?: string
-        }
+          external_url?: string | null;
+          storage_path?: string | null;
+          track_id: string;
+          updated_at?: string;
+        };
         Update: {
-          external_url?: string | null
-          storage_path?: string | null
-          track_id?: string
-          updated_at?: string
-        }
+          external_url?: string | null;
+          storage_path?: string | null;
+          track_id?: string;
+          updated_at?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "audio_track_media_track_id_fkey"
-            columns: ["track_id"]
-            isOneToOne: true
-            referencedRelation: "audio_tracks"
-            referencedColumns: ["id"]
+            foreignKeyName: "audio_track_media_track_id_fkey";
+            columns: ["track_id"];
+            isOneToOne: true;
+            referencedRelation: "audio_tracks";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       audio_tracks: {
         Row: {
-          category: string
-          created_at: string
-          duration_seconds: number
-          id: string
-          is_premium: boolean
-          narrator: string | null
-          sort: number
-          subtitle: string | null
-          title: string
-        }
-        ComputedFields: never
+          category: string;
+          created_at: string;
+          duration_seconds: number;
+          id: string;
+          is_premium: boolean;
+          narrator: string | null;
+          sort: number;
+          subtitle: string | null;
+          title: string;
+        };
+        ComputedFields: never;
         Insert: {
-          category: string
-          created_at?: string
-          duration_seconds?: number
-          id?: string
-          is_premium?: boolean
-          narrator?: string | null
-          sort?: number
-          subtitle?: string | null
-          title: string
-        }
+          category: string;
+          created_at?: string;
+          duration_seconds?: number;
+          id?: string;
+          is_premium?: boolean;
+          narrator?: string | null;
+          sort?: number;
+          subtitle?: string | null;
+          title: string;
+        };
         Update: {
-          category?: string
-          created_at?: string
-          duration_seconds?: number
-          id?: string
-          is_premium?: boolean
-          narrator?: string | null
-          sort?: number
-          subtitle?: string | null
-          title?: string
-        }
-        Relationships: []
-      }
+          category?: string;
+          created_at?: string;
+          duration_seconds?: number;
+          id?: string;
+          is_premium?: boolean;
+          narrator?: string | null;
+          sort?: number;
+          subtitle?: string | null;
+          title?: string;
+        };
+        Relationships: [];
+      };
       bible_versions: {
         Row: {
-          abbreviation: string
-          api_bible_id: string | null
-          created_at: string
-          id: string
-          is_public_domain: boolean
-          language: string
-          license_notes: string
-          name: string
-        }
-        ComputedFields: never
+          abbreviation: string;
+          api_bible_id: string | null;
+          created_at: string;
+          id: string;
+          is_public_domain: boolean;
+          language: string;
+          license_notes: string;
+          name: string;
+        };
+        ComputedFields: never;
         Insert: {
-          abbreviation: string
-          api_bible_id?: string | null
-          created_at?: string
-          id?: string
-          is_public_domain?: boolean
-          language?: string
-          license_notes: string
-          name: string
-        }
+          abbreviation: string;
+          api_bible_id?: string | null;
+          created_at?: string;
+          id?: string;
+          is_public_domain?: boolean;
+          language?: string;
+          license_notes: string;
+          name: string;
+        };
         Update: {
-          abbreviation?: string
-          api_bible_id?: string | null
-          created_at?: string
-          id?: string
-          is_public_domain?: boolean
-          language?: string
-          license_notes?: string
-          name?: string
-        }
-        Relationships: []
-      }
+          abbreviation?: string;
+          api_bible_id?: string | null;
+          created_at?: string;
+          id?: string;
+          is_public_domain?: boolean;
+          language?: string;
+          license_notes?: string;
+          name?: string;
+        };
+        Relationships: [];
+      };
       bookmarks: {
         Row: {
-          collection: string
-          created_at: string
-          id: string
-          note: string | null
-          user_id: string
-          verse_id: number
-        }
-        ComputedFields: never
+          collection: string;
+          created_at: string;
+          id: string;
+          note: string | null;
+          user_id: string;
+          verse_id: number;
+        };
+        ComputedFields: never;
         Insert: {
-          collection?: string
-          created_at?: string
-          id?: string
-          note?: string | null
-          user_id: string
-          verse_id: number
-        }
+          collection?: string;
+          created_at?: string;
+          id?: string;
+          note?: string | null;
+          user_id: string;
+          verse_id: number;
+        };
         Update: {
-          collection?: string
-          created_at?: string
-          id?: string
-          note?: string | null
-          user_id?: string
-          verse_id?: number
-        }
+          collection?: string;
+          created_at?: string;
+          id?: string;
+          note?: string | null;
+          user_id?: string;
+          verse_id?: number;
+        };
         Relationships: [
           {
-            foreignKeyName: "bookmarks_verse_id_fkey"
-            columns: ["verse_id"]
-            isOneToOne: false
-            referencedRelation: "verses"
-            referencedColumns: ["id"]
+            foreignKeyName: "bookmarks_verse_id_fkey";
+            columns: ["verse_id"];
+            isOneToOne: false;
+            referencedRelation: "verses";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       challenge_days: {
         Row: {
-          challenge_id: string
-          day_number: number
-          id: string
-          prayer: string | null
-          prompt: string | null
-          scripture_ref: string | null
-          title: string
-        }
-        ComputedFields: never
+          challenge_id: string;
+          day_number: number;
+          id: string;
+          prayer: string | null;
+          prompt: string | null;
+          scripture_ref: string | null;
+          title: string;
+        };
+        ComputedFields: never;
         Insert: {
-          challenge_id: string
-          day_number: number
-          id?: string
-          prayer?: string | null
-          prompt?: string | null
-          scripture_ref?: string | null
-          title: string
-        }
+          challenge_id: string;
+          day_number: number;
+          id?: string;
+          prayer?: string | null;
+          prompt?: string | null;
+          scripture_ref?: string | null;
+          title: string;
+        };
         Update: {
-          challenge_id?: string
-          day_number?: number
-          id?: string
-          prayer?: string | null
-          prompt?: string | null
-          scripture_ref?: string | null
-          title?: string
-        }
+          challenge_id?: string;
+          day_number?: number;
+          id?: string;
+          prayer?: string | null;
+          prompt?: string | null;
+          scripture_ref?: string | null;
+          title?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "challenge_days_challenge_id_fkey"
-            columns: ["challenge_id"]
-            isOneToOne: false
-            referencedRelation: "challenges"
-            referencedColumns: ["id"]
+            foreignKeyName: "challenge_days_challenge_id_fkey";
+            columns: ["challenge_id"];
+            isOneToOne: false;
+            referencedRelation: "challenges";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       challenge_participants: {
         Row: {
-          challenge_id: string
-          completed_at: string | null
-          joined_at: string
-          last_completed_day: number
-          user_id: string
-        }
-        ComputedFields: never
+          challenge_id: string;
+          completed_at: string | null;
+          joined_at: string;
+          last_completed_day: number;
+          user_id: string;
+        };
+        ComputedFields: never;
         Insert: {
-          challenge_id: string
-          completed_at?: string | null
-          joined_at?: string
-          last_completed_day?: number
-          user_id: string
-        }
+          challenge_id: string;
+          completed_at?: string | null;
+          joined_at?: string;
+          last_completed_day?: number;
+          user_id: string;
+        };
         Update: {
-          challenge_id?: string
-          completed_at?: string | null
-          joined_at?: string
-          last_completed_day?: number
-          user_id?: string
-        }
+          challenge_id?: string;
+          completed_at?: string | null;
+          joined_at?: string;
+          last_completed_day?: number;
+          user_id?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "challenge_participants_challenge_id_fkey"
-            columns: ["challenge_id"]
-            isOneToOne: false
-            referencedRelation: "challenges"
-            referencedColumns: ["id"]
+            foreignKeyName: "challenge_participants_challenge_id_fkey";
+            columns: ["challenge_id"];
+            isOneToOne: false;
+            referencedRelation: "challenges";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       challenges: {
         Row: {
-          accent: string | null
-          created_at: string
-          day_count: number
-          description: string | null
-          id: string
-          is_active: boolean
-          slug: string
-          sort: number
-          subtitle: string | null
-          title: string
-        }
-        ComputedFields: never
+          accent: string | null;
+          created_at: string;
+          day_count: number;
+          description: string | null;
+          id: string;
+          is_active: boolean;
+          slug: string;
+          sort: number;
+          subtitle: string | null;
+          title: string;
+        };
+        ComputedFields: never;
         Insert: {
-          accent?: string | null
-          created_at?: string
-          day_count?: number
-          description?: string | null
-          id?: string
-          is_active?: boolean
-          slug: string
-          sort?: number
-          subtitle?: string | null
-          title: string
-        }
+          accent?: string | null;
+          created_at?: string;
+          day_count?: number;
+          description?: string | null;
+          id?: string;
+          is_active?: boolean;
+          slug: string;
+          sort?: number;
+          subtitle?: string | null;
+          title: string;
+        };
         Update: {
-          accent?: string | null
-          created_at?: string
-          day_count?: number
-          description?: string | null
-          id?: string
-          is_active?: boolean
-          slug?: string
-          sort?: number
-          subtitle?: string | null
-          title?: string
-        }
-        Relationships: []
-      }
+          accent?: string | null;
+          created_at?: string;
+          day_count?: number;
+          description?: string | null;
+          id?: string;
+          is_active?: boolean;
+          slug?: string;
+          sort?: number;
+          subtitle?: string | null;
+          title?: string;
+        };
+        Relationships: [];
+      };
       chapter_summaries: {
         Row: {
-          book: string
-          chapter: number
-          created_at: string
-          summary: string
-          version_id: string
-        }
-        ComputedFields: never
+          book: string;
+          chapter: number;
+          created_at: string;
+          summary: string;
+          version_id: string;
+        };
+        ComputedFields: never;
         Insert: {
-          book: string
-          chapter: number
-          created_at?: string
-          summary: string
-          version_id: string
-        }
+          book: string;
+          chapter: number;
+          created_at?: string;
+          summary: string;
+          version_id: string;
+        };
         Update: {
-          book?: string
-          chapter?: number
-          created_at?: string
-          summary?: string
-          version_id?: string
-        }
+          book?: string;
+          chapter?: number;
+          created_at?: string;
+          summary?: string;
+          version_id?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "chapter_summaries_version_id_fkey"
-            columns: ["version_id"]
-            isOneToOne: false
-            referencedRelation: "bible_versions"
-            referencedColumns: ["id"]
+            foreignKeyName: "chapter_summaries_version_id_fkey";
+            columns: ["version_id"];
+            isOneToOne: false;
+            referencedRelation: "bible_versions";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       churches: {
         Row: {
-          created_at: string
-          id: string
-          name: string
-          region: string | null
-          verified: boolean
-        }
-        ComputedFields: never
+          created_at: string;
+          id: string;
+          name: string;
+          region: string | null;
+          verified: boolean;
+        };
+        ComputedFields: never;
         Insert: {
-          created_at?: string
-          id?: string
-          name: string
-          region?: string | null
-          verified?: boolean
-        }
+          created_at?: string;
+          id?: string;
+          name: string;
+          region?: string | null;
+          verified?: boolean;
+        };
         Update: {
-          created_at?: string
-          id?: string
-          name?: string
-          region?: string | null
-          verified?: boolean
-        }
-        Relationships: []
-      }
+          created_at?: string;
+          id?: string;
+          name?: string;
+          region?: string | null;
+          verified?: boolean;
+        };
+        Relationships: [];
+      };
       daily_activity: {
         Row: {
-          activity_date: string
-          created_at: string
-          source: string
-          user_id: string
-        }
-        ComputedFields: never
+          activity_date: string;
+          created_at: string;
+          source: string;
+          user_id: string;
+        };
+        ComputedFields: never;
         Insert: {
-          activity_date: string
-          created_at?: string
-          source?: string
-          user_id: string
-        }
+          activity_date: string;
+          created_at?: string;
+          source?: string;
+          user_id: string;
+        };
         Update: {
-          activity_date?: string
-          created_at?: string
-          source?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
+          activity_date?: string;
+          created_at?: string;
+          source?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       daily_devotionals: {
         Row: {
-          created_at: string
-          devo_date: string
-          prayer: string
-          reflection: string
-          user_id: string
-          verse_ref: string
-        }
-        ComputedFields: never
+          created_at: string;
+          devo_date: string;
+          prayer: string;
+          reflection: string;
+          user_id: string;
+          verse_ref: string;
+        };
+        ComputedFields: never;
         Insert: {
-          created_at?: string
-          devo_date: string
-          prayer: string
-          reflection: string
-          user_id: string
-          verse_ref: string
-        }
+          created_at?: string;
+          devo_date: string;
+          prayer: string;
+          reflection: string;
+          user_id: string;
+          verse_ref: string;
+        };
         Update: {
-          created_at?: string
-          devo_date?: string
-          prayer?: string
-          reflection?: string
-          user_id?: string
-          verse_ref?: string
-        }
-        Relationships: []
-      }
+          created_at?: string;
+          devo_date?: string;
+          prayer?: string;
+          reflection?: string;
+          user_id?: string;
+          verse_ref?: string;
+        };
+        Relationships: [];
+      };
       entitlement_grants: {
         Row: {
-          active: boolean
-          created_at: string
-          environment: string | null
-          expires_at: string | null
-          id: number
-          last_event_at: string
-          last_event_id: string | null
-          note: string | null
-          product_id: string | null
-          source: string
-          source_ref: string
-          store: string | null
-          trial_ends_at: string | null
-          updated_at: string
-          user_id: string
-          will_renew: boolean | null
-        }
-        ComputedFields: never
+          active: boolean;
+          created_at: string;
+          environment: string | null;
+          expires_at: string | null;
+          id: number;
+          last_event_at: string;
+          last_event_id: string | null;
+          note: string | null;
+          product_id: string | null;
+          source: string;
+          source_ref: string;
+          store: string | null;
+          trial_ends_at: string | null;
+          updated_at: string;
+          user_id: string;
+          will_renew: boolean | null;
+        };
+        ComputedFields: never;
         Insert: {
-          active: boolean
-          created_at?: string
-          environment?: string | null
-          expires_at?: string | null
-          id?: never
-          last_event_at?: string
-          last_event_id?: string | null
-          note?: string | null
-          product_id?: string | null
-          source: string
-          source_ref: string
-          store?: string | null
-          trial_ends_at?: string | null
-          updated_at?: string
-          user_id: string
-          will_renew?: boolean | null
-        }
+          active: boolean;
+          created_at?: string;
+          environment?: string | null;
+          expires_at?: string | null;
+          id?: never;
+          last_event_at?: string;
+          last_event_id?: string | null;
+          note?: string | null;
+          product_id?: string | null;
+          source: string;
+          source_ref: string;
+          store?: string | null;
+          trial_ends_at?: string | null;
+          updated_at?: string;
+          user_id: string;
+          will_renew?: boolean | null;
+        };
         Update: {
-          active?: boolean
-          created_at?: string
-          environment?: string | null
-          expires_at?: string | null
-          id?: never
-          last_event_at?: string
-          last_event_id?: string | null
-          note?: string | null
-          product_id?: string | null
-          source?: string
-          source_ref?: string
-          store?: string | null
-          trial_ends_at?: string | null
-          updated_at?: string
-          user_id?: string
-          will_renew?: boolean | null
-        }
-        Relationships: []
-      }
+          active?: boolean;
+          created_at?: string;
+          environment?: string | null;
+          expires_at?: string | null;
+          id?: never;
+          last_event_at?: string;
+          last_event_id?: string | null;
+          note?: string | null;
+          product_id?: string | null;
+          source?: string;
+          source_ref?: string;
+          store?: string | null;
+          trial_ends_at?: string | null;
+          updated_at?: string;
+          user_id?: string;
+          will_renew?: boolean | null;
+        };
+        Relationships: [];
+      };
       flagged_answers: {
         Row: {
-          answer: string
-          created_at: string
-          id: string
-          log_id: string | null
-          question: string
-          reason: string | null
-          refs: NonNullable<Json>
-          resolved: boolean
-          user_id: string
-        }
-        ComputedFields: never
+          answer: string;
+          created_at: string;
+          id: string;
+          log_id: string | null;
+          question: string;
+          reason: string | null;
+          refs: NonNullable<Json>;
+          resolved: boolean;
+          user_id: string;
+        };
+        ComputedFields: never;
         Insert: {
-          answer: string
-          created_at?: string
-          id?: string
-          log_id?: string | null
-          question: string
-          reason?: string | null
-          refs?: NonNullable<Json>
-          resolved?: boolean
-          user_id: string
-        }
+          answer: string;
+          created_at?: string;
+          id?: string;
+          log_id?: string | null;
+          question: string;
+          reason?: string | null;
+          refs?: NonNullable<Json>;
+          resolved?: boolean;
+          user_id: string;
+        };
         Update: {
-          answer?: string
-          created_at?: string
-          id?: string
-          log_id?: string | null
-          question?: string
-          reason?: string | null
-          refs?: NonNullable<Json>
-          resolved?: boolean
-          user_id?: string
-        }
+          answer?: string;
+          created_at?: string;
+          id?: string;
+          log_id?: string | null;
+          question?: string;
+          reason?: string | null;
+          refs?: NonNullable<Json>;
+          resolved?: boolean;
+          user_id?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "flagged_answers_log_id_fkey"
-            columns: ["log_id"]
-            isOneToOne: false
-            referencedRelation: "ai_study_logs"
-            referencedColumns: ["id"]
+            foreignKeyName: "flagged_answers_log_id_fkey";
+            columns: ["log_id"];
+            isOneToOne: false;
+            referencedRelation: "ai_study_logs";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       global_prayer_prayed: {
         Row: {
-          created_at: string
-          prayer_id: string
-          user_id: string
-        }
-        ComputedFields: never
+          created_at: string;
+          prayer_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
         Insert: {
-          created_at?: string
-          prayer_id: string
-          user_id: string
-        }
+          created_at?: string;
+          prayer_id: string;
+          user_id: string;
+        };
         Update: {
-          created_at?: string
-          prayer_id?: string
-          user_id?: string
-        }
+          created_at?: string;
+          prayer_id?: string;
+          user_id?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "global_prayer_prayed_prayer_id_fkey"
-            columns: ["prayer_id"]
-            isOneToOne: false
-            referencedRelation: "global_prayers"
-            referencedColumns: ["id"]
+            foreignKeyName: "global_prayer_prayed_prayer_id_fkey";
+            columns: ["prayer_id"];
+            isOneToOne: false;
+            referencedRelation: "global_prayers";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       global_prayers: {
         Row: {
-          author_id: string
-          author_name: string
-          body: string
-          created_at: string
-          id: string
-          prayed_count: number
-          status: string
-        }
-        ComputedFields: never
+          author_id: string;
+          author_name: string;
+          body: string;
+          created_at: string;
+          id: string;
+          prayed_count: number;
+          status: string;
+        };
+        ComputedFields: never;
         Insert: {
-          author_id: string
-          author_name?: string
-          body: string
-          created_at?: string
-          id?: string
-          prayed_count?: number
-          status?: string
-        }
+          author_id: string;
+          author_name?: string;
+          body: string;
+          created_at?: string;
+          id?: string;
+          prayed_count?: number;
+          status?: string;
+        };
         Update: {
-          author_id?: string
-          author_name?: string
-          body?: string
-          created_at?: string
-          id?: string
-          prayed_count?: number
-          status?: string
-        }
-        Relationships: []
-      }
+          author_id?: string;
+          author_name?: string;
+          body?: string;
+          created_at?: string;
+          id?: string;
+          prayed_count?: number;
+          status?: string;
+        };
+        Relationships: [];
+      };
       group_members: {
         Row: {
-          group_id: string
-          id: string
-          joined_at: string
-          role: Database["public"]["Enums"]["group_role"]
-          user_id: string
-        }
-        ComputedFields: never
+          group_id: string;
+          id: string;
+          joined_at: string;
+          role: Database["public"]["Enums"]["group_role"];
+          user_id: string;
+        };
+        ComputedFields: never;
         Insert: {
-          group_id: string
-          id?: string
-          joined_at?: string
-          role?: Database["public"]["Enums"]["group_role"]
-          user_id: string
-        }
+          group_id: string;
+          id?: string;
+          joined_at?: string;
+          role?: Database["public"]["Enums"]["group_role"];
+          user_id: string;
+        };
         Update: {
-          group_id?: string
-          id?: string
-          joined_at?: string
-          role?: Database["public"]["Enums"]["group_role"]
-          user_id?: string
-        }
+          group_id?: string;
+          id?: string;
+          joined_at?: string;
+          role?: Database["public"]["Enums"]["group_role"];
+          user_id?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "group_members_group_id_fkey"
-            columns: ["group_id"]
-            isOneToOne: false
-            referencedRelation: "groups"
-            referencedColumns: ["id"]
+            foreignKeyName: "group_members_group_id_fkey";
+            columns: ["group_id"];
+            isOneToOne: false;
+            referencedRelation: "groups";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       groups: {
         Row: {
-          active_plan_id: string | null
-          church_id: string | null
-          created_at: string
-          id: string
-          join_code: string
-          name: string
-          owner_id: string
-        }
-        ComputedFields: never
+          active_plan_id: string | null;
+          church_id: string | null;
+          created_at: string;
+          id: string;
+          join_code: string;
+          name: string;
+          owner_id: string;
+        };
+        ComputedFields: never;
         Insert: {
-          active_plan_id?: string | null
-          church_id?: string | null
-          created_at?: string
-          id?: string
-          join_code?: string
-          name: string
-          owner_id: string
-        }
+          active_plan_id?: string | null;
+          church_id?: string | null;
+          created_at?: string;
+          id?: string;
+          join_code?: string;
+          name: string;
+          owner_id: string;
+        };
         Update: {
-          active_plan_id?: string | null
-          church_id?: string | null
-          created_at?: string
-          id?: string
-          join_code?: string
-          name?: string
-          owner_id?: string
-        }
+          active_plan_id?: string | null;
+          church_id?: string | null;
+          created_at?: string;
+          id?: string;
+          join_code?: string;
+          name?: string;
+          owner_id?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "groups_active_plan_id_fkey"
-            columns: ["active_plan_id"]
-            isOneToOne: false
-            referencedRelation: "reading_plans"
-            referencedColumns: ["id"]
+            foreignKeyName: "groups_active_plan_id_fkey";
+            columns: ["active_plan_id"];
+            isOneToOne: false;
+            referencedRelation: "reading_plans";
+            referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "groups_church_id_fkey"
-            columns: ["church_id"]
-            isOneToOne: false
-            referencedRelation: "churches"
-            referencedColumns: ["id"]
+            foreignKeyName: "groups_church_id_fkey";
+            columns: ["church_id"];
+            isOneToOne: false;
+            referencedRelation: "churches";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       memory_verses: {
         Row: {
-          created_at: string
-          due_at: string
-          id: string
-          reviewed_at: string | null
-          stage: number
-          user_id: string
-          verse_ref: string
-          verse_text: string
-        }
-        ComputedFields: never
+          created_at: string;
+          due_at: string;
+          id: string;
+          reviewed_at: string | null;
+          stage: number;
+          user_id: string;
+          verse_ref: string;
+          verse_text: string;
+        };
+        ComputedFields: never;
         Insert: {
-          created_at?: string
-          due_at?: string
-          id?: string
-          reviewed_at?: string | null
-          stage?: number
-          user_id: string
-          verse_ref: string
-          verse_text: string
-        }
+          created_at?: string;
+          due_at?: string;
+          id?: string;
+          reviewed_at?: string | null;
+          stage?: number;
+          user_id: string;
+          verse_ref: string;
+          verse_text: string;
+        };
         Update: {
-          created_at?: string
-          due_at?: string
-          id?: string
-          reviewed_at?: string | null
-          stage?: number
-          user_id?: string
-          verse_ref?: string
-          verse_text?: string
-        }
-        Relationships: []
-      }
+          created_at?: string;
+          due_at?: string;
+          id?: string;
+          reviewed_at?: string | null;
+          stage?: number;
+          user_id?: string;
+          verse_ref?: string;
+          verse_text?: string;
+        };
+        Relationships: [];
+      };
       onboarding_answers: {
         Row: {
-          completed_at: string | null
-          daily_minutes: number | null
-          goal: string | null
-          join_code: string | null
-          journey_stage: string | null
-          reminder_time: string | null
-          struggles: string[]
-          updated_at: string
-          user_id: string
-          variant_screen1: string | null
-          variant_screen10: string | null
-        }
-        ComputedFields: never
+          completed_at: string | null;
+          daily_minutes: number | null;
+          goal: string | null;
+          join_code: string | null;
+          journey_stage: string | null;
+          reminder_time: string | null;
+          struggles: string[];
+          updated_at: string;
+          user_id: string;
+          variant_screen1: string | null;
+          variant_screen10: string | null;
+        };
+        ComputedFields: never;
         Insert: {
-          completed_at?: string | null
-          daily_minutes?: number | null
-          goal?: string | null
-          join_code?: string | null
-          journey_stage?: string | null
-          reminder_time?: string | null
-          struggles?: string[]
-          updated_at?: string
-          user_id: string
-          variant_screen1?: string | null
-          variant_screen10?: string | null
-        }
+          completed_at?: string | null;
+          daily_minutes?: number | null;
+          goal?: string | null;
+          join_code?: string | null;
+          journey_stage?: string | null;
+          reminder_time?: string | null;
+          struggles?: string[];
+          updated_at?: string;
+          user_id: string;
+          variant_screen1?: string | null;
+          variant_screen10?: string | null;
+        };
         Update: {
-          completed_at?: string | null
-          daily_minutes?: number | null
-          goal?: string | null
-          join_code?: string | null
-          journey_stage?: string | null
-          reminder_time?: string | null
-          struggles?: string[]
-          updated_at?: string
-          user_id?: string
-          variant_screen1?: string | null
-          variant_screen10?: string | null
-        }
-        Relationships: []
-      }
+          completed_at?: string | null;
+          daily_minutes?: number | null;
+          goal?: string | null;
+          join_code?: string | null;
+          journey_stage?: string | null;
+          reminder_time?: string | null;
+          struggles?: string[];
+          updated_at?: string;
+          user_id?: string;
+          variant_screen1?: string | null;
+          variant_screen10?: string | null;
+        };
+        Relationships: [];
+      };
       personal_prayers: {
         Row: {
-          answered: boolean
-          answered_at: string | null
-          answered_note: string | null
-          body: string
-          created_at: string
-          id: string
-          user_id: string
-        }
-        ComputedFields: never
+          answered: boolean;
+          answered_at: string | null;
+          answered_note: string | null;
+          body: string;
+          created_at: string;
+          id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
         Insert: {
-          answered?: boolean
-          answered_at?: string | null
-          answered_note?: string | null
-          body: string
-          created_at?: string
-          id?: string
-          user_id: string
-        }
+          answered?: boolean;
+          answered_at?: string | null;
+          answered_note?: string | null;
+          body: string;
+          created_at?: string;
+          id?: string;
+          user_id: string;
+        };
         Update: {
-          answered?: boolean
-          answered_at?: string | null
-          answered_note?: string | null
-          body?: string
-          created_at?: string
-          id?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
+          answered?: boolean;
+          answered_at?: string | null;
+          answered_note?: string | null;
+          body?: string;
+          created_at?: string;
+          id?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       plan_days: {
         Row: {
-          day_number: number
-          id: string
-          passage_ref: string
-          plan_id: string
-          prayer_md: string | null
-          reflection_md: string | null
-        }
-        ComputedFields: never
+          day_number: number;
+          id: string;
+          passage_ref: string;
+          plan_id: string;
+          prayer_md: string | null;
+          reflection_md: string | null;
+        };
+        ComputedFields: never;
         Insert: {
-          day_number: number
-          id?: string
-          passage_ref: string
-          plan_id: string
-          prayer_md?: string | null
-          reflection_md?: string | null
-        }
+          day_number: number;
+          id?: string;
+          passage_ref: string;
+          plan_id: string;
+          prayer_md?: string | null;
+          reflection_md?: string | null;
+        };
         Update: {
-          day_number?: number
-          id?: string
-          passage_ref?: string
-          plan_id?: string
-          prayer_md?: string | null
-          reflection_md?: string | null
-        }
+          day_number?: number;
+          id?: string;
+          passage_ref?: string;
+          plan_id?: string;
+          prayer_md?: string | null;
+          reflection_md?: string | null;
+        };
         Relationships: [
           {
-            foreignKeyName: "plan_days_plan_id_fkey"
-            columns: ["plan_id"]
-            isOneToOne: false
-            referencedRelation: "reading_plans"
-            referencedColumns: ["id"]
+            foreignKeyName: "plan_days_plan_id_fkey";
+            columns: ["plan_id"];
+            isOneToOne: false;
+            referencedRelation: "reading_plans";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       prayer_requests: {
         Row: {
-          answered_at: string | null
-          author_id: string
-          body: string
-          created_at: string
-          group_id: string
-          id: string
-          status: Database["public"]["Enums"]["prayer_status"]
-          testimony: string | null
-          updated_at: string
-        }
-        ComputedFields: never
+          answered_at: string | null;
+          author_id: string;
+          body: string;
+          created_at: string;
+          group_id: string;
+          id: string;
+          status: Database["public"]["Enums"]["prayer_status"];
+          testimony: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
         Insert: {
-          answered_at?: string | null
-          author_id: string
-          body: string
-          created_at?: string
-          group_id: string
-          id?: string
-          status?: Database["public"]["Enums"]["prayer_status"]
-          testimony?: string | null
-          updated_at?: string
-        }
+          answered_at?: string | null;
+          author_id: string;
+          body: string;
+          created_at?: string;
+          group_id: string;
+          id?: string;
+          status?: Database["public"]["Enums"]["prayer_status"];
+          testimony?: string | null;
+          updated_at?: string;
+        };
         Update: {
-          answered_at?: string | null
-          author_id?: string
-          body?: string
-          created_at?: string
-          group_id?: string
-          id?: string
-          status?: Database["public"]["Enums"]["prayer_status"]
-          testimony?: string | null
-          updated_at?: string
-        }
+          answered_at?: string | null;
+          author_id?: string;
+          body?: string;
+          created_at?: string;
+          group_id?: string;
+          id?: string;
+          status?: Database["public"]["Enums"]["prayer_status"];
+          testimony?: string | null;
+          updated_at?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "prayer_requests_group_id_fkey"
-            columns: ["group_id"]
-            isOneToOne: false
-            referencedRelation: "groups"
-            referencedColumns: ["id"]
+            foreignKeyName: "prayer_requests_group_id_fkey";
+            columns: ["group_id"];
+            isOneToOne: false;
+            referencedRelation: "groups";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       prayer_responses: {
         Row: {
-          created_at: string
-          id: string
-          note: string | null
-          prayed: boolean
-          request_id: string
-          responder_id: string
-        }
-        ComputedFields: never
+          created_at: string;
+          id: string;
+          note: string | null;
+          prayed: boolean;
+          request_id: string;
+          responder_id: string;
+        };
+        ComputedFields: never;
         Insert: {
-          created_at?: string
-          id?: string
-          note?: string | null
-          prayed?: boolean
-          request_id: string
-          responder_id: string
-        }
+          created_at?: string;
+          id?: string;
+          note?: string | null;
+          prayed?: boolean;
+          request_id: string;
+          responder_id: string;
+        };
         Update: {
-          created_at?: string
-          id?: string
-          note?: string | null
-          prayed?: boolean
-          request_id?: string
-          responder_id?: string
-        }
+          created_at?: string;
+          id?: string;
+          note?: string | null;
+          prayed?: boolean;
+          request_id?: string;
+          responder_id?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "prayer_responses_request_id_fkey"
-            columns: ["request_id"]
-            isOneToOne: false
-            referencedRelation: "prayer_requests"
-            referencedColumns: ["id"]
+            foreignKeyName: "prayer_responses_request_id_fkey";
+            columns: ["request_id"];
+            isOneToOne: false;
+            referencedRelation: "prayer_requests";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       profiles: {
         Row: {
-          active_plan_id: string | null
-          ai_enabled: boolean
-          ai_provider: Database["public"]["Enums"]["ai_provider"] | null
-          created_at: string
-          daily_minutes: number | null
-          default_version_id: string | null
-          display_name: string | null
-          id: string
-          notification_time: string | null
-          reminder_time: string | null
-          share_progress: boolean
-          tradition: Database["public"]["Enums"]["tradition"]
-          updated_at: string
-          welcome_progress: NonNullable<Json>
-        }
-        ComputedFields: never
+          active_plan_id: string | null;
+          ai_enabled: boolean;
+          ai_provider: Database["public"]["Enums"]["ai_provider"] | null;
+          created_at: string;
+          daily_minutes: number | null;
+          default_version_id: string | null;
+          display_name: string | null;
+          id: string;
+          notification_time: string | null;
+          reminder_time: string | null;
+          share_progress: boolean;
+          tradition: Database["public"]["Enums"]["tradition"];
+          updated_at: string;
+          welcome_progress: NonNullable<Json>;
+        };
+        ComputedFields: never;
         Insert: {
-          active_plan_id?: string | null
-          ai_enabled?: boolean
-          ai_provider?: Database["public"]["Enums"]["ai_provider"] | null
-          created_at?: string
-          daily_minutes?: number | null
-          default_version_id?: string | null
-          display_name?: string | null
-          id: string
-          notification_time?: string | null
-          reminder_time?: string | null
-          share_progress?: boolean
-          tradition?: Database["public"]["Enums"]["tradition"]
-          updated_at?: string
-          welcome_progress?: NonNullable<Json>
-        }
+          active_plan_id?: string | null;
+          ai_enabled?: boolean;
+          ai_provider?: Database["public"]["Enums"]["ai_provider"] | null;
+          created_at?: string;
+          daily_minutes?: number | null;
+          default_version_id?: string | null;
+          display_name?: string | null;
+          id: string;
+          notification_time?: string | null;
+          reminder_time?: string | null;
+          share_progress?: boolean;
+          tradition?: Database["public"]["Enums"]["tradition"];
+          updated_at?: string;
+          welcome_progress?: NonNullable<Json>;
+        };
         Update: {
-          active_plan_id?: string | null
-          ai_enabled?: boolean
-          ai_provider?: Database["public"]["Enums"]["ai_provider"] | null
-          created_at?: string
-          daily_minutes?: number | null
-          default_version_id?: string | null
-          display_name?: string | null
-          id?: string
-          notification_time?: string | null
-          reminder_time?: string | null
-          share_progress?: boolean
-          tradition?: Database["public"]["Enums"]["tradition"]
-          updated_at?: string
-          welcome_progress?: NonNullable<Json>
-        }
+          active_plan_id?: string | null;
+          ai_enabled?: boolean;
+          ai_provider?: Database["public"]["Enums"]["ai_provider"] | null;
+          created_at?: string;
+          daily_minutes?: number | null;
+          default_version_id?: string | null;
+          display_name?: string | null;
+          id?: string;
+          notification_time?: string | null;
+          reminder_time?: string | null;
+          share_progress?: boolean;
+          tradition?: Database["public"]["Enums"]["tradition"];
+          updated_at?: string;
+          welcome_progress?: NonNullable<Json>;
+        };
         Relationships: [
           {
-            foreignKeyName: "profiles_active_plan_id_fkey"
-            columns: ["active_plan_id"]
-            isOneToOne: false
-            referencedRelation: "reading_plans"
-            referencedColumns: ["id"]
+            foreignKeyName: "profiles_active_plan_id_fkey";
+            columns: ["active_plan_id"];
+            isOneToOne: false;
+            referencedRelation: "reading_plans";
+            referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "profiles_default_version_id_fkey"
-            columns: ["default_version_id"]
-            isOneToOne: false
-            referencedRelation: "bible_versions"
-            referencedColumns: ["id"]
+            foreignKeyName: "profiles_default_version_id_fkey";
+            columns: ["default_version_id"];
+            isOneToOne: false;
+            referencedRelation: "bible_versions";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       reading_plans: {
         Row: {
-          created_at: string
-          day_count: number
-          description: string | null
-          id: string
-          is_premium: boolean
-          title: string
-          tradition: Database["public"]["Enums"]["tradition"] | null
-        }
-        ComputedFields: never
+          created_at: string;
+          day_count: number;
+          description: string | null;
+          id: string;
+          is_premium: boolean;
+          title: string;
+          tradition: Database["public"]["Enums"]["tradition"] | null;
+        };
+        ComputedFields: never;
         Insert: {
-          created_at?: string
-          day_count: number
-          description?: string | null
-          id?: string
-          is_premium?: boolean
-          title: string
-          tradition?: Database["public"]["Enums"]["tradition"] | null
-        }
+          created_at?: string;
+          day_count: number;
+          description?: string | null;
+          id?: string;
+          is_premium?: boolean;
+          title: string;
+          tradition?: Database["public"]["Enums"]["tradition"] | null;
+        };
         Update: {
-          created_at?: string
-          day_count?: number
-          description?: string | null
-          id?: string
-          is_premium?: boolean
-          title?: string
-          tradition?: Database["public"]["Enums"]["tradition"] | null
-        }
-        Relationships: []
-      }
+          created_at?: string;
+          day_count?: number;
+          description?: string | null;
+          id?: string;
+          is_premium?: boolean;
+          title?: string;
+          tradition?: Database["public"]["Enums"]["tradition"] | null;
+        };
+        Relationships: [];
+      };
       reminders: {
         Row: {
-          at_time: string
-          created_at: string
-          days: number[]
-          enabled: boolean
-          id: string
-          kind: string
-          label: string
-          last_pushed_on: string | null
-          tz: string
-          user_id: string
-        }
-        ComputedFields: never
+          at_time: string;
+          created_at: string;
+          days: number[];
+          enabled: boolean;
+          id: string;
+          kind: string;
+          label: string;
+          last_pushed_on: string | null;
+          tz: string;
+          user_id: string;
+        };
+        ComputedFields: never;
         Insert: {
-          at_time: string
-          created_at?: string
-          days?: number[]
-          enabled?: boolean
-          id?: string
-          kind?: string
-          label?: string
-          last_pushed_on?: string | null
-          tz?: string
-          user_id: string
-        }
+          at_time: string;
+          created_at?: string;
+          days?: number[];
+          enabled?: boolean;
+          id?: string;
+          kind?: string;
+          label?: string;
+          last_pushed_on?: string | null;
+          tz?: string;
+          user_id: string;
+        };
         Update: {
-          at_time?: string
-          created_at?: string
-          days?: number[]
-          enabled?: boolean
-          id?: string
-          kind?: string
-          label?: string
-          last_pushed_on?: string | null
-          tz?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
+          at_time?: string;
+          created_at?: string;
+          days?: number[];
+          enabled?: boolean;
+          id?: string;
+          kind?: string;
+          label?: string;
+          last_pushed_on?: string | null;
+          tz?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       revenuecat_events: {
         Row: {
-          app_user_id: string | null
-          decision: string
-          environment: string | null
-          event_at: string
-          event_id: string
-          event_type: string
-          received_at: string
-          store: string | null
-          user_id: string | null
-        }
-        ComputedFields: never
+          app_user_id: string | null;
+          decision: string;
+          environment: string | null;
+          event_at: string;
+          event_id: string;
+          event_type: string;
+          received_at: string;
+          store: string | null;
+          user_id: string | null;
+        };
+        ComputedFields: never;
         Insert: {
-          app_user_id?: string | null
-          decision: string
-          environment?: string | null
-          event_at: string
-          event_id: string
-          event_type: string
-          received_at?: string
-          store?: string | null
-          user_id?: string | null
-        }
+          app_user_id?: string | null;
+          decision: string;
+          environment?: string | null;
+          event_at: string;
+          event_id: string;
+          event_type: string;
+          received_at?: string;
+          store?: string | null;
+          user_id?: string | null;
+        };
         Update: {
-          app_user_id?: string | null
-          decision?: string
-          environment?: string | null
-          event_at?: string
-          event_id?: string
-          event_type?: string
-          received_at?: string
-          store?: string | null
-          user_id?: string | null
-        }
-        Relationships: []
-      }
+          app_user_id?: string | null;
+          decision?: string;
+          environment?: string | null;
+          event_at?: string;
+          event_id?: string;
+          event_type?: string;
+          received_at?: string;
+          store?: string | null;
+          user_id?: string | null;
+        };
+        Relationships: [];
+      };
       user_achievements: {
         Row: {
-          code: string
-          earned_at: string
-          user_id: string
-        }
-        ComputedFields: never
+          code: string;
+          earned_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
         Insert: {
-          code: string
-          earned_at?: string
-          user_id: string
-        }
+          code: string;
+          earned_at?: string;
+          user_id: string;
+        };
         Update: {
-          code?: string
-          earned_at?: string
-          user_id?: string
-        }
+          code?: string;
+          earned_at?: string;
+          user_id?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "user_achievements_code_fkey"
-            columns: ["code"]
-            isOneToOne: false
-            referencedRelation: "achievements"
-            referencedColumns: ["code"]
+            foreignKeyName: "user_achievements_code_fkey";
+            columns: ["code"];
+            isOneToOne: false;
+            referencedRelation: "achievements";
+            referencedColumns: ["code"];
           },
-        ]
-      }
+        ];
+      };
       user_highlights: {
         Row: {
-          color: string
-          created_at: string
-          id: string
-          note: string | null
-          user_id: string
-          verse_id: number
-        }
-        ComputedFields: never
+          color: string;
+          created_at: string;
+          id: string;
+          note: string | null;
+          user_id: string;
+          verse_id: number;
+        };
+        ComputedFields: never;
         Insert: {
-          color?: string
-          created_at?: string
-          id?: string
-          note?: string | null
-          user_id: string
-          verse_id: number
-        }
+          color?: string;
+          created_at?: string;
+          id?: string;
+          note?: string | null;
+          user_id: string;
+          verse_id: number;
+        };
         Update: {
-          color?: string
-          created_at?: string
-          id?: string
-          note?: string | null
-          user_id?: string
-          verse_id?: number
-        }
+          color?: string;
+          created_at?: string;
+          id?: string;
+          note?: string | null;
+          user_id?: string;
+          verse_id?: number;
+        };
         Relationships: [
           {
-            foreignKeyName: "user_highlights_verse_id_fkey"
-            columns: ["verse_id"]
-            isOneToOne: false
-            referencedRelation: "verses"
-            referencedColumns: ["id"]
+            foreignKeyName: "user_highlights_verse_id_fkey";
+            columns: ["verse_id"];
+            isOneToOne: false;
+            referencedRelation: "verses";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       user_notes: {
         Row: {
-          body: string
-          created_at: string
-          id: string
-          updated_at: string
-          user_id: string
-          verse_id: number
-        }
-        ComputedFields: never
+          body: string;
+          created_at: string;
+          id: string;
+          updated_at: string;
+          user_id: string;
+          verse_id: number;
+        };
+        ComputedFields: never;
         Insert: {
-          body: string
-          created_at?: string
-          id?: string
-          updated_at?: string
-          user_id: string
-          verse_id: number
-        }
+          body: string;
+          created_at?: string;
+          id?: string;
+          updated_at?: string;
+          user_id: string;
+          verse_id: number;
+        };
         Update: {
-          body?: string
-          created_at?: string
-          id?: string
-          updated_at?: string
-          user_id?: string
-          verse_id?: number
-        }
+          body?: string;
+          created_at?: string;
+          id?: string;
+          updated_at?: string;
+          user_id?: string;
+          verse_id?: number;
+        };
         Relationships: [
           {
-            foreignKeyName: "user_notes_verse_id_fkey"
-            columns: ["verse_id"]
-            isOneToOne: false
-            referencedRelation: "verses"
-            referencedColumns: ["id"]
+            foreignKeyName: "user_notes_verse_id_fkey";
+            columns: ["verse_id"];
+            isOneToOne: false;
+            referencedRelation: "verses";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       user_plan_progress: {
         Row: {
-          completed_at: string
-          day_completed: number
-          id: string
-          plan_id: string
-          user_id: string
-        }
-        ComputedFields: never
+          completed_at: string;
+          day_completed: number;
+          id: string;
+          plan_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
         Insert: {
-          completed_at?: string
-          day_completed: number
-          id?: string
-          plan_id: string
-          user_id: string
-        }
+          completed_at?: string;
+          day_completed: number;
+          id?: string;
+          plan_id: string;
+          user_id: string;
+        };
         Update: {
-          completed_at?: string
-          day_completed?: number
-          id?: string
-          plan_id?: string
-          user_id?: string
-        }
+          completed_at?: string;
+          day_completed?: number;
+          id?: string;
+          plan_id?: string;
+          user_id?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "user_plan_progress_plan_id_fkey"
-            columns: ["plan_id"]
-            isOneToOne: false
-            referencedRelation: "reading_plans"
-            referencedColumns: ["id"]
+            foreignKeyName: "user_plan_progress_plan_id_fkey";
+            columns: ["plan_id"];
+            isOneToOne: false;
+            referencedRelation: "reading_plans";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       user_roles: {
         Row: {
-          created_at: string
-          id: string
-          role: Database["public"]["Enums"]["app_role"]
-          user_id: string
-        }
-        ComputedFields: never
+          created_at: string;
+          id: string;
+          role: Database["public"]["Enums"]["app_role"];
+          user_id: string;
+        };
+        ComputedFields: never;
         Insert: {
-          created_at?: string
-          id?: string
-          role: Database["public"]["Enums"]["app_role"]
-          user_id: string
-        }
+          created_at?: string;
+          id?: string;
+          role: Database["public"]["Enums"]["app_role"];
+          user_id: string;
+        };
         Update: {
-          created_at?: string
-          id?: string
-          role?: Database["public"]["Enums"]["app_role"]
-          user_id?: string
-        }
-        Relationships: []
-      }
+          created_at?: string;
+          id?: string;
+          role?: Database["public"]["Enums"]["app_role"];
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       user_stats: {
         Row: {
-          streak_freezes: number
-          updated_at: string
-          user_id: string
-          xp: number
-        }
-        ComputedFields: never
+          streak_freezes: number;
+          updated_at: string;
+          user_id: string;
+          xp: number;
+        };
+        ComputedFields: never;
         Insert: {
-          streak_freezes?: number
-          updated_at?: string
-          user_id: string
-          xp?: number
-        }
+          streak_freezes?: number;
+          updated_at?: string;
+          user_id: string;
+          xp?: number;
+        };
         Update: {
-          streak_freezes?: number
-          updated_at?: string
-          user_id?: string
-          xp?: number
-        }
-        Relationships: []
-      }
+          streak_freezes?: number;
+          updated_at?: string;
+          user_id?: string;
+          xp?: number;
+        };
+        Relationships: [];
+      };
       verses: {
         Row: {
-          book: string
-          chapter: number
-          embedded_at: string | null
-          embedding: string | null
-          id: number
-          text: string
-          verse: number
-          version_id: string
-        }
-        ComputedFields: never
+          book: string;
+          chapter: number;
+          embedded_at: string | null;
+          embedding: string | null;
+          id: number;
+          text: string;
+          verse: number;
+          version_id: string;
+        };
+        ComputedFields: never;
         Insert: {
-          book: string
-          chapter: number
-          embedded_at?: string | null
-          embedding?: string | null
-          id?: number
-          text: string
-          verse: number
-          version_id: string
-        }
+          book: string;
+          chapter: number;
+          embedded_at?: string | null;
+          embedding?: string | null;
+          id?: number;
+          text: string;
+          verse: number;
+          version_id: string;
+        };
         Update: {
-          book?: string
-          chapter?: number
-          embedded_at?: string | null
-          embedding?: string | null
-          id?: number
-          text?: string
-          verse?: number
-          version_id?: string
-        }
+          book?: string;
+          chapter?: number;
+          embedded_at?: string | null;
+          embedding?: string | null;
+          id?: number;
+          text?: string;
+          verse?: number;
+          version_id?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "verses_version_id_fkey"
-            columns: ["version_id"]
-            isOneToOne: false
-            referencedRelation: "bible_versions"
-            referencedColumns: ["id"]
+            foreignKeyName: "verses_version_id_fkey";
+            columns: ["version_id"];
+            isOneToOne: false;
+            referencedRelation: "bible_versions";
+            referencedColumns: ["id"];
           },
-        ]
-      }
-    }
+        ];
+      };
+    };
     Views: {
-      [_ in never]: never
-    }
+      [_ in never]: never;
+    };
     Functions: {
-      add_xp: { Args: { _amount: number }; Returns: number }
+      add_xp: { Args: { _amount: number }; Returns: number };
       apply_revenuecat_event: {
         Args: {
-          _action: string
-          _allow_sandbox: boolean
-          _app_user_id: string
-          _environment: string
-          _event_at: string
-          _event_id: string
-          _event_type: string
-          _expires_at: string
-          _from_user_ids: string[]
-          _product_id: string
-          _reason: string
-          _source_ref: string
-          _store: string
-          _trial_ends_at: string
-          _user_ids: string[]
-          _will_renew: boolean
-        }
+          _action: string;
+          _allow_sandbox: boolean;
+          _app_user_id: string;
+          _environment: string;
+          _event_at: string;
+          _event_id: string;
+          _event_type: string;
+          _expires_at: string;
+          _from_user_ids: string[];
+          _product_id: string;
+          _reason: string;
+          _source_ref: string;
+          _store: string;
+          _trial_ends_at: string;
+          _user_ids: string[];
+          _will_renew: boolean;
+        };
         Returns: {
-          decision: string
-          user_id: string
-        }[]
-      }
+          decision: string;
+          user_id: string;
+        }[];
+      };
       bible_books: {
-        Args: { p_version_id: string }
+        Args: { p_version_id: string };
         Returns: {
-          book: string
-          chapters: number
-        }[]
-      }
+          book: string;
+          chapters: number;
+        }[];
+      };
       challenge_participant_count: {
-        Args: { _challenge_id: string }
-        Returns: number
-      }
+        Args: { _challenge_id: string };
+        Returns: number;
+      };
       consume_ai_quota: {
         Args: {
-          _companion_limit: number
-          _free_limit: number
-          _kind: string
-          _user_id: string
-        }
+          _companion_limit: number;
+          _free_limit: number;
+          _kind: string;
+          _user_id: string;
+        };
         Returns: {
-          allowed: boolean
-          companion: boolean
-          day_limit: number
-          used: number
-        }[]
-      }
+          allowed: boolean;
+          companion: boolean;
+          day_limit: number;
+          used: number;
+        }[];
+      };
       get_my_entitlement: {
-        Args: Record<PropertyKey, never>
+        Args: Record<PropertyKey, never>;
         Returns: {
-          expires_at: string
-          is_companion: boolean
-          store_subscriptions: string[]
-          tier: string
-          trial_ends_at: string
-        }[]
-      }
-      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
-      join_group_by_code: { Args: { _code: string }; Returns: string }
+          expires_at: string;
+          is_companion: boolean;
+          store_subscriptions: string[];
+          tier: string;
+          trial_ends_at: string;
+        }[];
+      };
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      join_group_by_code: { Args: { _code: string }; Returns: string };
       match_verses: {
         Args: {
-          match_count?: number
-          p_version_id: string
-          query_embedding: string
-          query_text: string
-        }
+          match_count?: number;
+          p_version_id: string;
+          query_embedding: string;
+          query_text: string;
+        };
         Returns: {
-          book: string
-          chapter: number
-          id: number
-          score: number
-          text: string
-          verse: number
-        }[]
-      }
+          book: string;
+          chapter: number;
+          id: number;
+          score: number;
+          text: string;
+          verse: number;
+        }[];
+      };
       post_global_prayer: {
-        Args: { _anonymous?: boolean; _body: string }
-        Returns: string
-      }
-      pray_for_global: { Args: { _prayer_id: string }; Returns: number }
-      unlock_achievement: { Args: { _code: string }; Returns: boolean }
+        Args: { _anonymous?: boolean; _body: string };
+        Returns: string;
+      };
+      pray_for_global: { Args: { _prayer_id: string }; Returns: number };
+      unlock_achievement: { Args: { _code: string }; Returns: boolean };
       verse_of_the_day: {
-        Args: { p_date?: string; p_version_id: string }
+        Args: { p_date?: string; p_version_id: string };
         Returns: {
-          book: string
-          chapter: number
-          id: number
-          text: string
-          verse: number
-        }[]
-      }
+          book: string;
+          chapter: number;
+          id: number;
+          text: string;
+          verse: number;
+        }[];
+      };
       versions_with_content: {
-        Args: Record<PropertyKey, never>
+        Args: Record<PropertyKey, never>;
         Returns: {
-          abbreviation: string
-          id: string
-          language: string
-          name: string
-        }[]
-      }
-    }
+          abbreviation: string;
+          id: string;
+          language: string;
+          name: string;
+        }[];
+      };
+    };
     Enums: {
-      ai_provider: "openai" | "anthropic" | "api_bible"
-      app_role: "admin" | "moderator" | "user"
-      group_role: "owner" | "member"
-      prayer_status: "open" | "answered" | "archived"
+      ai_provider: "openai" | "anthropic" | "api_bible";
+      app_role: "admin" | "moderator" | "user";
+      group_role: "owner" | "member";
+      prayer_status: "open" | "answered" | "archived";
       tradition:
         | "catholic"
         | "orthodox"
@@ -1511,130 +1505,128 @@ export type Database = {
         | "anglican"
         | "non_denominational"
         | "other"
-        | "unspecified"
-    }
+        | "unspecified";
+    };
     CompositeTypes: {
-      [_ in never]: never
-    }
-  }
-}
+      [_ in never]: never;
+    };
+  };
+};
 
-type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">;
 
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">];
 
 export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
   TableName extends DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
     : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
       DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
-      Row: infer R
+      Row: infer R;
     }
     ? R
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
-        DefaultSchema["Views"])
-    ? (DefaultSchema["Tables"] &
-        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
-        Row: infer R
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R;
       }
       ? R
       : never
-    : never
+    : never;
 
 export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
   TableName extends DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Insert: infer I
+      Insert: infer I;
     }
     ? I
     : never
   : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
     ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-        Insert: infer I
+        Insert: infer I;
       }
       ? I
       : never
-    : never
+    : never;
 
 export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
   TableName extends DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Update: infer U
+      Update: infer U;
     }
     ? U
     : never
   : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
     ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-        Update: infer U
+        Update: infer U;
       }
       ? U
       : never
-    : never
+    : never;
 
 export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
   EnumName extends DefaultSchemaEnumNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
     : never = never,
 > = DefaultSchemaEnumNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
   : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
     ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
-    : never
+    : never;
 
 export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
   CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
     : never = never,
 > = PublicCompositeTypeNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
   : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
     ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
-    : never
+    : never;
 
 export const Constants = {
   public: {
@@ -1658,4 +1650,4 @@ export const Constants = {
       ],
     },
   },
-} as const
+} as const;

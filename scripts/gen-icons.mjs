@@ -35,7 +35,8 @@ function fillRoundRect(s, x, y, w, h, r, c) {
       const dx = Math.min(xx, w - 1 - xx);
       const dy = Math.min(yy, h - 1 - yy);
       if (dx < r && dy < r) {
-        const cx = r - dx, cy = r - dy;
+        const cx = r - dx,
+          cy = r - dy;
         if (cx * cx + cy * cy > r * r) continue;
       }
       px(s, x + xx, y + yy, c);
@@ -90,13 +91,34 @@ function drawMark(s, cx, cy, u) {
     GOLD,
   );
   // Spine shadow.
-  fillRect(s, Math.round(cx - 0.035 * u), Math.round(cy - 0.6 * u), Math.max(2, Math.round(0.07 * u)), Math.round(1.15 * u), NAVY);
+  fillRect(
+    s,
+    Math.round(cx - 0.035 * u),
+    Math.round(cy - 0.6 * u),
+    Math.max(2, Math.round(0.07 * u)),
+    Math.round(1.15 * u),
+    NAVY,
+  );
   // Page text-lines (navy) for legibility at small sizes.
   const lh = 0.16 * u;
   for (let i = 0; i < 3; i++) {
     const ly = cy - 0.18 * u + i * lh;
-    fillRect(s, Math.round(cx - 0.9 * u), Math.round(ly), Math.round(0.7 * u), Math.max(1, Math.round(0.035 * u)), NAVY);
-    fillRect(s, Math.round(cx + 0.2 * u), Math.round(ly - 0.02 * u), Math.round(0.7 * u), Math.max(1, Math.round(0.035 * u)), NAVY);
+    fillRect(
+      s,
+      Math.round(cx - 0.9 * u),
+      Math.round(ly),
+      Math.round(0.7 * u),
+      Math.max(1, Math.round(0.035 * u)),
+      NAVY,
+    );
+    fillRect(
+      s,
+      Math.round(cx + 0.2 * u),
+      Math.round(ly - 0.02 * u),
+      Math.round(0.7 * u),
+      Math.max(1, Math.round(0.035 * u)),
+      NAVY,
+    );
   }
   void topRise;
 }
@@ -110,12 +132,20 @@ function icon(size, { maskable } = {}) {
   }
   drawMark(s, size / 2, size * 0.5, size * 0.3);
   // gold baseline rule under the book
-  fillRect(s, Math.round(size * 0.3), Math.round(size * 0.7), Math.round(size * 0.4), Math.max(2, Math.round(size * 0.02)), GOLD_DEEP);
+  fillRect(
+    s,
+    Math.round(size * 0.3),
+    Math.round(size * 0.7),
+    Math.round(size * 0.4),
+    Math.max(2, Math.round(size * 0.02)),
+    GOLD_DEEP,
+  );
   return s;
 }
 
 function og() {
-  const W = 1200, H = 630;
+  const W = 1200,
+    H = 630;
   const s = surface(W, H);
   fillRect(s, 0, 0, W, H, NAVY);
   // soft band
@@ -165,7 +195,12 @@ function encodePNG(s) {
     });
   }
   const idat = deflateSync(raw, { level: 9 });
-  return Buffer.concat([sig, chunk("IHDR", ihdr), chunk("IDAT", idat), chunk("IEND", Buffer.alloc(0))]);
+  return Buffer.concat([
+    sig,
+    chunk("IHDR", ihdr),
+    chunk("IDAT", idat),
+    chunk("IEND", Buffer.alloc(0)),
+  ]);
 }
 
 const out = (name, s) => {

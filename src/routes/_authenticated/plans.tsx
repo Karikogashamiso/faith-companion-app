@@ -113,9 +113,7 @@ function Plans() {
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <div className="flex items-center gap-2">
-                          <h3 className="font-serif text-xl text-primary">
-                            {p.title}
-                          </h3>
+                          <h3 className="font-serif text-xl text-primary">{p.title}</h3>
                           {p.is_premium && (
                             <Chip tone="accent" icon="diamond" iconFilled>
                               Companion
@@ -123,9 +121,7 @@ function Plans() {
                           )}
                         </div>
                         {p.description && (
-                          <p className="mt-1 text-sm text-on-surface-variant">
-                            {p.description}
-                          </p>
+                          <p className="mt-1 text-sm text-on-surface-variant">{p.description}</p>
                         )}
                         <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-wood-warm">
                           {p.day_count} days

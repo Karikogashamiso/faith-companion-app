@@ -94,7 +94,8 @@ function AudioAdmin() {
       toast.success("Track added");
       await qc.invalidateQueries({ queryKey: key });
     },
-    onError: (e) => toast.error("Couldn't add track", { description: String((e as Error).message) }),
+    onError: (e) =>
+      toast.error("Couldn't add track", { description: String((e as Error).message) }),
   });
 
   const patch = useMutation({
@@ -115,7 +116,8 @@ function AudioAdmin() {
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: key }),
-    onError: (e) => toast.error("Couldn't delete track", { description: String((e as Error).message) }),
+    onError: (e) =>
+      toast.error("Couldn't delete track", { description: String((e as Error).message) }),
   });
 
   if (isAdmin.isLoading) {
@@ -141,7 +143,10 @@ function AudioAdmin() {
     <AppShell title="Audio admin">
       <div className="space-y-stack-md">
         <ScreenTitle title="Audio library" subtitle="Add tracks and upload audio files." />
-        <Link to="/admin" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
+        <Link
+          to="/admin"
+          className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
+        >
           <Icon name="arrow_back" className="text-base" /> Back to analytics
         </Link>
 
@@ -188,7 +193,11 @@ function AudioAdmin() {
             className="h-11 w-full rounded-lg border border-divider-soft bg-background px-3 text-sm focus:border-primary focus:outline-none"
           />
           <label className="flex items-center gap-2 text-sm text-on-surface">
-            <input type="checkbox" checked={premium} onChange={(e) => setPremium(e.target.checked)} />
+            <input
+              type="checkbox"
+              checked={premium}
+              onChange={(e) => setPremium(e.target.checked)}
+            />
             Companion (premium)
           </label>
           <Button
@@ -308,7 +317,13 @@ function TrackRow({
 
         <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-divider-soft pt-3">
           <input ref={fileRef} type="file" accept="audio/*" onChange={onFile} className="hidden" />
-          <Button size="sm" variant="secondary" leftIcon="upload" loading={uploading} onClick={() => fileRef.current?.click()}>
+          <Button
+            size="sm"
+            variant="secondary"
+            leftIcon="upload"
+            loading={uploading}
+            onClick={() => fileRef.current?.click()}
+          >
             {track.media ? "Replace audio" : "Upload audio"}
           </Button>
           <Button

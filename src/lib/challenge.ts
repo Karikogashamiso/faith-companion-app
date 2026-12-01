@@ -13,10 +13,7 @@ export type ChallengeProgress = {
   percent: number;
 };
 
-export function challengeProgress(
-  lastCompletedDay: number,
-  dayCount: number,
-): ChallengeProgress {
+export function challengeProgress(lastCompletedDay: number, dayCount: number): ChallengeProgress {
   const total = Math.max(0, dayCount);
   const done = Math.max(0, Math.min(lastCompletedDay, total));
   const isComplete = total > 0 && done >= total;

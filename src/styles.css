@@ -64,10 +64,10 @@
   --spacing-margin-desktop: 64px;
 
   /* ---- Elevation: deep, candle-warmed shadows for the midnight palette --- */
-  --shadow-2xs: 0 1px 2px rgba(4, 6, 16, 0.30);
+  --shadow-2xs: 0 1px 2px rgba(4, 6, 16, 0.3);
   --shadow-xs: 0 1px 2px rgba(4, 6, 16, 0.35);
-  --shadow-sm: 0 1px 2px rgba(4, 6, 16, 0.35), 0 1px 3px rgba(4, 6, 16, 0.30);
-  --shadow: 0 2px 8px rgba(4, 6, 16, 0.40);
+  --shadow-sm: 0 1px 2px rgba(4, 6, 16, 0.35), 0 1px 3px rgba(4, 6, 16, 0.3);
+  --shadow: 0 2px 8px rgba(4, 6, 16, 0.4);
   --shadow-md: 0 6px 18px rgba(2, 4, 12, 0.45);
   --shadow-lg: 0 14px 40px rgba(2, 4, 12, 0.55);
   --shadow-xl: 0 24px 60px rgba(2, 4, 12, 0.65);
@@ -153,7 +153,7 @@
 
   /* Warm-ink night surfaces */
   --background: #171307;
-  --scripture-cream: #171307;       /* page-surface alias */
+  --scripture-cream: #171307; /* page-surface alias */
   --card: #231f12;
   --card-foreground: #ebe2cc;
   --popover: #2e2a1b;
@@ -168,7 +168,7 @@
 
   /* Gold accent (streaks, sacred moments) */
   --wood-warm: #e6c364;
-  --secondary-container: #3c456c;   /* Vesper Indigo for AI/pastoral */
+  --secondary-container: #3c456c; /* Vesper Indigo for AI/pastoral */
   --on-secondary-container: #aab3e0;
 
   /* Calm tints — moonlit blue for AI/pastoral */
@@ -369,9 +369,6 @@
   letter-spacing: 0.005em;
 }
 
-
-
-
 @layer base {
   * {
     border-color: var(--color-border);
@@ -455,8 +452,7 @@
 
   /* Gentle, reusable interaction transition. */
   .transition-gentle {
-    transition-property: color, background-color, border-color, box-shadow,
-      transform, opacity;
+    transition-property: color, background-color, border-color, box-shadow, transform, opacity;
     transition-timing-function: var(--ease-gentle);
     transition-duration: var(--duration-base);
   }
@@ -469,15 +465,9 @@
       0 8px 32px rgba(0, 2, 8, 0.55);
   }
 
-
-
   /* Candle-vignette: warm golden breath at the top of the page. */
   .candle-vignette {
-    background: radial-gradient(
-      circle at 50% -20%,
-      rgba(230, 195, 100, 0.15) 0%,
-      transparent 60%
-    );
+    background: radial-gradient(circle at 50% -20%, rgba(230, 195, 100, 0.15) 0%, transparent 60%);
     pointer-events: none;
   }
 
@@ -549,13 +539,8 @@
 }
 
 .verse-hl {
-  background-color: color-mix(
-    in oklab,
-    var(--hl-color) var(--hl-tint),
-    transparent
-  );
-  box-shadow: inset 2px 0 0 0
-    color-mix(in oklab, var(--hl-color) var(--hl-edge), transparent);
+  background-color: color-mix(in oklab, var(--hl-color) var(--hl-tint), transparent);
+  box-shadow: inset 2px 0 0 0 color-mix(in oklab, var(--hl-color) var(--hl-edge), transparent);
 }
 
 .theme-candlelit .verse-hl {
@@ -605,7 +590,9 @@
 .theme-candlelit .note-callout {
   border-color: color-mix(in oklab, var(--hl-yellow) 55%, transparent);
   background-color: #fdf3dc;
-  box-shadow: 0 1px 0 rgba(74, 50, 8, 0.08), 0 6px 18px -14px rgba(74, 50, 8, 0.5);
+  box-shadow:
+    0 1px 0 rgba(74, 50, 8, 0.08),
+    0 6px 18px -14px rgba(74, 50, 8, 0.5);
 }
 
 .bookmark-badge {
@@ -614,8 +601,6 @@
 .theme-candlelit .bookmark-badge {
   color: #8a5a12;
 }
-
-
 
 /* Google Material Symbols (outlined) — iconography. */
 .material-symbols-outlined {
@@ -632,10 +617,18 @@
   direction: ltr;
   -webkit-font-feature-settings: "liga";
   -webkit-font-smoothing: antialiased;
-  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+  font-variation-settings:
+    "FILL" 0,
+    "wght" 400,
+    "GRAD" 0,
+    "opsz" 24;
 }
 .material-symbols-outlined.is-filled {
-  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24;
+  font-variation-settings:
+    "FILL" 1,
+    "wght" 400,
+    "GRAD" 0,
+    "opsz" 24;
 }
 
 /* A slow, reverent entrance for hero content. */
@@ -727,9 +720,21 @@ section[id] {
   pointer-events: none;
   z-index: 0;
   background:
-    radial-gradient(38% 38% at 25% 30%, color-mix(in oklab, var(--color-primary) 26%, transparent), transparent 70%),
-    radial-gradient(34% 34% at 78% 22%, color-mix(in oklab, var(--secondary-container) 45%, transparent), transparent 70%),
-    radial-gradient(40% 40% at 60% 82%, color-mix(in oklab, var(--color-primary) 15%, transparent), transparent 70%);
+    radial-gradient(
+      38% 38% at 25% 30%,
+      color-mix(in oklab, var(--color-primary) 26%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      34% 34% at 78% 22%,
+      color-mix(in oklab, var(--secondary-container) 45%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      40% 40% at 60% 82%,
+      color-mix(in oklab, var(--color-primary) 15%, transparent),
+      transparent 70%
+    );
   filter: blur(40px);
   animation: aurora-drift 16s ease-in-out infinite;
 }
@@ -741,7 +746,12 @@ section[id] {
   }
 }
 .shimmer-text {
-  background: linear-gradient(100deg, var(--color-primary) 30%, #fff3cf 48%, var(--color-primary) 64%);
+  background: linear-gradient(
+    100deg,
+    var(--color-primary) 30%,
+    #fff3cf 48%,
+    var(--color-primary) 64%
+  );
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -779,7 +789,12 @@ section[id] {
   left: -130%;
   width: 60%;
   height: 100%;
-  background: linear-gradient(100deg, transparent, color-mix(in oklab, #fff 55%, transparent), transparent);
+  background: linear-gradient(
+    100deg,
+    transparent,
+    color-mix(in oklab, #fff 55%, transparent),
+    transparent
+  );
   transform: skewX(-18deg);
   transition: left 0.7s var(--ease-gentle);
 }
@@ -854,13 +869,25 @@ section[id] {
 
 /* Drifting candle-star. */
 @keyframes star-twinkle {
-  0%, 100% { opacity: var(--tw-opacity, 0.4); transform: translate3d(0, 0, 0) scale(1); }
-  50% { opacity: 1; transform: translate3d(0, -6px, 0) scale(1.35); }
+  0%,
+  100% {
+    opacity: var(--tw-opacity, 0.4);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(0, -6px, 0) scale(1.35);
+  }
 }
 .constellation-star {
   position: absolute;
   border-radius: 9999px;
-  background: radial-gradient(circle, #ffe9a8 0%, color-mix(in oklab, var(--color-primary) 60%, transparent) 55%, transparent 100%);
+  background: radial-gradient(
+    circle,
+    #ffe9a8 0%,
+    color-mix(in oklab, var(--color-primary) 60%, transparent) 55%,
+    transparent 100%
+  );
   box-shadow: 0 0 8px color-mix(in oklab, var(--color-primary) 70%, transparent);
   animation: star-twinkle 6s ease-in-out infinite;
   will-change: transform, opacity;
@@ -882,8 +909,12 @@ section[id] {
 
 /* Gold hairline ribbon — swept across hero verse cards. */
 @keyframes gold-sweep {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(200%); }
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(200%);
+  }
 }
 .gold-ribbon {
   position: relative;
@@ -908,20 +939,40 @@ section[id] {
 
 /* Stagger children reveal — apply to any container; children fade up in turn. */
 @keyframes stagger-rise {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 .stagger-in > * {
   opacity: 0;
   animation: stagger-rise 0.65s var(--ease-gentle) forwards;
 }
-.stagger-in > *:nth-child(1) { animation-delay: 0.05s; }
-.stagger-in > *:nth-child(2) { animation-delay: 0.15s; }
-.stagger-in > *:nth-child(3) { animation-delay: 0.25s; }
-.stagger-in > *:nth-child(4) { animation-delay: 0.35s; }
-.stagger-in > *:nth-child(5) { animation-delay: 0.45s; }
-.stagger-in > *:nth-child(6) { animation-delay: 0.55s; }
-.stagger-in > *:nth-child(7) { animation-delay: 0.65s; }
+.stagger-in > *:nth-child(1) {
+  animation-delay: 0.05s;
+}
+.stagger-in > *:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.stagger-in > *:nth-child(3) {
+  animation-delay: 0.25s;
+}
+.stagger-in > *:nth-child(4) {
+  animation-delay: 0.35s;
+}
+.stagger-in > *:nth-child(5) {
+  animation-delay: 0.45s;
+}
+.stagger-in > *:nth-child(6) {
+  animation-delay: 0.55s;
+}
+.stagger-in > *:nth-child(7) {
+  animation-delay: 0.65s;
+}
 
 /* Editorial drop cap — a lit initial for the first verse of a chapter. */
 .drop-cap-first::first-letter {
@@ -945,11 +996,11 @@ section[id] {
     0 0 24px color-mix(in oklab, var(--color-primary) 55%, transparent);
 }
 
-
 /* Resume-Day-1 highlight — pulsing gold border + glow that draws the eye
    to the first incomplete sub-item after tapping "Resume Day 1". */
 @keyframes resume-pulse {
-  0%, 100% {
+  0%,
+  100% {
     box-shadow:
       0 0 0 2px color-mix(in oklab, var(--color-primary) 75%, transparent),
       0 0 24px color-mix(in oklab, var(--color-primary) 45%, transparent);
@@ -976,7 +1027,9 @@ section[id] {
     transform: translateY(14px) scale(0.995);
     filter: blur(6px) brightness(0.9);
   }
-  60% { filter: blur(0) brightness(1.02); }
+  60% {
+    filter: blur(0) brightness(1.02);
+  }
   100% {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -984,7 +1037,7 @@ section[id] {
   }
 }
 .reader-stage {
-  animation: reader-page-turn 700ms cubic-bezier(.2,.7,.15,1) both;
+  animation: reader-page-turn 700ms cubic-bezier(0.2, 0.7, 0.15, 1) both;
   transform-origin: 50% 0%;
   will-change: transform, opacity, filter;
 }
@@ -1002,28 +1055,44 @@ section[id] {
     transparent 70%
   );
   transform: translateX(-120%);
-  animation: reader-lightsweep 1400ms cubic-bezier(.22,.61,.36,1) 120ms both;
+  animation: reader-lightsweep 1400ms cubic-bezier(0.22, 0.61, 0.36, 1) 120ms both;
   mix-blend-mode: screen;
 }
 @keyframes reader-lightsweep {
-  to { transform: translateX(120%); }
+  to {
+    transform: translateX(120%);
+  }
 }
 
 /* Chapter heading: gold divider draws in, title lifts */
 @keyframes gold-rule-draw {
-  from { transform: scaleX(0); opacity: 0; }
-  to   { transform: scaleX(1); opacity: 1; }
+  from {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
 }
 .gold-rule-draw {
   transform-origin: 50% 50%;
-  animation: gold-rule-draw 900ms cubic-bezier(.2,.8,.2,1) 120ms both;
+  animation: gold-rule-draw 900ms cubic-bezier(0.2, 0.8, 0.2, 1) 120ms both;
 }
 @keyframes chapter-title-rise {
-  from { opacity: 0; transform: translateY(10px); letter-spacing: 0.02em; }
-  to   { opacity: 1; transform: translateY(0);    letter-spacing: 0;      }
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    letter-spacing: 0.02em;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    letter-spacing: 0;
+  }
 }
 .chapter-title-rise {
-  animation: chapter-title-rise 800ms cubic-bezier(.2,.7,.15,1) 260ms both;
+  animation: chapter-title-rise 800ms cubic-bezier(0.2, 0.7, 0.15, 1) 260ms both;
 }
 
 /* Per-verse cinematic reveal — staggered via inline animation-delay */
@@ -1040,19 +1109,31 @@ section[id] {
   }
 }
 .verse-reveal {
-  animation: verse-reveal 620ms cubic-bezier(.2,.7,.15,1) both;
+  animation: verse-reveal 620ms cubic-bezier(0.2, 0.7, 0.15, 1) both;
   will-change: transform, opacity, filter;
 }
 
 /* Drop-cap flourish: scale + shimmer once on mount */
 @keyframes drop-cap-flourish {
-  0%   { opacity: 0; transform: scale(0.6) rotate(-4deg); text-shadow: 0 0 0 transparent; }
-  60%  { opacity: 1; transform: scale(1.04) rotate(0);    text-shadow: 0 0 22px color-mix(in oklab, var(--color-primary) 55%, transparent); }
-  100% { opacity: 1; transform: scale(1) rotate(0);       text-shadow: 0 0 0 transparent; }
+  0% {
+    opacity: 0;
+    transform: scale(0.6) rotate(-4deg);
+    text-shadow: 0 0 0 transparent;
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.04) rotate(0);
+    text-shadow: 0 0 22px color-mix(in oklab, var(--color-primary) 55%, transparent);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+    text-shadow: 0 0 0 transparent;
+  }
 }
 .drop-cap-flourish {
   display: inline-block;
-  animation: drop-cap-flourish 1200ms cubic-bezier(.2,.7,.15,1) 380ms both;
+  animation: drop-cap-flourish 1200ms cubic-bezier(0.2, 0.7, 0.15, 1) 380ms both;
 }
 
 /* Spotlight follow — a warm candle radial that tracks the pointer.
@@ -1074,11 +1155,16 @@ section[id] {
   );
   transition: background 220ms ease-out;
 }
-.reader-spotlight > * { position: relative; z-index: 1; }
+.reader-spotlight > * {
+  position: relative;
+  z-index: 1;
+}
 
 /* Verse hover parallax — a whisper of lift + gold rule on the left */
 .verse-reveal {
-  transition: transform 260ms cubic-bezier(.2,.7,.15,1), background-color 200ms ease;
+  transition:
+    transform 260ms cubic-bezier(0.2, 0.7, 0.15, 1),
+    background-color 200ms ease;
 }
 .verse-reveal:hover {
   transform: translateY(-1px);
@@ -1090,10 +1176,15 @@ section[id] {
   .stagger-in > * {
     animation: none !important;
   }
-  .stagger-in > * { opacity: 1 !important; transform: none !important; }
+  .stagger-in > * {
+    opacity: 1 !important;
+    transform: none !important;
+  }
   .spotlight-cursor::before,
   .reader-spotlight::after,
-  .reader-stage::before { display: none; }
+  .reader-stage::before {
+    display: none;
+  }
   .resume-highlight {
     animation: none !important;
     box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-primary) 85%, transparent);
@@ -1109,6 +1200,3 @@ section[id] {
     filter: none !important;
   }
 }
-
-
-

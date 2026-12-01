@@ -90,8 +90,7 @@ function StudyPage() {
   }, [initialQ]);
 
   function startVoice() {
-    const SR =
-      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SR) {
       toast("Voice input isn't supported on this browser.");
       return;
@@ -197,9 +196,7 @@ function StudyPage() {
         <div className="flex-1 space-y-5 overflow-y-auto pr-1">
           {history.length === 0 && (
             <div className="space-y-4">
-              <p className="text-sm text-on-surface-variant">
-                Try one of these — or ask your own:
-              </p>
+              <p className="text-sm text-on-surface-variant">Try one of these — or ask your own:</p>
               <div className="flex flex-wrap gap-2">
                 {SUGGESTIONS.map((s) => (
                   <button
@@ -215,12 +212,10 @@ function StudyPage() {
                 <div className="flex items-start gap-3">
                   <Icon name="verified" filled className="mt-0.5 text-wood-warm" />
                   <div>
-                    <p className="text-sm font-semibold text-primary">
-                      Citation-locked answers
-                    </p>
+                    <p className="text-sm font-semibold text-primary">Citation-locked answers</p>
                     <p className="mt-1 text-sm text-on-surface-variant">
-                      The AI is only allowed to quote verses we actually retrieve.
-                      If a verse isn't in the candidate set, it won't appear.
+                      The AI is only allowed to quote verses we actually retrieve. If a verse isn't
+                      in the candidate set, it won't appear.
                     </p>
                   </div>
                 </div>

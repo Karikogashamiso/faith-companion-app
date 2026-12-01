@@ -42,9 +42,7 @@ function AppearanceToggle() {
               setThemeState(o.value);
             }}
             className={`flex h-10 items-center justify-center gap-1.5 rounded-md text-sm font-semibold transition-gentle ${
-              active
-                ? "bg-primary text-on-primary"
-                : "text-on-surface-variant hover:text-primary"
+              active ? "bg-primary text-on-primary" : "text-on-surface-variant hover:text-primary"
             }`}
           >
             <Icon name={o.icon} filled={active} className="text-base" />
@@ -175,9 +173,7 @@ function Settings() {
       <AppShell title="Settings">
         {loadError ? (
           <div className="space-y-3 text-center">
-            <p className="text-sm text-on-surface-variant">
-              Couldn't load your settings.
-            </p>
+            <p className="text-sm text-on-surface-variant">Couldn't load your settings.</p>
             <button
               onClick={() => {
                 setLoadError(false);
@@ -218,17 +214,11 @@ function Settings() {
             <div className="text-sm font-medium text-primary">{user.email}</div>
           </Card>
           <Link to="/companion" className="block">
-            <Card
-              padding="sm"
-              interactive
-              className="flex items-center justify-between"
-            >
+            <Card padding="sm" interactive className="flex items-center justify-between">
               <span className="flex items-center gap-3">
                 <IconBadge name="diamond" filled tone="ink" />
                 <span>
-                  <span className="block text-sm font-semibold text-primary">
-                    Companion
-                  </span>
+                  <span className="block text-sm font-semibold text-primary">Companion</span>
                   <span className="block text-xs text-on-surface-variant">
                     More study each day, plans & leader tools
                   </span>
@@ -243,9 +233,7 @@ function Settings() {
           <input
             type="text"
             value={profile.display_name ?? ""}
-            onChange={(e) =>
-              setProfile({ ...profile, display_name: e.target.value })
-            }
+            onChange={(e) => setProfile({ ...profile, display_name: e.target.value })}
             onBlur={(e) => update({ display_name: e.target.value })}
             className="h-11 w-full rounded-lg border border-divider-soft bg-card px-3 text-sm focus:border-primary focus:outline-none"
           />
@@ -289,9 +277,7 @@ function Settings() {
           <input
             type="time"
             value={profile.notification_time ?? ""}
-            onChange={(e) =>
-              setProfile({ ...profile, notification_time: e.target.value })
-            }
+            onChange={(e) => setProfile({ ...profile, notification_time: e.target.value })}
             onBlur={(e) => update({ notification_time: e.target.value || null })}
             className="h-11 w-full rounded-lg border border-divider-soft bg-card px-3 text-sm focus:border-primary focus:outline-none"
           />
@@ -306,9 +292,7 @@ function Settings() {
               <div className="flex items-start gap-3">
                 <Icon name="auto_awesome" className="mt-0.5 text-wood-warm" />
                 <div>
-                  <div className="text-sm font-semibold text-primary">
-                    Enable AI study
-                  </div>
+                  <div className="text-sm font-semibold text-primary">Enable AI study</div>
                   <p className="mt-1 text-xs text-on-surface-variant">
                     Optional. Citation-locked — only quotes verses we&apos;ve retrieved.
                   </p>
@@ -350,11 +334,15 @@ function Settings() {
               </p>
             </>
           ) : (
-            <Card tone="sunken" className="space-y-3" role="alertdialog" aria-label="Delete account">
+            <Card
+              tone="sunken"
+              className="space-y-3"
+              role="alertdialog"
+              aria-label="Delete account"
+            >
               <p className="text-sm font-semibold text-on-surface">Delete your account?</p>
               <p className="text-sm text-on-surface-variant">
-                This permanently removes your profile, prayers, and progress. This cannot be
-                undone.
+                This permanently removes your profile, prayers, and progress. This cannot be undone.
               </p>
               {deleteStores.length > 0 && <StoreSubscriptionNotice stores={deleteStores} />}
               <Button variant="destructive" block loading={deleting} onClick={handleDelete}>
@@ -385,8 +373,8 @@ function StoreSubscriptionNotice({ stores }: { stores: string[] }) {
     >
       <p className="font-semibold text-on-surface">Your subscription stays active</p>
       <p className="text-on-surface-variant">
-        Deleting your account does not cancel your Companion subscription. Only you can cancel
-        it, in the store you subscribed in. Cancel it there first so you are not charged again.
+        Deleting your account does not cancel your Companion subscription. Only you can cancel it,
+        in the store you subscribed in. Cancel it there first so you are not charged again.
       </p>
       {links.length > 0 ? (
         <ul className="space-y-1">
@@ -412,13 +400,7 @@ function StoreSubscriptionNotice({ stores }: { stores: string[] }) {
   );
 }
 
-function Field({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block space-y-2">
       <span className="text-xs font-semibold uppercase tracking-widest text-wood-warm">

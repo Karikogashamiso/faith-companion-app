@@ -12,8 +12,7 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         primary: "bg-primary text-on-primary hover:bg-navy-deep shadow-sm",
-        secondary:
-          "border border-divider-soft bg-card text-primary hover:border-wood-warm",
+        secondary: "border border-divider-soft bg-card text-primary hover:border-wood-warm",
         ghost: "text-on-surface-variant hover:bg-surface-container hover:text-primary",
         destructive:
           "border border-destructive/40 bg-card text-destructive hover:bg-destructive/10",
@@ -62,9 +61,7 @@ export function Button({
         leftIcon && <Icon name={leftIcon} className="text-[1.2em]" />
       )}
       {children}
-      {rightIcon && !loading && (
-        <Icon name={rightIcon} className="text-[1.2em]" />
-      )}
+      {rightIcon && !loading && <Icon name={rightIcon} className="text-[1.2em]" />}
     </button>
   );
 }

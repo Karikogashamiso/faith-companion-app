@@ -1,10 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import {
-  describeDays,
-  formatTime,
-  nextOccurrence,
-  parseHHMM,
-} from "../src/lib/reminders";
+import { describeDays, formatTime, nextOccurrence, parseHHMM } from "../src/lib/reminders";
 
 describe("formatTime / parseHHMM", () => {
   it("formats 24h to 12h", () => {

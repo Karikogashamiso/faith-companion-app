@@ -34,7 +34,10 @@ describe("computeStreak", () => {
 
   it("finds the longest historical run independent of the current one", () => {
     const dates = [
-      "2026-05-01", "2026-05-02", "2026-05-03", "2026-05-04", // run of 4
+      "2026-05-01",
+      "2026-05-02",
+      "2026-05-03",
+      "2026-05-04", // run of 4
       "2026-06-17", // today, run of 1
     ];
     expect(computeStreak(dates, "2026-06-17")).toEqual({

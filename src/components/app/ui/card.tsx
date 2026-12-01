@@ -24,20 +24,8 @@ export const cardVariants = cva("rounded-xl text-card-foreground transition-gent
   defaultVariants: { tone: "base", padding: "md", interactive: false },
 });
 
-type CardProps = React.HTMLAttributes<HTMLDivElement> &
-  VariantProps<typeof cardVariants>;
+type CardProps = React.HTMLAttributes<HTMLDivElement> & VariantProps<typeof cardVariants>;
 
-export function Card({
-  className,
-  tone,
-  padding,
-  interactive,
-  ...rest
-}: CardProps) {
-  return (
-    <div
-      className={cn(cardVariants({ tone, padding, interactive }), className)}
-      {...rest}
-    />
-  );
+export function Card({ className, tone, padding, interactive, ...rest }: CardProps) {
+  return <div className={cn(cardVariants({ tone, padding, interactive }), className)} {...rest} />;
 }

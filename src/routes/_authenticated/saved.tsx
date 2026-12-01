@@ -4,12 +4,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
-import {
-  Chip,
-  EmptyState,
-  SectionHeader,
-  Skeleton,
-} from "@/components/app/ui";
+import { Chip, EmptyState, SectionHeader, Skeleton } from "@/components/app/ui";
 
 export const Route = createFileRoute("/_authenticated/saved")({
   head: () => ({ meta: [{ title: "Saved · Candlelit Word" }] }),
@@ -39,9 +34,7 @@ function Saved() {
     queryFn: async (): Promise<Bookmark[]> => {
       const { data, error } = await (supabase as any)
         .from("bookmarks")
-        .select(
-          "id, collection, note, created_at, verse:verses(id, book, chapter, verse, text)",
-        )
+        .select("id, collection, note, created_at, verse:verses(id, book, chapter, verse, text)")
         .order("created_at", { ascending: false });
       if (error) throw error;
       return (data ?? []) as Bookmark[];
@@ -95,9 +88,7 @@ function Saved() {
         ) : (
           collections.map((c) => (
             <section key={c} className="space-y-2">
-              <SectionHeader eyebrow={`${groups[c].length} verses`}>
-                {c}
-              </SectionHeader>
+              <SectionHeader eyebrow={`${groups[c].length} verses`}>{c}</SectionHeader>
               <ul className="space-y-3">
                 {groups[c].map((b) => (
                   <li
@@ -106,9 +97,7 @@ function Saved() {
                   >
                     <div className="flex items-start justify-between gap-2">
                       <Chip tone="info">
-                        {b.verse
-                          ? `${b.verse.book} ${b.verse.chapter}:${b.verse.verse}`
-                          : "Verse"}
+                        {b.verse ? `${b.verse.book} ${b.verse.chapter}:${b.verse.verse}` : "Verse"}
                       </Chip>
                       <button
                         onClick={() => remove.mutate(b.id)}
@@ -124,9 +113,7 @@ function Saved() {
                       </p>
                     )}
                     {b.note && (
-                      <p className="mt-2 text-sm italic text-on-surface-variant">
-                        {b.note}
-                      </p>
+                      <p className="mt-2 text-sm italic text-on-surface-variant">{b.note}</p>
                     )}
                   </li>
                 ))}

@@ -4,14 +4,7 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
-import {
-  Button,
-  Card,
-  EmptyState,
-  IconBadge,
-  ScreenTitle,
-  Skeleton,
-} from "@/components/app/ui";
+import { Button, Card, EmptyState, IconBadge, ScreenTitle, Skeleton } from "@/components/app/ui";
 import { ALL_DAYS, DAY_LETTERS, describeDays, formatTime } from "@/lib/reminders";
 import { toast } from "sonner";
 
@@ -57,9 +50,7 @@ function Reminders() {
   const add = useMutation({
     mutationFn: async () => {
       const tz =
-        (typeof Intl !== "undefined" &&
-          Intl.DateTimeFormat().resolvedOptions().timeZone) ||
-        "UTC";
+        (typeof Intl !== "undefined" && Intl.DateTimeFormat().resolvedOptions().timeZone) || "UTC";
       const { error } = await (supabase as any).from("reminders").insert({
         user_id: user.id,
         kind,
@@ -108,9 +99,7 @@ function Reminders() {
   }
 
   function toggleDay(d: number) {
-    setDays((cur) =>
-      cur.includes(d) ? cur.filter((x) => x !== d) : [...cur, d].sort(),
-    );
+    setDays((cur) => (cur.includes(d) ? cur.filter((x) => x !== d) : [...cur, d].sort()));
   }
 
   const list = q.data ?? [];
@@ -127,9 +116,7 @@ function Reminders() {
           <Card tone="info" className="flex items-center gap-3">
             <IconBadge name="notifications" tone="ink" />
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-primary">
-                Turn on notifications
-              </p>
+              <p className="text-sm font-semibold text-primary">Turn on notifications</p>
               <p className="text-xs text-on-surface-variant">
                 So your reminders can notify you while the app is open.
               </p>
@@ -237,13 +224,11 @@ function Reminders() {
                       tone={r.enabled ? "info" : "neutral"}
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="font-serif text-2xl text-primary">
-                        {formatTime(r.at_time)}
-                      </p>
+                      <p className="font-serif text-2xl text-primary">{formatTime(r.at_time)}</p>
                       <p className="truncate text-sm text-on-surface-variant">
-                        {(r.kind === "verse"
-                          ? "Daily verse"
-                          : r.label || "Prayer") + " · " + describeDays(r.days)}
+                        {(r.kind === "verse" ? "Daily verse" : r.label || "Prayer") +
+                          " · " +
+                          describeDays(r.days)}
                       </p>
                     </div>
                     <button

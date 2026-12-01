@@ -14,12 +14,8 @@ export function ReminderScheduler() {
     let cancelled = false;
 
     function fire(r: { kind: string; label: string }) {
-      if (typeof Notification === "undefined" || Notification.permission !== "granted")
-        return;
-      const title =
-        r.kind === "verse"
-          ? "Today's verse is ready"
-          : r.label || "Time to pray";
+      if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
+      const title = r.kind === "verse" ? "Today's verse is ready" : r.label || "Time to pray";
       const body =
         r.kind === "verse"
           ? "Open Candlelit Word for today's Scripture."

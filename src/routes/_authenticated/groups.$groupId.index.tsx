@@ -67,10 +67,7 @@ function GroupHome() {
         .select("id, name, join_code, owner_id, active_plan_id")
         .eq("id", groupId)
         .maybeSingle(),
-      supabase
-        .from("group_members")
-        .select("user_id, role, joined_at")
-        .eq("group_id", groupId),
+      supabase.from("group_members").select("user_id, role, joined_at").eq("group_id", groupId),
       supabase
         .from("prayer_requests")
         .select("id, body, author_id, status, created_at, testimony, answered_at")
@@ -167,9 +164,7 @@ function GroupHome() {
   const threeDaysAgo = Date.now() - 3 * 24 * 3600 * 1000;
   const followups = requests.filter(
     (r) =>
-      r.status === "open" &&
-      myPrayed.has(r.id) &&
-      new Date(r.created_at).getTime() < threeDaysAgo,
+      r.status === "open" && myPrayed.has(r.id) && new Date(r.created_at).getTime() < threeDaysAgo,
   );
 
   return (
@@ -186,8 +181,8 @@ function GroupHome() {
           <h1 className="font-serif text-3xl text-primary">{group.name}</h1>
           <p className="flex flex-wrap items-center gap-1 text-sm text-on-surface-variant">
             <Icon name="group" className="text-base text-wood-warm" />
-            {members.length} {members.length === 1 ? "member" : "members"} · share
-            this code to invite:{" "}
+            {members.length} {members.length === 1 ? "member" : "members"} · share this code to
+            invite:{" "}
             <span className="rounded-lg bg-crisis-blue px-2 py-0.5 font-mono text-xs font-bold text-primary">
               {group.join_code}
             </span>
@@ -224,11 +219,7 @@ function GroupHome() {
                 rows={3}
                 maxLength={1000}
               />
-              <Button
-                type="submit"
-                leftIcon="send"
-                disabled={busy || !newRequest.trim()}
-              >
+              <Button type="submit" leftIcon="send" disabled={busy || !newRequest.trim()}>
                 Post request
               </Button>
             </Card>
@@ -245,50 +236,45 @@ function GroupHome() {
                 return (
                   <li key={r.id}>
                     <Card>
-                    <div className="flex items-center justify-between text-xs text-on-surface-variant">
-                      <span className="flex items-center gap-2">
-                        <Avatar
-                          name={author?.display_name ?? "M"}
-                          className="h-7 w-7"
-                        />
-                        {author?.display_name ?? "Member"} · {timeAgo(r.created_at)}
-                      </span>
-                      {r.status === "answered" && (
-                        <Chip tone="accent" icon="check">
-                          Answered
-                        </Chip>
+                      <div className="flex items-center justify-between text-xs text-on-surface-variant">
+                        <span className="flex items-center gap-2">
+                          <Avatar name={author?.display_name ?? "M"} className="h-7 w-7" />
+                          {author?.display_name ?? "Member"} · {timeAgo(r.created_at)}
+                        </span>
+                        {r.status === "answered" && (
+                          <Chip tone="accent" icon="check">
+                            Answered
+                          </Chip>
+                        )}
+                      </div>
+                      <p className="mt-3 whitespace-pre-wrap text-on-surface">{r.body}</p>
+                      {r.testimony && (
+                        <p className="mt-3 rounded-lg bg-crisis-blue p-3 font-serif text-sm italic text-primary">
+                          “{r.testimony}”
+                        </p>
                       )}
-                    </div>
-                    <p className="mt-3 whitespace-pre-wrap text-on-surface">
-                      {r.body}
-                    </p>
-                    {r.testimony && (
-                      <p className="mt-3 rounded-lg bg-crisis-blue p-3 font-serif text-sm italic text-primary">
-                        “{r.testimony}”
-                      </p>
-                    )}
-                    <div className="mt-4 flex items-center gap-4 border-t border-divider-soft pt-3">
-                      <button
-                        onClick={() => prayFor(r.id)}
-                        disabled={myPrayed.has(r.id)}
-                        className="flex items-center gap-1.5 text-sm font-semibold text-primary transition-gentle hover:text-wood-warm disabled:text-on-surface-variant"
-                      >
-                        <Icon
-                          name="front_hand"
-                          filled={myPrayed.has(r.id)}
-                          className="text-base"
-                        />
-                        {myPrayed.has(r.id) ? "You prayed" : "I prayed for this"}
-                      </button>
-                      <Link
-                        to="/groups/$groupId/requests/$requestId"
-                        params={{ groupId, requestId: r.id }}
-                        className="ml-auto flex items-center gap-1 text-sm text-on-surface-variant hover:text-primary"
-                      >
-                        Open
-                        <Icon name="arrow_forward" className="text-base" />
-                      </Link>
-                    </div>
+                      <div className="mt-4 flex items-center gap-4 border-t border-divider-soft pt-3">
+                        <button
+                          onClick={() => prayFor(r.id)}
+                          disabled={myPrayed.has(r.id)}
+                          className="flex items-center gap-1.5 text-sm font-semibold text-primary transition-gentle hover:text-wood-warm disabled:text-on-surface-variant"
+                        >
+                          <Icon
+                            name="front_hand"
+                            filled={myPrayed.has(r.id)}
+                            className="text-base"
+                          />
+                          {myPrayed.has(r.id) ? "You prayed" : "I prayed for this"}
+                        </button>
+                        <Link
+                          to="/groups/$groupId/requests/$requestId"
+                          params={{ groupId, requestId: r.id }}
+                          className="ml-auto flex items-center gap-1 text-sm text-on-surface-variant hover:text-primary"
+                        >
+                          Open
+                          <Icon name="arrow_forward" className="text-base" />
+                        </Link>
+                      </div>
                     </Card>
                   </li>
                 );

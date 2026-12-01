@@ -53,16 +53,16 @@ meaning search retrieve from `WEB`, so embed that one first.
 The catalog seeds the **public-domain** translations across traditions —
 these you can ship freely (load text with the ingest script below):
 
-| Abbr | Translation | Tradition | Status |
-|------|-------------|-----------|--------|
-| WEB   | World English Bible | General (modern) | Public domain — ship now |
-| WEBBE | World English Bible, British & Catholic Ed. | Incl. Deuterocanon | Public domain |
-| KJV   | King James Version | Protestant (classic) | Public domain |
-| ASV   | American Standard Version | Protestant | Public domain |
-| YLT   | Young's Literal Translation | Study/literal | Public domain |
-| DBY   | Darby Translation | Study/literal | Public domain |
-| BBE   | Bible in Basic English | Simple English/ESL | Public domain |
-| DRA   | Douay-Rheims | **Catholic** canon | Public domain |
+| Abbr  | Translation                                 | Tradition            | Status                   |
+| ----- | ------------------------------------------- | -------------------- | ------------------------ |
+| WEB   | World English Bible                         | General (modern)     | Public domain — ship now |
+| WEBBE | World English Bible, British & Catholic Ed. | Incl. Deuterocanon   | Public domain            |
+| KJV   | King James Version                          | Protestant (classic) | Public domain            |
+| ASV   | American Standard Version                   | Protestant           | Public domain            |
+| YLT   | Young's Literal Translation                 | Study/literal        | Public domain            |
+| DBY   | Darby Translation                           | Study/literal        | Public domain            |
+| BBE   | Bible in Basic English                      | Simple English/ESL   | Public domain            |
+| DRA   | Douay-Rheims                                | **Catholic** canon   | Public domain            |
 
 Seeded rows are hidden in the reader until they have verse text. Ingest each
 with the same script, overriding the version:
@@ -82,16 +82,16 @@ to enable the moment you license them: just ingest the text exactly like the
 public-domain versions above. They stay hidden in the in-app picker until
 verses exist, so an un-licensed row never shows up empty.
 
-| Translation | Catalog row | Publisher to license from |
-|-------------|-------------|---------------------------|
-| NIV | seeded (NIV) | Biblica / Zondervan |
-| ESV | seeded (ESV) | Crossway |
-| NLT | seeded (NLT) | Tyndale House |
-| NKJV | seeded (NKJV) | Thomas Nelson (HarperCollins) |
-| NASB | seeded (NASB) | The Lockman Foundation |
-| CSB | seeded (CSB) | Holman / Lifeway |
-| AMP | add as above | The Lockman Foundation |
-| NABRE, NRSV-CE | add as above | (Catholic) USCCB / NCC |
+| Translation    | Catalog row   | Publisher to license from     |
+| -------------- | ------------- | ----------------------------- |
+| NIV            | seeded (NIV)  | Biblica / Zondervan           |
+| ESV            | seeded (ESV)  | Crossway                      |
+| NLT            | seeded (NLT)  | Tyndale House                 |
+| NKJV           | seeded (NKJV) | Thomas Nelson (HarperCollins) |
+| NASB           | seeded (NASB) | The Lockman Foundation        |
+| CSB            | seeded (CSB)  | Holman / Lifeway              |
+| AMP            | add as above  | The Lockman Foundation        |
+| NABRE, NRSV-CE | add as above  | (Catholic) USCCB / NCC        |
 
 Many publishers also offer the **API.Bible** (American Bible Society) gateway,
 which can simplify licensing several at once.

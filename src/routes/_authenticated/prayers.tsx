@@ -141,9 +141,7 @@ function Prayers() {
                   {open.map((p) => (
                     <li key={p.id}>
                       <Card className="space-y-3">
-                        <p className="whitespace-pre-wrap text-on-surface">
-                          {p.body}
-                        </p>
+                        <p className="whitespace-pre-wrap text-on-surface">{p.body}</p>
                         {answeringId === p.id ? (
                           <div className="space-y-2 border-t border-divider-soft pt-3">
                             <Textarea
@@ -157,9 +155,7 @@ function Prayers() {
                               <Button
                                 size="sm"
                                 loading={answer.isPending}
-                                onClick={() =>
-                                  answer.mutate({ id: p.id, note: answerNote })
-                                }
+                                onClick={() => answer.mutate({ id: p.id, note: answerNote })}
                               >
                                 Mark answered
                               </Button>

@@ -27,9 +27,7 @@ export function Textarea({
   className,
   ...rest
 }: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return (
-    <textarea className={cn(controlBase, "resize-none px-3 py-2.5", className)} {...rest} />
-  );
+  return <textarea className={cn(controlBase, "resize-none px-3 py-2.5", className)} {...rest} />;
 }
 
 export function Select({
@@ -39,10 +37,7 @@ export function Select({
 }: React.SelectHTMLAttributes<HTMLSelectElement>) {
   return (
     <div className="relative">
-      <select
-        className={cn(controlBase, "h-11 appearance-none px-3 pr-9", className)}
-        {...rest}
-      >
+      <select className={cn(controlBase, "h-11 appearance-none px-3 pr-9", className)} {...rest}>
         {children}
       </select>
       <Icon

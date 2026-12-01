@@ -47,7 +47,7 @@ function Profile() {
       }
       return {
         xp: (stats.data?.xp as number | undefined) ?? 0,
-        catalog: ((catalog.data ?? []) as unknown) as Achievement[],
+        catalog: (catalog.data ?? []) as unknown as Achievement[],
         earned: new Set(((earned.data ?? []) as any[]).map((e: any) => e.code as string)),
         dates: (activity.data ?? []).map((a: any) => a.activity_date as string),
       };
@@ -115,8 +115,7 @@ function Profile() {
               />
             </div>
             <p className="mt-1.5 text-xs text-on-primary-container">
-              {lvl.intoLevel} / {lvl.forLevel} XP to Level {lvl.level + 1} ·{" "}
-              {xp} total
+              {lvl.intoLevel} / {lvl.forLevel} XP to Level {lvl.level + 1} · {xp} total
             </p>
           </div>
         </Card>
@@ -173,12 +172,8 @@ function Profile() {
                       size="sm"
                     />
                     <p className="mt-2 font-semibold text-primary">{a.title}</p>
-                    <p className="text-xs text-on-surface-variant">
-                      {a.description}
-                    </p>
-                    <p className="mt-1 text-xs font-semibold text-wood-warm">
-                      +{a.xp} XP
-                    </p>
+                    <p className="text-xs text-on-surface-variant">{a.description}</p>
+                    <p className="mt-1 text-xs font-semibold text-wood-warm">+{a.xp} XP</p>
                   </Card>
                 );
               })}
@@ -190,15 +185,7 @@ function Profile() {
   );
 }
 
-function StatTile({
-  icon,
-  value,
-  label,
-}: {
-  icon: string;
-  value: number;
-  label: string;
-}) {
+function StatTile({ icon, value, label }: { icon: string; value: number; label: string }) {
   return (
     <Card padding="sm" className="text-center">
       <Icon name={icon} filled className="text-2xl text-wood-warm" />

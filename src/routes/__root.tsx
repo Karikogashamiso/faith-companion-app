@@ -87,14 +87,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Candlelit Word" },
       {
         name: "description",
-        content:
-          "Understand the Bible, build a daily habit, and never feel alone in it.",
+        content: "Understand the Bible, build a daily habit, and never feel alone in it.",
       },
       { property: "og:title", content: "Candlelit Word" },
       {
         property: "og:description",
-        content:
-          "Understand the Bible, build a daily habit, and never feel alone in it.",
+        content: "Understand the Bible, build a daily habit, and never feel alone in it.",
       },
       { property: "og:type", content: "website" },
       { property: "og:image", content: "/og-image.png" },

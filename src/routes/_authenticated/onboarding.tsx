@@ -127,8 +127,7 @@ function Onboarding() {
       if (prof?.tradition) setTradition(prof.tradition);
       if (prof?.ai_enabled === false) setAiEnabled(false);
       if (prof?.daily_minutes) setDailyMinutes(prof.daily_minutes);
-      if (prof?.reminder_time)
-        setReminderTime(String(prof.reminder_time).slice(0, 5));
+      if (prof?.reminder_time) setReminderTime(String(prof.reminder_time).slice(0, 5));
 
       const { data: ans, error: ansError } = await supabase
         .from("onboarding_answers")
@@ -143,8 +142,7 @@ function Onboarding() {
       if (ans?.journey_stage) setStage(ans.journey_stage);
       if (ans?.struggles?.length) setStruggles(ans.struggles);
       if (ans?.daily_minutes) setDailyMinutes(ans.daily_minutes);
-      if (ans?.reminder_time)
-        setReminderTime(String(ans.reminder_time).slice(0, 5));
+      if (ans?.reminder_time) setReminderTime(String(ans.reminder_time).slice(0, 5));
       if (ans?.join_code) setJoinCode(ans.join_code);
 
       // Assign A/B variants once and persist them so the same user always
@@ -162,10 +160,7 @@ function Onboarding() {
           },
           { onConflict: "user_id" },
         );
-        void track(
-          "onboarding_started",
-          { variant_screen1: v1, variant_screen10: v10 },
-        );
+        void track("onboarding_started", { variant_screen1: v1, variant_screen10: v10 });
       }
     }
   }, [user.id]);
@@ -303,11 +298,7 @@ function Onboarding() {
           >
             <div className="space-y-3">
               {GOALS.map((g) => (
-                <Card
-                  key={g.value}
-                  selected={goal === g.value}
-                  onClick={() => setGoal(g.value)}
-                >
+                <Card key={g.value} selected={goal === g.value} onClick={() => setGoal(g.value)}>
                   <div className="flex items-center gap-4">
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-crisis-blue text-primary">
                       <Icon name={g.icon} />
@@ -356,11 +347,7 @@ function Onboarding() {
           >
             <div className="space-y-2">
               {STAGES.map((s) => (
-                <Card
-                  key={s.value}
-                  selected={stage === s.value}
-                  onClick={() => setStage(s.value)}
-                >
+                <Card key={s.value} selected={stage === s.value} onClick={() => setStage(s.value)}>
                   <span className="text-sm">{s.label}</span>
                 </Card>
               ))}
@@ -454,14 +441,19 @@ function Onboarding() {
             primary={{ label: "Continue", onClick: next }}
           >
             <div className="space-y-3">
-              <Quote text="The first Bible app I actually trust. It never makes things up." author="Beta tester" />
-              <Quote text="The daily plan is short enough that I actually do it." author="Beta tester" />
+              <Quote
+                text="The first Bible app I actually trust. It never makes things up."
+                author="Beta tester"
+              />
+              <Quote
+                text="The daily plan is short enough that I actually do it."
+                author="Beta tester"
+              />
               <div className="rounded-md border bg-muted/40 p-4 text-sm">
                 <p className="font-medium">Our trust guarantee</p>
                 <p className="mt-1 text-muted-foreground">
-                  Every AI answer quotes only verses we actually retrieve — with
-                  the reference linked. If a verse isn't really there, it won't
-                  appear.
+                  Every AI answer quotes only verses we actually retrieve — with the reference
+                  linked. If a verse isn't really there, it won't appear.
                 </p>
               </div>
               <p className="text-xs text-muted-foreground">
@@ -480,28 +472,20 @@ function Onboarding() {
             <div className="space-y-3">
               <SummaryRow
                 label="Goal"
-                value={
-                  goal
-                    ? GOALS.find((g) => g.value === goal)?.label ?? goal
-                    : "Not set"
-                }
+                value={goal ? (GOALS.find((g) => g.value === goal)?.label ?? goal) : "Not set"}
               />
               <SummaryRow
                 label="Tradition"
                 value={
                   tradition
-                    ? TRADITIONS.find((t) => t.value === tradition)?.label ?? tradition
+                    ? (TRADITIONS.find((t) => t.value === tradition)?.label ?? tradition)
                     : "Not set"
                 }
               />
-              <SummaryRow
-                label="Daily time"
-                value={`${dailyMinutes} min @ ${reminderTime}`}
-              />
+              <SummaryRow label="Daily time" value={`${dailyMinutes} min @ ${reminderTime}`} />
               <button
                 onClick={async () => {
-                  if (typeof window === "undefined" || !("Notification" in window))
-                    return;
+                  if (typeof window === "undefined" || !("Notification" in window)) return;
                   try {
                     await Notification.requestPermission();
                   } catch {
@@ -607,8 +591,8 @@ function AhaScreen({
           <div className="rounded-xl border border-divider-soft bg-card p-4 text-sm">
             <p className="font-semibold text-primary">AI is off — that's fine.</p>
             <p className="mt-1 text-on-surface-variant">
-              We'll guide you with a curated devotional path instead. Scripture,
-              reading plans, search, and prayer all work without the AI.
+              We'll guide you with a curated devotional path instead. Scripture, reading plans,
+              search, and prayer all work without the AI.
             </p>
           </div>
         ) : !result ? (
@@ -677,8 +661,7 @@ function Screen1({
     variant === "A"
       ? {
           title: `Understand the Bible, build a daily habit, and never feel alone in it.`,
-          subtitle:
-            "Answers grounded in real Scripture — it never makes things up.",
+          subtitle: "Answers grounded in real Scripture — it never makes things up.",
           cta: "Get started",
         }
       : {
@@ -724,7 +707,7 @@ function PaywallScreen({
   onStartCompanion: () => void;
   onContinueFree: () => void;
 }) {
-  const phrase = goal ? GOAL_PHRASE[goal] ?? "go deeper" : "go deeper";
+  const phrase = goal ? (GOAL_PHRASE[goal] ?? "go deeper") : "go deeper";
   const greeting = name ? `${name}, ` : "";
   const pricing = getLocalizedPricing();
 
@@ -748,9 +731,7 @@ function PaywallScreen({
   return (
     <div className="flex flex-1 flex-col">
       <div className="space-y-2 pb-6 pt-2 text-center">
-        <p className="text-xs font-bold uppercase tracking-widest text-wood-warm">
-          You're all set
-        </p>
+        <p className="text-xs font-bold uppercase tracking-widest text-wood-warm">You're all set</p>
         <h1 className="font-serif text-3xl font-semibold leading-tight tracking-tight text-primary">
           {headline}
         </h1>
@@ -876,9 +857,7 @@ function SummaryRow({ label, value }: { label: string; value: string }) {
 function Quote({ text, author }: { text: string; author: string }) {
   return (
     <figure className="rounded-xl border border-divider-soft bg-card p-4">
-      <blockquote className="font-serif italic text-on-surface">
-        &ldquo;{text}&rdquo;
-      </blockquote>
+      <blockquote className="font-serif italic text-on-surface">&ldquo;{text}&rdquo;</blockquote>
       <figcaption className="mt-2 text-xs uppercase tracking-wide text-wood-warm">
         — {author}
       </figcaption>

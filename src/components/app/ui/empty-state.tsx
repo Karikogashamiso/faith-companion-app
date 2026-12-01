@@ -19,9 +19,7 @@ export function EmptyState({
       <div className="space-y-1">
         <p className="font-serif text-xl text-primary">{title}</p>
         {description && (
-          <p className="mx-auto max-w-xs text-sm text-on-surface-variant">
-            {description}
-          </p>
+          <p className="mx-auto max-w-xs text-sm text-on-surface-variant">{description}</p>
         )}
       </div>
       {action}
