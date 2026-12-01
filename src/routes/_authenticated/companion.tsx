@@ -1,4 +1,4 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,19 +12,8 @@ import { isNativePlatform } from "@/lib/native";
 import { configureIap, purchasePlan, restoreNative } from "@/lib/native-iap";
 import { AI_DAILY_LIMITS } from "../../../supabase/functions/_shared/ai-limits.ts";
 
+// Open whatever the AI setting is: subscription state, plans and restore are not AI features.
 export const Route = createFileRoute("/_authenticated/companion")({
-  beforeLoad: async () => {
-    const { data: userData } = await supabase.auth.getUser();
-    if (!userData.user) return;
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("ai_enabled")
-      .eq("id", userData.user.id)
-      .maybeSingle();
-    if (profile && profile.ai_enabled === false) {
-      throw redirect({ to: "/settings" });
-    }
-  },
   head: () => ({
     meta: [
       { title: "Companion · Candlelit Word" },
