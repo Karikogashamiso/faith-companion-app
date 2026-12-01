@@ -40,7 +40,6 @@ import { Route as AuthenticatedAdminAudioRouteImport } from './routes/_authentic
 import { Route as AuthenticatedGroupsGroupIdIndexRouteImport } from './routes/_authenticated/groups.$groupId.index'
 import { Route as ApiPublicWidgetVerseOfTheDayRouteImport } from './routes/api/public/widget/verse-of-the-day'
 import { Route as ApiPublicHooksStripeRouteImport } from './routes/api/public/hooks/stripe'
-import { Route as ApiPublicHooksRevenuecatRouteImport } from './routes/api/public/hooks/revenuecat'
 import { Route as ApiPublicDemoAskRouteImport } from './routes/api/public/demo/ask'
 import { Route as AuthenticatedGroupsGroupIdRequestsRequestIdRouteImport } from './routes/_authenticated/groups.$groupId.requests.$requestId'
 
@@ -202,12 +201,6 @@ const ApiPublicHooksStripeRoute = ApiPublicHooksStripeRouteImport.update({
   path: '/api/public/hooks/stripe',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicHooksRevenuecatRoute =
-  ApiPublicHooksRevenuecatRouteImport.update({
-    id: '/api/public/hooks/revenuecat',
-    path: '/api/public/hooks/revenuecat',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const ApiPublicDemoAskRoute = ApiPublicDemoAskRouteImport.update({
   id: '/api/public/demo/ask',
   path: '/api/public/demo/ask',
@@ -249,7 +242,6 @@ export interface FileRoutesByFullPath {
   '/api/public/track': typeof ApiPublicTrackRoute
   '/groups/': typeof AuthenticatedGroupsIndexRoute
   '/api/public/demo/ask': typeof ApiPublicDemoAskRoute
-  '/api/public/hooks/revenuecat': typeof ApiPublicHooksRevenuecatRoute
   '/api/public/hooks/stripe': typeof ApiPublicHooksStripeRoute
   '/api/public/widget/verse-of-the-day': typeof ApiPublicWidgetVerseOfTheDayRoute
   '/groups/$groupId/': typeof AuthenticatedGroupsGroupIdIndexRoute
@@ -284,7 +276,6 @@ export interface FileRoutesByTo {
   '/api/public/track': typeof ApiPublicTrackRoute
   '/groups': typeof AuthenticatedGroupsIndexRoute
   '/api/public/demo/ask': typeof ApiPublicDemoAskRoute
-  '/api/public/hooks/revenuecat': typeof ApiPublicHooksRevenuecatRoute
   '/api/public/hooks/stripe': typeof ApiPublicHooksStripeRoute
   '/api/public/widget/verse-of-the-day': typeof ApiPublicWidgetVerseOfTheDayRoute
   '/groups/$groupId': typeof AuthenticatedGroupsGroupIdIndexRoute
@@ -321,7 +312,6 @@ export interface FileRoutesById {
   '/api/public/track': typeof ApiPublicTrackRoute
   '/_authenticated/groups/': typeof AuthenticatedGroupsIndexRoute
   '/api/public/demo/ask': typeof ApiPublicDemoAskRoute
-  '/api/public/hooks/revenuecat': typeof ApiPublicHooksRevenuecatRoute
   '/api/public/hooks/stripe': typeof ApiPublicHooksStripeRoute
   '/api/public/widget/verse-of-the-day': typeof ApiPublicWidgetVerseOfTheDayRoute
   '/_authenticated/groups/$groupId/': typeof AuthenticatedGroupsGroupIdIndexRoute
@@ -358,7 +348,6 @@ export interface FileRouteTypes {
     | '/api/public/track'
     | '/groups/'
     | '/api/public/demo/ask'
-    | '/api/public/hooks/revenuecat'
     | '/api/public/hooks/stripe'
     | '/api/public/widget/verse-of-the-day'
     | '/groups/$groupId/'
@@ -393,7 +382,6 @@ export interface FileRouteTypes {
     | '/api/public/track'
     | '/groups'
     | '/api/public/demo/ask'
-    | '/api/public/hooks/revenuecat'
     | '/api/public/hooks/stripe'
     | '/api/public/widget/verse-of-the-day'
     | '/groups/$groupId'
@@ -429,7 +417,6 @@ export interface FileRouteTypes {
     | '/api/public/track'
     | '/_authenticated/groups/'
     | '/api/public/demo/ask'
-    | '/api/public/hooks/revenuecat'
     | '/api/public/hooks/stripe'
     | '/api/public/widget/verse-of-the-day'
     | '/_authenticated/groups/$groupId/'
@@ -444,7 +431,6 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiPublicTrackRoute: typeof ApiPublicTrackRoute
   ApiPublicDemoAskRoute: typeof ApiPublicDemoAskRoute
-  ApiPublicHooksRevenuecatRoute: typeof ApiPublicHooksRevenuecatRoute
   ApiPublicHooksStripeRoute: typeof ApiPublicHooksStripeRoute
   ApiPublicWidgetVerseOfTheDayRoute: typeof ApiPublicWidgetVerseOfTheDayRoute
 }
@@ -668,13 +654,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksStripeRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/hooks/revenuecat': {
-      id: '/api/public/hooks/revenuecat'
-      path: '/api/public/hooks/revenuecat'
-      fullPath: '/api/public/hooks/revenuecat'
-      preLoaderRoute: typeof ApiPublicHooksRevenuecatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/public/demo/ask': {
       id: '/api/public/demo/ask'
       path: '/api/public/demo/ask'
@@ -779,7 +758,6 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiPublicTrackRoute: ApiPublicTrackRoute,
   ApiPublicDemoAskRoute: ApiPublicDemoAskRoute,
-  ApiPublicHooksRevenuecatRoute: ApiPublicHooksRevenuecatRoute,
   ApiPublicHooksStripeRoute: ApiPublicHooksStripeRoute,
   ApiPublicWidgetVerseOfTheDayRoute: ApiPublicWidgetVerseOfTheDayRoute,
 }

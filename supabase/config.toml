@@ -25,3 +25,7 @@ verify_jwt = false
 
 [functions.embed-verses]
 verify_jwt = false
+
+# Called by RevenueCat, authenticated by the Authorization header configured there.
+[functions.revenuecat-webhook]
+verify_jwt = false

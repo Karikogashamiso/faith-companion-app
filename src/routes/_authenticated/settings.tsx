@@ -10,6 +10,8 @@ import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
 import { Button, Card, IconBadge } from "@/components/app/ui";
 import { getStoredTheme, setTheme, type Theme } from "@/lib/theme";
+import { fetchEntitlement } from "@/hooks/use-entitlement";
+import { storeLinks } from "@/lib/store-subscriptions";
 
 type Tradition = Database["public"]["Enums"]["tradition"];
 
@@ -93,6 +95,9 @@ function Settings() {
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [loadError, setLoadError] = useState(false);
+  // null: not deleting; otherwise the stores the caller has an active subscription in.
+  const [deleteStores, setDeleteStores] = useState<string[] | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     void load();
@@ -142,18 +147,23 @@ function Settings() {
     navigate({ to: "/auth", replace: true });
   }
 
+  async function startDelete() {
+    try {
+      setDeleteStores((await fetchEntitlement()).storeSubscriptions);
+    } catch (err) {
+      console.error("[settings] entitlement check before delete failed", err);
+      setDeleteStores([]);
+    }
+  }
+
   async function handleDelete() {
-    if (
-      !window.confirm(
-        "Delete your account? This permanently removes your profile, prayers, and progress. This cannot be undone.",
-      )
-    )
-      return;
+    setDeleting(true);
     try {
       await callFunction("delete-account");
     } catch (err) {
       console.error("[settings] delete-account failed", err);
       toast.error("Couldn't delete your account", { description: apiErrorMessage(err) });
+      setDeleting(false);
       return;
     }
     await signOut(queryClient);
@@ -330,15 +340,75 @@ function Settings() {
           <Button variant="secondary" block leftIcon="logout" onClick={handleSignOut}>
             Sign out
           </Button>
-          <Button variant="destructive" block onClick={handleDelete}>
-            Delete account
-          </Button>
-          <p className="pt-2 text-center text-xs text-on-surface-variant">
-            Deleting your account is permanent.
-          </p>
+          {deleteStores === null ? (
+            <>
+              <Button variant="destructive" block onClick={startDelete}>
+                Delete account
+              </Button>
+              <p className="pt-2 text-center text-xs text-on-surface-variant">
+                Deleting your account is permanent.
+              </p>
+            </>
+          ) : (
+            <Card tone="sunken" className="space-y-3" role="alertdialog" aria-label="Delete account">
+              <p className="text-sm font-semibold text-on-surface">Delete your account?</p>
+              <p className="text-sm text-on-surface-variant">
+                This permanently removes your profile, prayers, and progress. This cannot be
+                undone.
+              </p>
+              {deleteStores.length > 0 && <StoreSubscriptionNotice stores={deleteStores} />}
+              <Button variant="destructive" block loading={deleting} onClick={handleDelete}>
+                Delete permanently
+              </Button>
+              <Button
+                variant="secondary"
+                block
+                disabled={deleting}
+                onClick={() => setDeleteStores(null)}
+              >
+                Keep my account
+              </Button>
+            </Card>
+          )}
         </section>
       </div>
     </AppShell>
+  );
+}
+
+function StoreSubscriptionNotice({ stores }: { stores: string[] }) {
+  const links = storeLinks(stores);
+  return (
+    <div
+      role="note"
+      className="space-y-2 rounded-lg border border-wood-warm/40 bg-secondary-container/40 p-3 text-sm"
+    >
+      <p className="font-semibold text-on-surface">Your subscription stays active</p>
+      <p className="text-on-surface-variant">
+        Deleting your account does not cancel your Companion subscription. Only you can cancel
+        it, in the store you subscribed in. Cancel it there first so you are not charged again.
+      </p>
+      {links.length > 0 ? (
+        <ul className="space-y-1">
+          {links.map((l) => (
+            <li key={l.url}>
+              <a
+                href={l.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-primary underline"
+              >
+                Manage subscriptions in {l.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-on-surface-variant">
+          Open the subscriptions page of the store you subscribed in.
+        </p>
+      )}
+    </div>
   );
 }
 

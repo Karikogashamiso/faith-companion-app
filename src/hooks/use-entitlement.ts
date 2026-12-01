@@ -7,7 +7,23 @@ export type Entitlement = {
   trial_ends_at: string | null;
   expires_at: string | null;
   isCompanion: boolean;
+  /** Stores (APP_STORE, PLAY_STORE, ...) with a subscription that gives access now. */
+  storeSubscriptions: string[];
 };
+
+/** The caller's access, computed on the server from every source (`get_my_entitlement`). */
+export async function fetchEntitlement(): Promise<Entitlement> {
+  const { data, error } = await supabase.rpc("get_my_entitlement");
+  if (error) throw error;
+  const row = Array.isArray(data) ? data[0] : data;
+  return {
+    tier: (row?.tier as Entitlement["tier"] | undefined) ?? "free",
+    trial_ends_at: row?.trial_ends_at ?? null,
+    expires_at: row?.expires_at ?? null,
+    isCompanion: row?.is_companion ?? false,
+    storeSubscriptions: row?.store_subscriptions ?? [],
+  };
+}
 
 export function useEntitlement() {
   const [entitlement, setEntitlement] = useState<Entitlement | null>(null);
@@ -21,25 +37,11 @@ export function useEntitlement() {
     const { data: u } = await supabase.auth.getUser();
     if (!u.user) return;
 
-    const { data: ent } = await supabase
-      .from("entitlements")
-      .select("tier, trial_ends_at, expires_at")
-      .eq("user_id", u.user.id)
-      .maybeSingle();
-
-    const now = Date.now();
-    const tier = (ent?.tier as Entitlement["tier"]) ?? "free";
-    const expires = ent?.expires_at ? new Date(ent.expires_at).getTime() : null;
-    const isCompanion =
-      (tier === "companion" || tier === "companion_gift") &&
-      (expires === null || expires > now);
-
-    setEntitlement({
-      tier,
-      trial_ends_at: (ent?.trial_ends_at as string | null) ?? null,
-      expires_at: (ent?.expires_at as string | null) ?? null,
-      isCompanion,
-    });
+    try {
+      setEntitlement(await fetchEntitlement());
+    } catch (err) {
+      console.error("[entitlement] load failed", err);
+    }
 
     // The server counts study questions per UTC day.
     const today = new Date().toISOString().slice(0, 10);
