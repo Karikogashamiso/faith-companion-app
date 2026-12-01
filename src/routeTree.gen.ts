@@ -9,8 +9,6 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
@@ -36,24 +34,11 @@ import { Route as AuthenticatedChallengesRouteImport } from './routes/_authentic
 import { Route as AuthenticatedBibleRouteImport } from './routes/_authenticated/bible'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedGroupsIndexRouteImport } from './routes/_authenticated/groups.index'
-import { Route as ApiPublicTrackRouteImport } from './routes/api/public/track'
 import { Route as AuthenticatedChallengesSlugRouteImport } from './routes/_authenticated/challenges.$slug'
 import { Route as AuthenticatedAdminAudioRouteImport } from './routes/_authenticated/admin.audio'
 import { Route as AuthenticatedGroupsGroupIdIndexRouteImport } from './routes/_authenticated/groups.$groupId.index'
-import { Route as ApiPublicWidgetVerseOfTheDayRouteImport } from './routes/api/public/widget/verse-of-the-day'
-import { Route as ApiPublicDemoAskRouteImport } from './routes/api/public/demo/ask'
 import { Route as AuthenticatedGroupsGroupIdRequestsRequestIdRouteImport } from './routes/_authenticated/groups.$groupId.requests.$requestId'
 
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
-  id: '/robots.txt',
-  path: '/robots.txt',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
@@ -179,11 +164,6 @@ const AuthenticatedGroupsIndexRoute =
     path: '/groups/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const ApiPublicTrackRoute = ApiPublicTrackRouteImport.update({
-  id: '/api/public/track',
-  path: '/api/public/track',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AuthenticatedChallengesSlugRoute =
   AuthenticatedChallengesSlugRouteImport.update({
     id: '/$slug',
@@ -201,17 +181,6 @@ const AuthenticatedGroupsGroupIdIndexRoute =
     path: '/groups/$groupId/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const ApiPublicWidgetVerseOfTheDayRoute =
-  ApiPublicWidgetVerseOfTheDayRouteImport.update({
-    id: '/api/public/widget/verse-of-the-day',
-    path: '/api/public/widget/verse-of-the-day',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicDemoAskRoute = ApiPublicDemoAskRouteImport.update({
-  id: '/api/public/demo/ask',
-  path: '/api/public/demo/ask',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AuthenticatedGroupsGroupIdRequestsRequestIdRoute =
   AuthenticatedGroupsGroupIdRequestsRequestIdRouteImport.update({
     id: '/groups/$groupId/requests/$requestId',
@@ -222,8 +191,6 @@ const AuthenticatedGroupsGroupIdRequestsRequestIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/robots.txt': typeof RobotsDottxtRoute
-  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/bible': typeof AuthenticatedBibleRoute
   '/challenges': typeof AuthenticatedChallengesRouteWithChildren
@@ -247,18 +214,13 @@ export interface FileRoutesByFullPath {
   '/auth/confirm': typeof AuthConfirmRoute
   '/admin/audio': typeof AuthenticatedAdminAudioRoute
   '/challenges/$slug': typeof AuthenticatedChallengesSlugRoute
-  '/api/public/track': typeof ApiPublicTrackRoute
   '/groups/': typeof AuthenticatedGroupsIndexRoute
-  '/api/public/demo/ask': typeof ApiPublicDemoAskRoute
-  '/api/public/widget/verse-of-the-day': typeof ApiPublicWidgetVerseOfTheDayRoute
   '/groups/$groupId/': typeof AuthenticatedGroupsGroupIdIndexRoute
   '/groups/$groupId/requests/$requestId': typeof AuthenticatedGroupsGroupIdRequestsRequestIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/robots.txt': typeof RobotsDottxtRoute
-  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/bible': typeof AuthenticatedBibleRoute
   '/challenges': typeof AuthenticatedChallengesRouteWithChildren
@@ -282,10 +244,7 @@ export interface FileRoutesByTo {
   '/auth/confirm': typeof AuthConfirmRoute
   '/admin/audio': typeof AuthenticatedAdminAudioRoute
   '/challenges/$slug': typeof AuthenticatedChallengesSlugRoute
-  '/api/public/track': typeof ApiPublicTrackRoute
   '/groups': typeof AuthenticatedGroupsIndexRoute
-  '/api/public/demo/ask': typeof ApiPublicDemoAskRoute
-  '/api/public/widget/verse-of-the-day': typeof ApiPublicWidgetVerseOfTheDayRoute
   '/groups/$groupId': typeof AuthenticatedGroupsGroupIdIndexRoute
   '/groups/$groupId/requests/$requestId': typeof AuthenticatedGroupsGroupIdRequestsRequestIdRoute
 }
@@ -294,8 +253,6 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
-  '/robots.txt': typeof RobotsDottxtRoute
-  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/bible': typeof AuthenticatedBibleRoute
   '/_authenticated/challenges': typeof AuthenticatedChallengesRouteWithChildren
@@ -319,10 +276,7 @@ export interface FileRoutesById {
   '/auth_/confirm': typeof AuthConfirmRoute
   '/_authenticated/admin/audio': typeof AuthenticatedAdminAudioRoute
   '/_authenticated/challenges/$slug': typeof AuthenticatedChallengesSlugRoute
-  '/api/public/track': typeof ApiPublicTrackRoute
   '/_authenticated/groups/': typeof AuthenticatedGroupsIndexRoute
-  '/api/public/demo/ask': typeof ApiPublicDemoAskRoute
-  '/api/public/widget/verse-of-the-day': typeof ApiPublicWidgetVerseOfTheDayRoute
   '/_authenticated/groups/$groupId/': typeof AuthenticatedGroupsGroupIdIndexRoute
   '/_authenticated/groups/$groupId/requests/$requestId': typeof AuthenticatedGroupsGroupIdRequestsRequestIdRoute
 }
@@ -331,8 +285,6 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
-    | '/robots.txt'
-    | '/sitemap.xml'
     | '/admin'
     | '/bible'
     | '/challenges'
@@ -356,18 +308,13 @@ export interface FileRouteTypes {
     | '/auth/confirm'
     | '/admin/audio'
     | '/challenges/$slug'
-    | '/api/public/track'
     | '/groups/'
-    | '/api/public/demo/ask'
-    | '/api/public/widget/verse-of-the-day'
     | '/groups/$groupId/'
     | '/groups/$groupId/requests/$requestId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
-    | '/robots.txt'
-    | '/sitemap.xml'
     | '/admin'
     | '/bible'
     | '/challenges'
@@ -391,10 +338,7 @@ export interface FileRouteTypes {
     | '/auth/confirm'
     | '/admin/audio'
     | '/challenges/$slug'
-    | '/api/public/track'
     | '/groups'
-    | '/api/public/demo/ask'
-    | '/api/public/widget/verse-of-the-day'
     | '/groups/$groupId'
     | '/groups/$groupId/requests/$requestId'
   id:
@@ -402,8 +346,6 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
-    | '/robots.txt'
-    | '/sitemap.xml'
     | '/_authenticated/admin'
     | '/_authenticated/bible'
     | '/_authenticated/challenges'
@@ -427,10 +369,7 @@ export interface FileRouteTypes {
     | '/auth_/confirm'
     | '/_authenticated/admin/audio'
     | '/_authenticated/challenges/$slug'
-    | '/api/public/track'
     | '/_authenticated/groups/'
-    | '/api/public/demo/ask'
-    | '/api/public/widget/verse-of-the-day'
     | '/_authenticated/groups/$groupId/'
     | '/_authenticated/groups/$groupId/requests/$requestId'
   fileRoutesById: FileRoutesById
@@ -439,31 +378,12 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
-  RobotsDottxtRoute: typeof RobotsDottxtRoute
-  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   AuthConfirmRoute: typeof AuthConfirmRoute
-  ApiPublicTrackRoute: typeof ApiPublicTrackRoute
-  ApiPublicDemoAskRoute: typeof ApiPublicDemoAskRoute
-  ApiPublicWidgetVerseOfTheDayRoute: typeof ApiPublicWidgetVerseOfTheDayRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/robots.txt': {
-      id: '/robots.txt'
-      path: '/robots.txt'
-      fullPath: '/robots.txt'
-      preLoaderRoute: typeof RobotsDottxtRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/auth': {
       id: '/auth'
       path: '/auth'
@@ -639,13 +559,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedGroupsIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/api/public/track': {
-      id: '/api/public/track'
-      path: '/api/public/track'
-      fullPath: '/api/public/track'
-      preLoaderRoute: typeof ApiPublicTrackRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/_authenticated/challenges/$slug': {
       id: '/_authenticated/challenges/$slug'
       path: '/$slug'
@@ -666,20 +579,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/groups/$groupId/'
       preLoaderRoute: typeof AuthenticatedGroupsGroupIdIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/api/public/widget/verse-of-the-day': {
-      id: '/api/public/widget/verse-of-the-day'
-      path: '/api/public/widget/verse-of-the-day'
-      fullPath: '/api/public/widget/verse-of-the-day'
-      preLoaderRoute: typeof ApiPublicWidgetVerseOfTheDayRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/demo/ask': {
-      id: '/api/public/demo/ask'
-      path: '/api/public/demo/ask'
-      fullPath: '/api/public/demo/ask'
-      preLoaderRoute: typeof ApiPublicDemoAskRouteImport
-      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/groups/$groupId/requests/$requestId': {
       id: '/_authenticated/groups/$groupId/requests/$requestId'
@@ -774,24 +673,18 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
-  RobotsDottxtRoute: RobotsDottxtRoute,
-  SitemapDotxmlRoute: SitemapDotxmlRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   AuthConfirmRoute: AuthConfirmRoute,
-  ApiPublicTrackRoute: ApiPublicTrackRoute,
-  ApiPublicDemoAskRoute: ApiPublicDemoAskRoute,
-  ApiPublicWidgetVerseOfTheDayRoute: ApiPublicWidgetVerseOfTheDayRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
 
 import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
+import type { createStart } from '@tanstack/react-start'
 declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }

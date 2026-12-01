@@ -112,8 +112,8 @@ function CompanionPaywall() {
             Companion
           </h1>
           <p className="mx-auto max-w-md text-on-surface-variant">
-            Depth, not access. The Bible, search, the daily verse, the widget,
-            one reading plan, groups, and prayer requests are{" "}
+            Depth, not access. The Bible, search, the daily verse, one reading
+            plan, groups, and prayer requests are{" "}
             <strong className="text-primary">free forever</strong>.
           </p>
         </header>
@@ -140,7 +140,7 @@ function CompanionPaywall() {
             items={[
               "Full Bible reading & translation switching",
               "Keyword search across Scripture",
-              "Daily verse + lock-screen widget",
+              "The daily verse",
               "One reading plan at a time",
               "Joining groups, posting prayer requests, praying for others",
               "A daily allowance of AI study sessions",

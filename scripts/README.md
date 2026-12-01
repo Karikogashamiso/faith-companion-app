@@ -3,7 +3,7 @@
 ## Load the full Bible (`ingest-web-bible.mjs`)
 
 The seed migration ships only ~37 curated WEB verses so the project builds and
-the AI demo has something to retrieve. Before launch you must load a complete
+the study assistant has something to retrieve. Before launch you must load a complete
 translation so the reader, search, and AI retrieval have real Scripture.
 
 The World English Bible (WEB) is public domain — no licensing required.

@@ -30,6 +30,13 @@ const FALLBACK_MESSAGES: Record<ApiErrorCode, string> = {
   network: "Couldn't reach the server. Check your connection and try again.",
 };
 
+/** Expected refusals of the AI features: the message is the whole story, nothing to log. */
+export const QUIET_AI_ERRORS: ReadonlySet<ApiErrorCode> = new Set([
+  "ai_limit_reached",
+  "ai_unavailable",
+  "ai_disabled",
+]);
+
 /** An error from an Edge Function call; `message` is safe to show in the UI. */
 export class ApiError extends Error {
   readonly code: ApiErrorCode;

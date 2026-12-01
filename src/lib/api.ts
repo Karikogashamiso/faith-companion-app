@@ -2,7 +2,7 @@ import { FunctionsHttpError } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { ApiError, apiErrorFromBody } from "./api-error";
 
-export { ApiError, apiErrorMessage } from "./api-error";
+export { ApiError, apiErrorMessage, QUIET_AI_ERRORS } from "./api-error";
 
 /** Edge Functions the app calls (supabase/functions/<name>). */
 export type FunctionName =

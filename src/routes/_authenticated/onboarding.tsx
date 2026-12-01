@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { track, assignVariant } from "@/lib/analytics";
-import { takeConversionAnonId } from "@/lib/landing-analytics";
+import { ApiError, apiErrorMessage, callFunction, QUIET_AI_ERRORS } from "@/lib/api";
 import type { Database } from "@/integrations/supabase/types";
 import { Icon } from "@/components/app/icon";
 import { isNativePlatform } from "@/lib/native";
@@ -53,8 +53,8 @@ const STRUGGLES = [
 
 const MINUTES = [3, 5, 10, 15];
 
-// Maps a struggle into the AI demo question we pre-fill.
-const DEMO_QUESTIONS: Record<string, string> = {
+// Maps a struggle into the first study question we pre-fill.
+const FIRST_QUESTIONS: Record<string, string> = {
   anxiety: "What does the Bible say about worry?",
   doubt: "How can I trust God when I have hard questions?",
   loneliness: "Where is God when I feel alone?",
@@ -161,9 +161,6 @@ function Onboarding() {
     if (step === 1 && !screen1ViewedRef.current) {
       screen1ViewedRef.current = true;
       void track("screen1_viewed", { variant_screen1: variantScreen1 });
-      // Link the anonymous landing funnel to this new account (once).
-      const anonId = takeConversionAnonId();
-      if (anonId) void track("landing_conversion", {}, { anon_id: anonId });
     }
     if (step === 10 && !paywallViewedRef.current) {
       paywallViewedRef.current = true;
@@ -543,9 +540,9 @@ function AhaScreen({
   onDeclineAi: () => void;
   onContinue: () => void;
 }) {
-  const demoQuestion = useMemo(() => {
+  const firstQuestion = useMemo(() => {
     const key = struggles[0];
-    return DEMO_QUESTIONS[key] ?? "What does the Bible say about hope?";
+    return FIRST_QUESTIONS[key] ?? "What does the Bible say about hope?";
   }, [struggles]);
 
   type Result = {
@@ -556,22 +553,18 @@ function AhaScreen({
   const [result, setResult] = useState<Result | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
-  // Uses the public, rate-limited demo endpoint so the preview never spends
-  // the user's metered daily AI allowance before they've even started.
+  // The real study assistant, with the same daily limit and messages as the Study screen.
   async function run() {
     setLoading(true);
     setErr(null);
     try {
-      const res = await fetch("/api/public/demo/ask", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ question: demoQuestion }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.error ?? "Something went wrong.");
-      setResult({ answer: data.answer, candidates: data.citations ?? [] });
+      const res = await callFunction<Result>("ask-study", { question: firstQuestion });
+      setResult({ answer: res.answer, candidates: res.candidates ?? [] });
     } catch (e) {
-      setErr(e instanceof Error ? e.message : "Something went wrong.");
+      if (!(e instanceof ApiError) || !QUIET_AI_ERRORS.has(e.code)) {
+        console.error("[onboarding] study question failed", e);
+      }
+      setErr(apiErrorMessage(e));
     } finally {
       setLoading(false);
     }
@@ -580,7 +573,7 @@ function AhaScreen({
   return (
     <Pane
       title="Try it now."
-      subtitle="A short preview tailored to what you shared. No account upgrade needed."
+      subtitle="Ask the study assistant something close to what you shared. It counts as one of today's study questions."
       primary={{ label: "Continue", onClick: onContinue }}
     >
       <div className="space-y-4">
@@ -588,7 +581,7 @@ function AhaScreen({
           <p className="text-xs font-semibold uppercase tracking-widest text-wood-warm">
             Sample question
           </p>
-          <p className="mt-1 font-medium text-primary">{demoQuestion}</p>
+          <p className="mt-1 font-medium text-primary">{firstQuestion}</p>
         </div>
 
         {!aiEnabled ? (
