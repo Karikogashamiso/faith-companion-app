@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { AI_DAILY_LIMITS } from "../../supabase/functions/_shared/ai-limits.ts";
 
 export type Entitlement = {
   tier: "free" | "companion" | "companion_gift";
@@ -11,7 +12,6 @@ export type Entitlement = {
 export function useEntitlement() {
   const [entitlement, setEntitlement] = useState<Entitlement | null>(null);
   const [aiUsedToday, setAiUsedToday] = useState<number>(0);
-  const FREE_DAILY_LIMIT = 5;
 
   useEffect(() => {
     void load();
@@ -41,15 +41,21 @@ export function useEntitlement() {
       isCompanion,
     });
 
+    // The server counts study questions per UTC day.
     const today = new Date().toISOString().slice(0, 10);
     const { data: usage } = await supabase
-      .from("ai_usage_daily")
+      .from("ai_usage")
       .select("count")
       .eq("user_id", u.user.id)
       .eq("usage_date", today)
+      .eq("kind", "ask")
       .maybeSingle();
     setAiUsedToday((usage?.count as number | undefined) ?? 0);
   }
 
-  return { entitlement, aiUsedToday, aiDailyLimit: FREE_DAILY_LIMIT, reload: load };
+  const aiDailyLimit = entitlement?.isCompanion
+    ? AI_DAILY_LIMITS.ask.companion
+    : AI_DAILY_LIMITS.ask.free;
+
+  return { entitlement, aiUsedToday, aiDailyLimit, reload: load };
 }

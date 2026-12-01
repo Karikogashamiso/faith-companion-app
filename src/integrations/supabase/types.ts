@@ -64,6 +64,7 @@ export type Database = {
       ai_study_logs: {
         Row: {
           answer: string
+          conversation_id: string | null
           created_at: string
           crisis_level: string
           id: string
@@ -77,6 +78,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           answer: string
+          conversation_id?: string | null
           created_at?: string
           crisis_level: string
           id?: string
@@ -89,6 +91,7 @@ export type Database = {
         }
         Update: {
           answer?: string
+          conversation_id?: string | null
           created_at?: string
           crisis_level?: string
           id?: string
@@ -97,6 +100,28 @@ export type Database = {
           retrieved_refs?: NonNullable<Json>
           stripped_refs?: NonNullable<Json>
           tradition?: Database["public"]["Enums"]["tradition"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      ai_usage: {
+        Row: {
+          count: number
+          kind: string
+          usage_date: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          count?: number
+          kind: string
+          usage_date: string
+          user_id: string
+        }
+        Update: {
+          count?: number
+          kind?: string
+          usage_date?: string
           user_id?: string
         }
         Relationships: []
@@ -605,6 +630,7 @@ export type Database = {
           answer: string
           created_at: string
           id: string
+          log_id: string | null
           question: string
           reason: string | null
           refs: NonNullable<Json>
@@ -616,6 +642,7 @@ export type Database = {
           answer: string
           created_at?: string
           id?: string
+          log_id?: string | null
           question: string
           reason?: string | null
           refs?: NonNullable<Json>
@@ -626,13 +653,22 @@ export type Database = {
           answer?: string
           created_at?: string
           id?: string
+          log_id?: string | null
           question?: string
           reason?: string | null
           refs?: NonNullable<Json>
           resolved?: boolean
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "flagged_answers_log_id_fkey"
+            columns: ["log_id"]
+            isOneToOne: false
+            referencedRelation: "ai_study_logs"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       global_prayer_prayed: {
         Row: {
@@ -1461,6 +1497,20 @@ export type Database = {
         Args: { _limit?: number }
         Returns: {
           allowed: boolean
+          day_limit: number
+          used: number
+        }[]
+      }
+      consume_ai_quota: {
+        Args: {
+          _companion_limit: number
+          _free_limit: number
+          _kind: string
+          _user_id: string
+        }
+        Returns: {
+          allowed: boolean
+          companion: boolean
           day_limit: number
           used: number
         }[]

@@ -1,8 +1,7 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { askStudy, flagAnswer } from "@/lib/ai-study.functions";
+import { ApiError, apiErrorMessage, callFunction } from "@/lib/api";
 import { supabase } from "@/integrations/supabase/client";
 import { useEntitlement } from "@/hooks/use-entitlement";
 import { AppShell } from "@/components/app/app-shell";
@@ -15,10 +14,25 @@ type Message =
       role: "assistant";
       text: string;
       candidates: Candidate[];
+      logId?: string;
       crisis?: string;
       tradition?: string;
       stripped?: string[];
     };
+
+type AskResult = {
+  conversationId: string;
+  logId: string;
+  answer: string;
+  candidates: Candidate[];
+  tradition: string;
+  crisis: string;
+  stripped: string[];
+  usage: { used: number; limit: number };
+};
+
+// Expected refusals: the message from the server is the whole story.
+const QUIET_ERRORS = new Set(["ai_limit_reached", "ai_unavailable", "ai_disabled", "not_found"]);
 
 export const Route = createFileRoute("/_authenticated/study")({
   head: () => ({ meta: [{ title: "Study · Candlelit Word" }] }),
@@ -49,32 +63,30 @@ const SUGGESTIONS = [
 ];
 
 function StudyPage() {
-  const askStudyFn = useServerFn(askStudy);
-  const flagFn = useServerFn(flagAnswer);
   const { q: initialQ } = Route.useSearch();
   const { entitlement, aiUsedToday, aiDailyLimit, reload } = useEntitlement();
   const isCompanion = entitlement?.isCompanion ?? false;
-  const freeRemaining = Math.max(0, aiDailyLimit - aiUsedToday);
+  const remaining = Math.max(0, aiDailyLimit - aiUsedToday);
 
   const [history, setHistory] = useState<Message[]>([]);
+  const [conversationId, setConversationId] = useState<string | null>(null);
   const [question, setQuestion] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [listening, setListening] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
-  const askedInitial = useRef(false);
+  const prefilled = useRef(false);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [history, busy, error]);
+  }, [history, busy]);
 
-  // Deep-link: "Ask about this verse" arrives as ?q=… and auto-asks once.
+  // Deep-link: "Ask about this verse" arrives as ?q=… and only fills the input; the
+  // user decides whether to send it.
   useEffect(() => {
-    if (initialQ && !askedInitial.current) {
-      askedInitial.current = true;
-      void submit(undefined, initialQ);
+    if (initialQ && !prefilled.current) {
+      prefilled.current = true;
+      setQuestion(initialQ);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialQ]);
 
   function startVoice() {
@@ -102,58 +114,50 @@ function StudyPage() {
     }
   }
 
-  async function submit(e?: React.FormEvent, override?: string) {
+  async function submit(e?: React.FormEvent) {
     e?.preventDefault();
-    const q = (override ?? question).trim();
+    const q = question.trim();
     if (!q || busy) return;
     setQuestion("");
-    setError(null);
     setBusy(true);
-    // Conversation memory: send the recent turns so follow-ups stay coherent.
-    const memory = history.slice(-6).map((m) => ({ role: m.role, text: m.text }));
     setHistory((h) => [...h, { role: "user", text: q }]);
 
     try {
-      const result = await askStudyFn({ data: { question: q, context: memory } });
-      if (result.disabled) {
-        setHistory((h) => [
-          ...h,
-          {
-            role: "assistant",
-            text: result.message ?? "AI study is currently unavailable.",
-            candidates: [],
-          },
-        ]);
-      } else {
-        setHistory((h) => [
-          ...h,
-          {
-            role: "assistant",
-            text: result.answer,
-            candidates: result.candidates ?? [],
-            crisis: result.crisis,
-            tradition: result.tradition,
-            stripped: result.stripped,
-          },
-        ]);
-        void supabase.rpc("unlock_achievement" as any, { _code: "seeker" });
-      }
-      void reload();
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : "Something went wrong.";
-      setError(msg);
-      // Don't orphan the user's message — answer the bubble with an error reply.
+      // Earlier turns stay on the server; a follow-up only names the conversation.
+      const result = await callFunction<AskResult>("ask-study", {
+        question: q,
+        ...(conversationId ? { conversationId } : {}),
+      });
+      setConversationId(result.conversationId);
       setHistory((h) => [
         ...h,
         {
           role: "assistant",
-          text: "Sorry — that didn't go through. Please try again.",
-          candidates: [],
+          text: result.answer,
+          candidates: result.candidates ?? [],
+          logId: result.logId,
+          crisis: result.crisis,
+          tradition: result.tradition,
+          stripped: result.stripped,
         },
       ]);
+      void supabase.rpc("unlock_achievement" as any, { _code: "seeker" });
+    } catch (err) {
+      const code = err instanceof ApiError ? err.code : null;
+      if (code === "not_found") setConversationId(null);
+      if (!code || !QUIET_ERRORS.has(code)) console.error("[study] ask failed", err);
+      // Don't orphan the user's message — answer the bubble with the reason.
+      setHistory((h) => [...h, { role: "assistant", text: apiErrorMessage(err), candidates: [] }]);
     } finally {
+      void reload();
       setBusy(false);
     }
+  }
+
+  function newConversation() {
+    setHistory([]);
+    setConversationId(null);
+    setQuestion("");
   }
 
   return (
@@ -167,12 +171,26 @@ function StudyPage() {
               Answers grounded in real Scripture — every verse is retrieved first.
             </p>
           </div>
-          {!isCompanion && (
-            <div className="shrink-0 rounded-lg bg-crisis-blue px-3 py-1.5 text-center">
-              <p className="text-xs font-bold text-primary">{freeRemaining} free</p>
-              <p className="text-[10px] text-on-surface-variant">left today</p>
-            </div>
-          )}
+          <div className="flex shrink-0 items-start gap-2">
+            {history.length > 0 && (
+              <button
+                onClick={newConversation}
+                disabled={busy}
+                className="rounded-lg border border-divider-soft px-3 py-1.5 text-xs font-semibold text-on-surface-variant transition-colors hover:border-wood-warm hover:text-primary disabled:opacity-40"
+              >
+                New conversation
+              </button>
+            )}
+            {entitlement && (
+              <div className="rounded-lg bg-crisis-blue px-3 py-1.5 text-center">
+                <p className="text-xs font-bold text-primary">
+                  {remaining}
+                  {isCompanion ? "" : " free"}
+                </p>
+                <p className="text-[10px] text-on-surface-variant">left today</p>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Chat history */}
@@ -266,18 +284,7 @@ function StudyPage() {
                       </p>
                     )}
                     {/* Human-in-the-loop: let the reader flag a bad answer. */}
-                    {msg.candidates.length > 0 && (
-                      <FlagAnswer
-                        flagFn={flagFn}
-                        question={
-                          history[i - 1]?.role === "user"
-                            ? (history[i - 1] as { text: string }).text
-                            : ""
-                        }
-                        answer={msg.text}
-                        candidates={msg.candidates}
-                      />
-                    )}
+                    {msg.logId && <FlagAnswer logId={msg.logId} />}
                   </div>
                 </div>
               </div>
@@ -291,33 +298,25 @@ function StudyPage() {
             </div>
           )}
 
-          {error && (
-            <div className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
-              {error}
-              <button
-                onClick={() => setError(null)}
-                className="ml-2 font-semibold underline"
-              >
-                Dismiss
-              </button>
-            </div>
-          )}
-
-          {!isCompanion && freeRemaining === 0 && history.length > 0 && (
+          {entitlement && remaining === 0 && (
             <div className="rounded-xl border border-divider-soft bg-crisis-blue p-5 text-center">
               <p className="text-sm font-semibold text-primary">
-                You've used your {aiDailyLimit} free sessions for today.
+                You've used your {aiDailyLimit} {isCompanion ? "" : "free "}questions for today.
               </p>
               <p className="mt-1 text-sm text-on-surface-variant">
-                The count resets tomorrow — or unlock unlimited with Companion.
+                {isCompanion
+                  ? "The count resets tomorrow."
+                  : "The count resets tomorrow — or get more each day with Companion."}
               </p>
-              <Link
-                to="/companion"
-                className="mt-3 inline-flex items-center gap-1 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-navy-deep"
-              >
-                <Icon name="diamond" filled className="text-base" />
-                See Companion
-              </Link>
+              {!isCompanion && (
+                <Link
+                  to="/companion"
+                  className="mt-3 inline-flex items-center gap-1 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-navy-deep"
+                >
+                  <Icon name="diamond" filled className="text-base" />
+                  See Companion
+                </Link>
+              )}
             </div>
           )}
 
@@ -331,7 +330,7 @@ function StudyPage() {
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
               placeholder={listening ? "Listening…" : "Ask about a verse, topic, or struggle…"}
-              disabled={busy || (!isCompanion && freeRemaining === 0)}
+              disabled={busy || remaining === 0}
               className="h-11 flex-1 bg-transparent px-3 text-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none"
             />
             <button
@@ -349,7 +348,7 @@ function StudyPage() {
             </button>
             <button
               type="submit"
-              disabled={busy || !question.trim() || (!isCompanion && freeRemaining === 0)}
+              disabled={busy || !question.trim() || remaining === 0}
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary text-on-primary transition-colors hover:bg-navy-deep disabled:opacity-40"
               aria-label="Send"
             >
@@ -362,40 +361,25 @@ function StudyPage() {
   );
 }
 
-function FlagAnswer({
-  flagFn,
-  question,
-  answer,
-  candidates,
-}: {
-  flagFn: ReturnType<typeof useServerFn<typeof flagAnswer>>;
-  question: string;
-  answer: string;
-  candidates: Candidate[];
-}) {
+function FlagAnswer({ logId }: { logId: string }) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
+  const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
 
   async function submit() {
+    setSending(true);
     try {
-      await flagFn({
-        data: {
-          question,
-          answer,
-          reason: reason.trim() || undefined,
-          refs: candidates.map((c) => ({
-            book: c.book,
-            chapter: c.chapter,
-            verse: c.verse,
-          })),
-        },
-      });
-    } catch {
-      /* flagging should never block the reader */
-    } finally {
+      // The server takes the question and answer from its own log row.
+      const text = reason.trim();
+      await callFunction("flag-answer", { logId, ...(text ? { reason: text } : {}) });
       setDone(true);
       setOpen(false);
+    } catch (err) {
+      console.error("[study] report failed", err);
+      toast.error(apiErrorMessage(err));
+    } finally {
+      setSending(false);
     }
   }
 
@@ -433,7 +417,8 @@ function FlagAnswer({
       <div className="flex gap-2">
         <button
           onClick={submit}
-          className="h-8 rounded-lg bg-primary px-3 text-xs font-semibold text-on-primary hover:bg-navy-deep"
+          disabled={sending}
+          className="h-8 rounded-lg bg-primary px-3 text-xs font-semibold text-on-primary hover:bg-navy-deep disabled:opacity-40"
         >
           Submit report
         </button>

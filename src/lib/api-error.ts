@@ -9,6 +9,9 @@ export type ApiErrorCode =
   | "not_found"
   | "rate_limited"
   | "internal"
+  | "ai_unavailable"
+  | "ai_limit_reached"
+  | "ai_disabled"
   | "network";
 
 const FALLBACK_MESSAGES: Record<ApiErrorCode, string> = {
@@ -21,6 +24,9 @@ const FALLBACK_MESSAGES: Record<ApiErrorCode, string> = {
   not_found: "Not found.",
   rate_limited: "Too many requests. Please try again later.",
   internal: "Something went wrong. Please try again.",
+  ai_unavailable: "AI features aren't available right now. Please try again later.",
+  ai_limit_reached: "You've reached today's limit for AI features. It resets tomorrow.",
+  ai_disabled: "AI features are turned off in your settings.",
   network: "Couldn't reach the server. Check your connection and try again.",
 };
 

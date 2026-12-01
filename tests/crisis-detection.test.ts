@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { classifyCrisis } from "../src/lib/crisis-detection.server";
+import { classifyCrisis } from "../supabase/functions/_shared/crisis-detection.ts";
 
 describe("classifyCrisis — safety triage", () => {
   it("flags explicit self-harm/suicide as crisis", () => {

@@ -10,6 +10,15 @@ export const ERROR_CODES = {
   not_found: { status: 404, message: "Not found." },
   rate_limited: { status: 429, message: "Too many requests. Please try again later." },
   internal: { status: 500, message: "Something went wrong. Please try again." },
+  ai_unavailable: {
+    status: 503,
+    message: "AI features aren't available right now. Please try again later.",
+  },
+  ai_limit_reached: {
+    status: 429,
+    message: "You've reached today's limit for AI features. It resets tomorrow.",
+  },
+  ai_disabled: { status: 403, message: "AI features are turned off in your settings." },
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_CODES;

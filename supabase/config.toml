@@ -4,3 +4,24 @@ project_id = "jwsfflvchdcaoumtolaf"
 # so the gateway check is off: it would answer with its own error shape and CORS headers.
 [functions.delete-account]
 verify_jwt = false
+
+[functions.ask-study]
+verify_jwt = false
+
+[functions.flag-answer]
+verify_jwt = false
+
+[functions.daily-devotional]
+verify_jwt = false
+
+[functions.explain-chapter]
+verify_jwt = false
+
+[functions.search-verses]
+verify_jwt = false
+
+[functions.related-verses]
+verify_jwt = false
+
+[functions.embed-verses]
+verify_jwt = false

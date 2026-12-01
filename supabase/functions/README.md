@@ -3,9 +3,16 @@
 Server code for the app runs here, as Supabase Edge Functions (Deno). The client is a
 static bundle and calls them through `callFunction` in `src/lib/api.ts`.
 
-| Function         | Access         | Does                                                                                    |
-| ---------------- | -------------- | --------------------------------------------------------------------------------------- |
-| `delete-account` | signed-in user | Deletes the caller's own account; their rows go by `ON DELETE CASCADE`. Takes no input. |
+| Function           | Access         | Does                                                                                                          |
+| ------------------ | -------------- | ------------------------------------------------------------------------------------------------------------- |
+| `delete-account`   | signed-in user | Deletes the caller's own account; their rows go by `ON DELETE CASCADE`. Takes no input.                       |
+| `ask-study`        | signed-in user | Study assistant: retrieval, answer, reference guardrail, log. History is kept per conversation on the server. |
+| `flag-answer`      | signed-in user | Reports one of the caller's own answers, by log id.                                                           |
+| `daily-devotional` | signed-in user | Reflection on the verse of the day, generated once per user per day.                                          |
+| `explain-chapter`  | signed-in user | Short summary of a chapter, cached for everyone.                                                              |
+| `search-verses`    | signed-in user | Meaning search (hybrid retrieval); keyword matches without a provider or over the cap.                        |
+| `related-verses`   | signed-in user | Verses like a given verse; uses its stored embedding when there is one.                                       |
+| `embed-verses`     | admin          | Embeds the next batch of verses without an embedding; driven by `scripts/embed-verses.ts`.                    |
 
 ## Run locally
 
@@ -22,6 +29,32 @@ Functions are served at `http://127.0.0.1:54321/functions/v1/<name>` and reload 
 
 The local gateway (Kong) answers every CORS preflight itself with `*`, so CORS cannot be
 tested through port 54321. The hosted gateway passes preflights to the function.
+
+## AI provider
+
+The AI features call one OpenAI-compatible HTTP API through `_shared/ai-provider.ts`
+(plain `fetch`, no SDK). It is chosen by secrets only: `AI_BASE_URL`, `AI_API_KEY`,
+`AI_CHAT_MODEL`, `AI_EMBEDDING_MODEL` (must return 1536 dimensions), and optionally
+`AI_TOKEN_LIMIT_FIELD`; see `.env.example`. If any required one is missing, the AI
+functions answer `503 ai_unavailable`. Every call has a timeout and every chat call an
+output token cap; provider errors are logged on the server and reach the client only as
+`ai_unavailable`.
+
+Without a provider account, run the local stand-in and point `.env.local` at it (the
+commented block in `.env.example`):
+
+```bash
+bun scripts/ai-standin.ts   # http://127.0.0.1:4330/v1, reachable from Docker as host.docker.internal
+```
+
+It answers chat and embeddings deterministically and refuses chat calls without an
+output cap. It is a development tool only: not bundled and not deployed.
+
+**Daily caps.** Every AI call counts against a per-user, per-UTC-day cap in
+`public.ai_usage`, through the service-role-only `consume_ai_quota`. The numbers, the
+output token caps and the study history length live in `_shared/ai-limits.ts` (the web
+app imports the same file). Over the cap a function answers `429 ai_limit_reached`;
+meaning search and related verses fall back to keyword matching instead.
 
 ## Deploy
 
@@ -94,7 +127,8 @@ cause on the server, and sends the client only:
 
 The codes are stable: `unauthorized` 401, `forbidden` 403, `origin_not_allowed` 403,
 `invalid_input` 400, `payload_too_large` 413, `method_not_allowed` 405, `not_found` 404,
-`rate_limited` 429, `internal` 500. A custom `message` must be safe for the user to read:
+`rate_limited` 429, `internal` 500, `ai_unavailable` 503, `ai_limit_reached` 429,
+`ai_disabled` 403. A custom `message` must be safe for the user to read:
 never a database, provider or env detail. On the client, `callFunction` throws an
 `ApiError` (`src/lib/api-error.ts`) with the same code and a message the UI can show; a
 network failure is `network`.

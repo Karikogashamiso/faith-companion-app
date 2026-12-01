@@ -1,9 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import { semanticVerseSearch } from "@/lib/search.functions";
+import { callFunction } from "@/lib/api";
 import { addRecentSearch, clearRecentSearches, loadRecentSearches } from "@/lib/recent-searches";
 import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
@@ -16,6 +15,16 @@ export const Route = createFileRoute("/_authenticated/search")({
 
 type Hit = { id: number; book: string; chapter: number; verse: number; text: string };
 type Mode = "keyword" | "meaning";
+type MeaningResult = {
+  results: Hit[];
+  mode: Mode;
+  fallback: "unavailable" | "limit" | null;
+};
+
+const FALLBACK_NOTES = {
+  unavailable: "Meaning search isn't available right now, so these are keyword matches.",
+  limit: "You've used today's meaning searches, so these are keyword matches. It resets tomorrow.",
+} as const;
 
 async function keywordSearch(term: string): Promise<Hit[]> {
   const { data, error } = await supabase
@@ -42,7 +51,6 @@ function SearchPage() {
   const [submitted, setSubmitted] = useState("");
   const [mode, setMode] = useState<Mode>("keyword");
   const [recents, setRecents] = useState<string[]>([]);
-  const semanticFn = useServerFn(semanticVerseSearch);
 
   useEffect(() => {
     setRecents(loadRecentSearches());
@@ -58,16 +66,16 @@ function SearchPage() {
     queryKey: ["verse-search", mode, submitted],
     enabled: submitted.trim().length > 0,
     staleTime: 5 * 60 * 1000,
-    queryFn: async (): Promise<Hit[]> => {
+    queryFn: async (): Promise<{ hits: Hit[]; note: string | null }> => {
       const term = submitted.trim();
       if (mode === "meaning") {
-        const r = await semanticFn({ data: { query: term } });
-        return (r.results ?? []) as Hit[];
+        const r = await callFunction<MeaningResult>("search-verses", { query: term });
+        return { hits: r.results ?? [], note: r.fallback ? FALLBACK_NOTES[r.fallback] : null };
       }
-      return keywordSearch(term);
+      return { hits: await keywordSearch(term), note: null };
     },
   });
-  const hits = query.data ?? [];
+  const hits = query.data?.hits ?? [];
 
   return (
     <AppShell title="Search">
@@ -177,6 +185,9 @@ function SearchPage() {
           </Card>
         ) : (
           <ul className="space-y-2">
+            {query.data?.note && (
+              <li className="text-xs text-on-surface-variant">{query.data.note}</li>
+            )}
             {hits.map((h) => (
               <li key={h.id}>
                 <Card padding="sm">
