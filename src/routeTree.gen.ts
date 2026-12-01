@@ -14,6 +14,8 @@ import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthConfirmRouteImport } from './routes/auth_.confirm'
+import { Route as AuthCallbackRouteImport } from './routes/auth_.callback'
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
 import { Route as AuthenticatedWallRouteImport } from './routes/_authenticated/wall'
 import { Route as AuthenticatedStudyRouteImport } from './routes/_authenticated/study'
@@ -65,6 +67,16 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthConfirmRoute = AuthConfirmRouteImport.update({
+  id: '/auth_/confirm',
+  path: '/auth/confirm',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthCallbackRoute = AuthCallbackRouteImport.update({
+  id: '/auth_/callback',
+  path: '/auth/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedWelcomeRoute = AuthenticatedWelcomeRouteImport.update({
@@ -237,6 +249,8 @@ export interface FileRoutesByFullPath {
   '/study': typeof AuthenticatedStudyRoute
   '/wall': typeof AuthenticatedWallRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
+  '/auth/callback': typeof AuthCallbackRoute
+  '/auth/confirm': typeof AuthConfirmRoute
   '/admin/audio': typeof AuthenticatedAdminAudioRoute
   '/challenges/$slug': typeof AuthenticatedChallengesSlugRoute
   '/api/public/track': typeof ApiPublicTrackRoute
@@ -271,6 +285,8 @@ export interface FileRoutesByTo {
   '/study': typeof AuthenticatedStudyRoute
   '/wall': typeof AuthenticatedWallRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
+  '/auth/callback': typeof AuthCallbackRoute
+  '/auth/confirm': typeof AuthConfirmRoute
   '/admin/audio': typeof AuthenticatedAdminAudioRoute
   '/challenges/$slug': typeof AuthenticatedChallengesSlugRoute
   '/api/public/track': typeof ApiPublicTrackRoute
@@ -307,6 +323,8 @@ export interface FileRoutesById {
   '/_authenticated/study': typeof AuthenticatedStudyRoute
   '/_authenticated/wall': typeof AuthenticatedWallRoute
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
+  '/auth_/callback': typeof AuthCallbackRoute
+  '/auth_/confirm': typeof AuthConfirmRoute
   '/_authenticated/admin/audio': typeof AuthenticatedAdminAudioRoute
   '/_authenticated/challenges/$slug': typeof AuthenticatedChallengesSlugRoute
   '/api/public/track': typeof ApiPublicTrackRoute
@@ -343,6 +361,8 @@ export interface FileRouteTypes {
     | '/study'
     | '/wall'
     | '/welcome'
+    | '/auth/callback'
+    | '/auth/confirm'
     | '/admin/audio'
     | '/challenges/$slug'
     | '/api/public/track'
@@ -377,6 +397,8 @@ export interface FileRouteTypes {
     | '/study'
     | '/wall'
     | '/welcome'
+    | '/auth/callback'
+    | '/auth/confirm'
     | '/admin/audio'
     | '/challenges/$slug'
     | '/api/public/track'
@@ -412,6 +434,8 @@ export interface FileRouteTypes {
     | '/_authenticated/study'
     | '/_authenticated/wall'
     | '/_authenticated/welcome'
+    | '/auth_/callback'
+    | '/auth_/confirm'
     | '/_authenticated/admin/audio'
     | '/_authenticated/challenges/$slug'
     | '/api/public/track'
@@ -429,6 +453,8 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  AuthCallbackRoute: typeof AuthCallbackRoute
+  AuthConfirmRoute: typeof AuthConfirmRoute
   ApiPublicTrackRoute: typeof ApiPublicTrackRoute
   ApiPublicDemoAskRoute: typeof ApiPublicDemoAskRoute
   ApiPublicHooksStripeRoute: typeof ApiPublicHooksStripeRoute
@@ -470,6 +496,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth_/confirm': {
+      id: '/auth_/confirm'
+      path: '/auth/confirm'
+      fullPath: '/auth/confirm'
+      preLoaderRoute: typeof AuthConfirmRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth_/callback': {
+      id: '/auth_/callback'
+      path: '/auth/callback'
+      fullPath: '/auth/callback'
+      preLoaderRoute: typeof AuthCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/welcome': {
@@ -756,6 +796,8 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  AuthCallbackRoute: AuthCallbackRoute,
+  AuthConfirmRoute: AuthConfirmRoute,
   ApiPublicTrackRoute: ApiPublicTrackRoute,
   ApiPublicDemoAskRoute: ApiPublicDemoAskRoute,
   ApiPublicHooksStripeRoute: ApiPublicHooksStripeRoute,
