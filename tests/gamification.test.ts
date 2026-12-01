@@ -1,9 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import {
-  dailyAchievementCodes,
-  levelFromXp,
-  XP_PER_LEVEL,
-} from "../src/lib/gamification";
+import { dailyAchievementCodes, levelFromXp, XP_PER_LEVEL } from "../src/lib/gamification";
 import { currentSeason } from "../src/lib/seasons";
 
 describe("levelFromXp", () => {
@@ -28,19 +24,17 @@ describe("levelFromXp", () => {
 
 describe("dailyAchievementCodes", () => {
   it("always includes first_step", () => {
-    expect(dailyAchievementCodes({ streak: 1, planJustFinished: false })).toEqual(
-      ["first_step"],
-    );
+    expect(dailyAchievementCodes({ streak: 1, planJustFinished: false })).toEqual(["first_step"]);
   });
   it("adds streak tiers as thresholds are crossed", () => {
-    expect(dailyAchievementCodes({ streak: 7, planJustFinished: false })).toEqual(
-      ["first_step", "streak_3", "streak_7"],
-    );
+    expect(dailyAchievementCodes({ streak: 7, planJustFinished: false })).toEqual([
+      "first_step",
+      "streak_3",
+      "streak_7",
+    ]);
   });
   it("adds plan_done when a plan is finished", () => {
-    expect(
-      dailyAchievementCodes({ streak: 30, planJustFinished: true }),
-    ).toContain("plan_done");
+    expect(dailyAchievementCodes({ streak: 30, planJustFinished: true })).toContain("plan_done");
   });
 });
 

@@ -34,8 +34,13 @@ describe("getLocalizedPricing", () => {
   });
   it("offers only the monthly and yearly plans", () => {
     expect(Object.values(PLAN_IDS)).toEqual(["companion_monthly", "companion_yearly"]);
-    expect(Object.keys(getLocalizedPricing("en-GB")).sort()).toEqual(
-      ["currency", "monthly", "region", "yearly", "yearlyPerMonth", "yearlySavingsPct"],
-    );
+    expect(Object.keys(getLocalizedPricing("en-GB")).sort()).toEqual([
+      "currency",
+      "monthly",
+      "region",
+      "yearly",
+      "yearlyPerMonth",
+      "yearlySavingsPct",
+    ]);
   });
 });

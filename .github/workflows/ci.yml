@@ -40,10 +40,10 @@ jobs:
           VITE_SUPABASE_URL: https://ci-placeholder.supabase.invalid
           VITE_SUPABASE_PUBLISHABLE_KEY: ci-placeholder-publishable-key
 
-  # The codebase has never passed the formatter, so lint reports in the log but
-  # does not fail the check.
+  # Formatting blocks. ESLint still reports `no-explicit-any` errors in older
+  # screens, so its result shows in the log without failing the check.
   lint:
-    name: Lint (not blocking)
+    name: Format and lint
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -56,6 +56,9 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Lint
+      - name: Format check
+        run: bunx prettier --check .
+
+      - name: Lint (not blocking)
         continue-on-error: true
         run: bun run lint

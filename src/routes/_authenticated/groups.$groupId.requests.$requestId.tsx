@@ -6,9 +6,7 @@ import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
 import { EmptyState } from "@/components/app/ui";
 
-export const Route = createFileRoute(
-  "/_authenticated/groups/$groupId/requests/$requestId",
-)({
+export const Route = createFileRoute("/_authenticated/groups/$groupId/requests/$requestId")({
   head: () => ({ meta: [{ title: "Prayer request · Candlelit Word" }] }),
   component: RequestDetail,
 });
@@ -160,8 +158,7 @@ function RequestDetail() {
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-secondary-container text-xs font-bold text-on-secondary-container">
               {(profiles[req.author_id] ?? "M").charAt(0).toUpperCase()}
             </span>
-            {profiles[req.author_id] ?? "Member"} ·{" "}
-            {new Date(req.created_at).toLocaleString()}
+            {profiles[req.author_id] ?? "Member"} · {new Date(req.created_at).toLocaleString()}
           </div>
           <p className="whitespace-pre-wrap font-serif text-lg leading-relaxed text-on-surface">
             {req.body}
@@ -238,15 +235,11 @@ function RequestDetail() {
 
         <section className="space-y-2">
           <h2 className="text-xs font-semibold uppercase tracking-widest text-wood-warm">
-            {responses.length}{" "}
-            {responses.length === 1 ? "response" : "responses"}
+            {responses.length} {responses.length === 1 ? "response" : "responses"}
           </h2>
           <ul className="space-y-2">
             {responses.map((r) => (
-              <li
-                key={r.id}
-                className="rounded-xl border border-divider-soft bg-card p-4 text-sm"
-              >
+              <li key={r.id} className="rounded-xl border border-divider-soft bg-card p-4 text-sm">
                 <div className="flex items-center justify-between text-xs text-on-surface-variant">
                   <span className="font-medium text-on-surface">
                     {profiles[r.responder_id] ?? "Member"}
@@ -259,11 +252,7 @@ function RequestDetail() {
                     Prayed
                   </p>
                 )}
-                {r.note && (
-                  <p className="mt-1 whitespace-pre-wrap text-on-surface">
-                    {r.note}
-                  </p>
-                )}
+                {r.note && <p className="mt-1 whitespace-pre-wrap text-on-surface">{r.note}</p>}
               </li>
             ))}
           </ul>

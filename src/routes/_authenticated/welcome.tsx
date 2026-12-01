@@ -58,7 +58,6 @@ function WelcomeWizard() {
   const [step, setStep] = useState(stepFromUrl ?? 0);
   const [saving, setSaving] = useState(false);
   const [hydrated, setHydrated] = useState(false);
-  
 
   const [tradition, setTradition] = useState<Tradition>("unspecified");
   const [aiEnabled, setAiEnabled] = useState(true);
@@ -129,10 +128,7 @@ function WelcomeWizard() {
 
   async function saveProfile() {
     if (!userId) return;
-    await supabase
-      .from("profiles")
-      .update({ tradition, ai_enabled: aiEnabled })
-      .eq("id", userId);
+    await supabase.from("profiles").update({ tradition, ai_enabled: aiEnabled }).eq("id", userId);
   }
 
   async function startPlanAndFinish() {
@@ -143,10 +139,12 @@ function WelcomeWizard() {
       if (planId) {
         // Seed a "day 0" marker so the app treats this plan as the user's
         // active plan without pretending they've read day 1 yet.
-        await supabase.from("user_plan_progress").upsert(
-          { user_id: userId, plan_id: planId, day_completed: 0 },
-          { onConflict: "user_id,plan_id,day_completed" },
-        );
+        await supabase
+          .from("user_plan_progress")
+          .upsert(
+            { user_id: userId, plan_id: planId, day_completed: 0 },
+            { onConflict: "user_id,plan_id,day_completed" },
+          );
       }
       await supabase
         .from("profiles")
@@ -245,7 +243,15 @@ function StepIndicator({ step, total }: { step: number; total: number }) {
   );
 }
 
-function StepHeader({ eyebrow, title, subtitle }: { eyebrow: string; title: string; subtitle: string }) {
+function StepHeader({
+  eyebrow,
+  title,
+  subtitle,
+}: {
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+}) {
   return (
     <header className="space-y-2">
       <p className="label-caps text-primary">{eyebrow}</p>
@@ -398,7 +404,10 @@ function AiStep({
           <Icon name="verified_user" filled className="mt-0.5 text-primary" />
           <div className="text-sm text-on-surface-variant">
             <p className="font-semibold text-primary">Your privacy</p>
-            <p>Questions are used only to generate your answer. You can turn AI off at any time from Settings.</p>
+            <p>
+              Questions are used only to generate your answer. You can turn AI off at any time from
+              Settings.
+            </p>
           </div>
         </div>
       </div>
@@ -435,7 +444,9 @@ function ChoiceCard({
       <span
         className={cn(
           "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl",
-          selected ? "bg-primary text-on-primary" : "bg-secondary-container text-on-secondary-container",
+          selected
+            ? "bg-primary text-on-primary"
+            : "bg-secondary-container text-on-secondary-container",
         )}
       >
         <Icon name={icon} filled />
@@ -496,7 +507,9 @@ function PlanStep({
                   <span
                     className={cn(
                       "flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-xl text-xs font-bold leading-tight",
-                      selected ? "bg-primary text-on-primary" : "bg-secondary-container text-on-secondary-container",
+                      selected
+                        ? "bg-primary text-on-primary"
+                        : "bg-secondary-container text-on-secondary-container",
                     )}
                     aria-hidden
                   >

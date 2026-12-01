@@ -122,9 +122,7 @@ function SearchPage() {
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder={
-                mode === "keyword"
-                  ? "anxiety, love, beginning…"
-                  : "How do I deal with fear?"
+                mode === "keyword" ? "anxiety, love, beginning…" : "How do I deal with fear?"
               }
               className="h-12 w-full rounded-lg border border-divider-soft bg-card pl-10 pr-3 text-sm focus:border-primary focus:outline-none"
             />
@@ -168,8 +166,8 @@ function SearchPage() {
 
         {mode === "meaning" && (
           <p className="text-xs text-on-surface-variant">
-            Meaning search finds verses that <em>express</em> your idea — even if
-            they don't use your exact words.
+            Meaning search finds verses that <em>express</em> your idea — even if they don't use
+            your exact words.
           </p>
         )}
 
@@ -201,9 +199,7 @@ function SearchPage() {
               </li>
             ))}
             {submitted && hits.length === 0 && (
-              <Card className="text-center text-sm text-on-surface-variant">
-                No matches.
-              </Card>
+              <Card className="text-center text-sm text-on-surface-variant">No matches.</Card>
             )}
           </ul>
         )}

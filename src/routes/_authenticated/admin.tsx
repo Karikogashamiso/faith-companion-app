@@ -31,7 +31,11 @@ function Admin() {
   if (!isAdmin.data) {
     return (
       <AppShell title="Admin">
-        <EmptyState icon="lock" title="Admins only" description="This page requires the admin role." />
+        <EmptyState
+          icon="lock"
+          title="Admins only"
+          description="This page requires the admin role."
+        />
       </AppShell>
     );
   }
@@ -52,4 +56,3 @@ function Admin() {
     </AppShell>
   );
 }
-

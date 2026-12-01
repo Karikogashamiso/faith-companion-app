@@ -67,7 +67,7 @@ npx cap sync
    identifiers that match the plan ids the app requests (`PLAN_IDS` in
    `src/lib/pricing.ts`): `companion_monthly` and `companion_yearly`, each with a
    7-day free trial as its introductory offer (`TRIAL_DAYS`). No other plans are sold.
-3. Put the products in a RevenueCat **Offering** marked *current*.
+3. Put the products in a RevenueCat **Offering** marked _current_.
 4. Set the **public SDK keys** as env vars (safe in the client):
    - `VITE_RC_IOS_KEY`, `VITE_RC_ANDROID_KEY`
 5. Create the entitlement **`companion`** and attach the monthly and yearly

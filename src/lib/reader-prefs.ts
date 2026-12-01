@@ -26,8 +26,7 @@ export const LINE_HEIGHTS: Record<LineSpacing, number> = {
 export const FONT_STACKS: Record<FontFamily, string> = {
   serif: "'Libre Baskerville', Georgia, 'Times New Roman', serif",
   sans: "'Inter', system-ui, -apple-system, sans-serif",
-  dyslexic:
-    "'OpenDyslexic', 'Atkinson Hyperlegible', Verdana, system-ui, sans-serif",
+  dyslexic: "'OpenDyslexic', 'Atkinson Hyperlegible', Verdana, system-ui, sans-serif",
 };
 
 const DEFAULT: ReaderPrefs = {
@@ -38,7 +37,6 @@ const DEFAULT: ReaderPrefs = {
   animations: true,
 };
 
-
 export function getReaderPrefs(): ReaderPrefs {
   if (typeof localStorage === "undefined") return DEFAULT;
   try {
@@ -46,17 +44,13 @@ export function getReaderPrefs(): ReaderPrefs {
     const p = s ? JSON.parse(s) : {};
     return {
       scale: typeof p.scale === "number" ? p.scale : DEFAULT.scale,
-      family:
-        p.family === "sans" || p.family === "dyslexic" ? p.family : "serif",
+      family: p.family === "sans" || p.family === "dyslexic" ? p.family : "serif",
       lineSpacing:
-        p.lineSpacing === "tight" ||
-        p.lineSpacing === "normal" ||
-        p.lineSpacing === "loose"
+        p.lineSpacing === "tight" || p.lineSpacing === "normal" || p.lineSpacing === "loose"
           ? p.lineSpacing
           : "relaxed",
       density: p.density === "compact" ? "compact" : "comfortable",
       animations: p.animations === false ? false : true,
-
     };
   } catch {
     return DEFAULT;

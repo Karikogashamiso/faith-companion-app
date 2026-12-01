@@ -14,12 +14,7 @@ import {
   SectionHeader,
   Skeleton,
 } from "@/components/app/ui";
-import {
-  addDaysISO,
-  isMastered,
-  MASTERED_STAGE,
-  reviewMemory,
-} from "@/lib/memorization";
+import { addDaysISO, isMastered, MASTERED_STAGE, reviewMemory } from "@/lib/memorization";
 import { todayLocalISO } from "@/lib/streak";
 
 export const Route = createFileRoute("/_authenticated/memorize")({
@@ -116,19 +111,13 @@ function Memorize() {
                 “{v.verse_text}”
               </p>
             ) : (
-              <p className="mt-10 text-on-primary-container">
-                Recite it from memory, then reveal.
-              </p>
+              <p className="mt-10 text-on-primary-container">Recite it from memory, then reveal.</p>
             )}
           </Card>
 
           {revealed ? (
             <div className="grid grid-cols-2 gap-gutter">
-              <Button
-                variant="secondary"
-                leftIcon="replay"
-                onClick={() => grade(v, false)}
-              >
+              <Button variant="secondary" leftIcon="replay" onClick={() => grade(v, false)}>
                 Forgot
               </Button>
               <Button leftIcon="check" onClick={() => grade(v, true)}>
@@ -175,9 +164,7 @@ function Memorize() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="font-serif text-4xl">{due.length}</p>
-                  <p className="text-sm text-on-primary-container">
-                    due to review today
-                  </p>
+                  <p className="text-sm text-on-primary-container">due to review today</p>
                 </div>
                 <div className="text-right text-sm text-on-primary-container">
                   <p>{mastered} mastered</p>
@@ -210,9 +197,7 @@ function Memorize() {
                   >
                     <div className="min-w-0">
                       <p className="font-semibold text-primary">{v.verse_ref}</p>
-                      <p className="truncate text-sm text-on-surface-variant">
-                        {v.verse_text}
-                      </p>
+                      <p className="truncate text-sm text-on-surface-variant">{v.verse_text}</p>
                     </div>
                     {isMastered(v.stage) ? (
                       <Chip tone="accent" icon="verified" iconFilled>

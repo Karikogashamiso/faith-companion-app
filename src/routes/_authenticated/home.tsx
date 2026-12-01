@@ -8,26 +8,11 @@ import { Icon } from "@/components/app/icon";
 import { Constellation } from "@/components/app/constellation";
 import { VerseImageSheet } from "@/components/app/verse-image";
 
-import {
-  Button,
-  Card,
-  Chip,
-  IconBadge,
-  SectionHeader,
-  Skeleton,
-} from "@/components/app/ui";
+import { Button, Card, Chip, IconBadge, SectionHeader, Skeleton } from "@/components/app/ui";
 import { computeStreak, todayLocalISO } from "@/lib/streak";
-import {
-  DAILY_XP,
-  PLAN_DAY_XP,
-  dailyAchievementCodes,
-  levelFromXp,
-} from "@/lib/gamification";
+import { DAILY_XP, PLAN_DAY_XP, dailyAchievementCodes, levelFromXp } from "@/lib/gamification";
 import { currentSeason } from "@/lib/seasons";
-import {
-  getReadingPosition,
-  type ReadingPosition,
-} from "@/lib/reading-position";
+import { getReadingPosition, type ReadingPosition } from "@/lib/reading-position";
 import { planDay1StartedKey, planDay1ViewedKey } from "@/lib/plan-day-progress";
 
 export const Route = createFileRoute("/_authenticated/home")({
@@ -107,7 +92,11 @@ function Home() {
             }
           }
           if (changed) {
-            try { localStorage.setItem(viewedKey, JSON.stringify(next)); } catch { /* ignore */ }
+            try {
+              localStorage.setItem(viewedKey, JSON.stringify(next));
+            } catch {
+              /* ignore */
+            }
             return next;
           }
           return prev;
@@ -138,7 +127,10 @@ function Home() {
       announcedCompleteRef.current = true;
       if (announceTimerRef.current) window.clearTimeout(announceTimerRef.current);
       setResumeAnnouncement("Day 1 is fully completed.");
-      announceTimerRef.current = window.setTimeout(() => setResumeAnnouncement(IDLE_ANNOUNCEMENT), 3000);
+      announceTimerRef.current = window.setTimeout(
+        () => setResumeAnnouncement(IDLE_ANNOUNCEMENT),
+        3000,
+      );
     }
     if (!fullyCompleted) {
       announcedCompleteRef.current = false;
@@ -156,7 +148,6 @@ function Home() {
       }
     };
   }, []);
-
 
   const [devo, setDevo] = useState<{
     reflection: string;
@@ -202,11 +193,11 @@ function Home() {
   }, [user.id]);
 
   async function load() {
-      const { data: prof } = await (supabase as any)
-        .from("profiles")
-        .select("default_version_id, active_plan_id, ai_enabled, welcome_progress")
-        .eq("id", user.id)
-        .maybeSingle();
+    const { data: prof } = await (supabase as any)
+      .from("profiles")
+      .select("default_version_id, active_plan_id, ai_enabled, welcome_progress")
+      .eq("id", user.id)
+      .maybeSingle();
 
     setAiEnabled((prof?.ai_enabled as boolean | undefined) ?? true);
     const wp = (prof?.welcome_progress ?? {}) as {
@@ -218,11 +209,7 @@ function Home() {
 
     let versionId = prof?.default_version_id;
     if (!versionId) {
-      const { data: v } = await supabase
-        .from("bible_versions")
-        .select("id")
-        .limit(1)
-        .maybeSingle();
+      const { data: v } = await supabase.from("bible_versions").select("id").limit(1).maybeSingle();
       versionId = v?.id ?? null;
     }
 
@@ -328,29 +315,28 @@ function Home() {
         if (planDayCount && planCurrentDay >= planDayCount) planJustFinished = true;
       }
 
-    // Recompute the streak including today, then grant rewards server-side.
-    const { data: act } = await supabase
-      .from("daily_activity")
-      .select("activity_date")
-      .eq("user_id", user.id)
-      .order("activity_date", { ascending: false })
-      .limit(120);
-    const newStreak = computeStreak(
-      (act ?? []).map((a: any) => a.activity_date as string),
-    ).current;
+      // Recompute the streak including today, then grant rewards server-side.
+      const { data: act } = await supabase
+        .from("daily_activity")
+        .select("activity_date")
+        .eq("user_id", user.id)
+        .order("activity_date", { ascending: false })
+        .limit(120);
+      const newStreak = computeStreak(
+        (act ?? []).map((a: any) => a.activity_date as string),
+      ).current;
 
-    await supabase.rpc("add_xp" as any, { _amount: xpGain });
-    let unlocked = 0;
-    for (const code of dailyAchievementCodes({ streak: newStreak, planJustFinished })) {
-      const { data: isNew } = await supabase.rpc("unlock_achievement" as any, {
-        _code: code,
-      });
-      if (isNew) unlocked++;
-    }
+      await supabase.rpc("add_xp" as any, { _amount: xpGain });
+      let unlocked = 0;
+      for (const code of dailyAchievementCodes({ streak: newStreak, planJustFinished })) {
+        const { data: isNew } = await supabase.rpc("unlock_achievement" as any, {
+          _code: code,
+        });
+        if (isNew) unlocked++;
+      }
 
       toast.success(`+${xpGain} XP`, {
-        description:
-          newStreak > 1 ? `${newStreak}-day streak — keep it going` : "Day complete",
+        description: newStreak > 1 ? `${newStreak}-day streak — keep it going` : "Day complete",
       });
       if (unlocked > 0) {
         toast("🏅 Achievement unlocked!", {
@@ -370,48 +356,59 @@ function Home() {
       <div className="space-y-stack-lg">
         {/* First-run nudge — show until the user has picked a plan.
             If they paused midway, deep-link back to the exact step. */}
-        {!activePlanId && !welcomeCompleted && (() => {
-          const inProgress = welcomeStep !== null && welcomeStep > 0;
-          const stepLabels = ["tradition", "AI preference", "first reading plan"];
-          const nextLabel = stepLabels[Math.min(welcomeStep ?? 0, 2)];
-          return (
-            <Link
-              to="/welcome"
-              search={inProgress ? { step: welcomeStep ?? 0 } : undefined}
-              className="block"
-            >
-              <Card tone="accent" interactive className="flex items-center gap-4 gold-ribbon">
-                <IconBadge name={inProgress ? "play_circle" : "waving_hand"} filled tone="wood" />
-                <div className="min-w-0 flex-1">
-                  <p className="font-serif text-lg text-primary">
-                    {inProgress ? "Continue onboarding" : "Get set up in 60 seconds"}
-                  </p>
-                  <p className="truncate text-sm text-on-surface-variant">
-                    {inProgress
-                      ? `Pick up at step ${(welcomeStep ?? 0) + 1} of 3 — ${nextLabel}.`
-                      : "Pick your tradition, confirm AI, and start your first reading plan."}
-                  </p>
-                </div>
-                <Chip tone="ink" className="shrink-0">
-                  {inProgress ? "Resume" : "Start"}
-                </Chip>
-              </Card>
-            </Link>
-          );
-        })()}
+        {!activePlanId &&
+          !welcomeCompleted &&
+          (() => {
+            const inProgress = welcomeStep !== null && welcomeStep > 0;
+            const stepLabels = ["tradition", "AI preference", "first reading plan"];
+            const nextLabel = stepLabels[Math.min(welcomeStep ?? 0, 2)];
+            return (
+              <Link
+                to="/welcome"
+                search={inProgress ? { step: welcomeStep ?? 0 } : undefined}
+                className="block"
+              >
+                <Card tone="accent" interactive className="flex items-center gap-4 gold-ribbon">
+                  <IconBadge name={inProgress ? "play_circle" : "waving_hand"} filled tone="wood" />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-serif text-lg text-primary">
+                      {inProgress ? "Continue onboarding" : "Get set up in 60 seconds"}
+                    </p>
+                    <p className="truncate text-sm text-on-surface-variant">
+                      {inProgress
+                        ? `Pick up at step ${(welcomeStep ?? 0) + 1} of 3 — ${nextLabel}.`
+                        : "Pick your tradition, confirm AI, and start your first reading plan."}
+                    </p>
+                  </div>
+                  <Chip tone="ink" className="shrink-0">
+                    {inProgress ? "Resume" : "Start"}
+                  </Chip>
+                </Card>
+              </Link>
+            );
+          })()}
 
         {/* Post-onboarding CTA — first-time users see a clear "Start my plan"
             entry point until they complete day 1. Jumps straight into today's
             plan details below and unlocks the "plan started" achievement. */}
-        {welcomeCompleted && activePlanId && planCurrentDay === 1 && !completedToday && planDay && (
+        {welcomeCompleted &&
+          activePlanId &&
+          planCurrentDay === 1 &&
+          !completedToday &&
+          planDay &&
           (() => {
             const order: Array<{ id: string; present: boolean; label: string }> = [
               { id: "plan-passage", present: true, label: "Passage" },
-              { id: "plan-reflection", present: Boolean(planDay.reflection_md), label: "Reflection" },
+              {
+                id: "plan-reflection",
+                present: Boolean(planDay.reflection_md),
+                label: "Reflection",
+              },
               { id: "plan-prayer", present: Boolean(planDay.prayer_md), label: "Prayer" },
             ];
             const presentItems = order.filter((o) => o.present);
-            const day1FullyCompleted = presentItems.length > 0 && presentItems.every((o) => day1Viewed[o.id]);
+            const day1FullyCompleted =
+              presentItems.length > 0 && presentItems.every((o) => day1Viewed[o.id]);
 
             const scrollToItem = (targetId: string, label: string, mode: "resume" | "review") => {
               const el = document.getElementById(targetId);
@@ -423,7 +420,7 @@ function Home() {
               // wipe out the newest one; only the latest destination is read.
               if (announceTimerRef.current) window.clearTimeout(announceTimerRef.current);
               setResumeAnnouncement(
-                mode === "review" ? `Reviewing ${label}.` : `Resuming Day 1 at ${label}.`
+                mode === "review" ? `Reviewing ${label}.` : `Resuming Day 1 at ${label}.`,
               );
               target.scrollIntoView({ behavior: "smooth", block: "start" });
 
@@ -435,7 +432,10 @@ function Home() {
                 target.focus({ preventScroll: true });
                 setResumeHighlightId(targetId);
                 window.setTimeout(() => setResumeHighlightId(null), 2400);
-                announceTimerRef.current = window.setTimeout(() => setResumeAnnouncement(IDLE_ANNOUNCEMENT), 3000);
+                announceTimerRef.current = window.setTimeout(
+                  () => setResumeAnnouncement(IDLE_ANNOUNCEMENT),
+                  3000,
+                );
               };
               const fallbackTimer = window.setTimeout(finish, 800);
               window.addEventListener("scrollend", finish, { once: true });
@@ -495,7 +495,11 @@ function Home() {
                   if (!day1Started) {
                     void supabase.rpc("unlock_achievement" as any, { _code: "plan_started" });
                     if (startedKey) {
-                      try { localStorage.setItem(startedKey, "1"); } catch { /* ignore */ }
+                      try {
+                        localStorage.setItem(startedKey, "1");
+                      } catch {
+                        /* ignore */
+                      }
                     }
                     setDay1Started(true);
                   }
@@ -505,7 +509,7 @@ function Home() {
                   scrollToItem(
                     firstIncomplete?.id ?? "todays-journey",
                     firstIncomplete?.label ?? "Today's Journey",
-                    "resume"
+                    "resume",
                   );
                 }}
                 className="block w-full text-left"
@@ -517,9 +521,7 @@ function Home() {
                       {day1Started ? "Resume Day 1" : "Start my plan"}
                     </p>
                     <p className="truncate text-sm text-on-surface-variant">
-                      {planTitle
-                        ? `${planTitle} — Day 1`
-                        : "Begin day 1 of your reading plan."}
+                      {planTitle ? `${planTitle} — Day 1` : "Begin day 1 of your reading plan."}
                     </p>
                   </div>
                   <Chip tone="ink" className="shrink-0">
@@ -528,26 +530,21 @@ function Home() {
                 </Card>
               </button>
             );
-          })()
-        )}
+          })()}
 
         {/* Screen-reader-only live region announcing Resume Day 1 navigation. */}
         <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
           {resumeAnnouncement}
         </div>
 
-
         {/* Seasonal conversion campaign (Lent / Advent / New Year) */}
         {aiEnabled && season && (
-
           <Link to="/companion" className="block">
             <Card tone="accent" interactive className="flex items-center gap-4">
               <IconBadge name="local_florist" filled tone="wood" />
               <div className="min-w-0 flex-1">
                 <p className="font-serif text-lg text-primary">{season.title}</p>
-                <p className="truncate text-sm text-on-surface-variant">
-                  {season.blurb}
-                </p>
+                <p className="truncate text-sm text-on-surface-variant">{season.blurb}</p>
               </div>
               <Chip tone="ink" className="shrink-0">
                 {season.cta}
@@ -559,15 +556,15 @@ function Home() {
         {/* Welcome + progress */}
         <section className="space-y-1">
           <p className="label-caps text-primary">
-            {new Date().toLocaleDateString("en-US", {
-              weekday: "long",
-              month: "long",
-              day: "numeric",
-            }).toUpperCase()}
+            {new Date()
+              .toLocaleDateString("en-US", {
+                weekday: "long",
+                month: "long",
+                day: "numeric",
+              })
+              .toUpperCase()}
           </p>
-          <h2 className="font-serif text-2xl text-primary">
-            {greeting}, Believer
-          </h2>
+          <h2 className="font-serif text-2xl text-primary">{greeting}, Believer</h2>
         </section>
 
         {/* Continue reading */}
@@ -649,7 +646,6 @@ function Home() {
           <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/40 to-transparent" />
           <Constellation count={22} spotlight={false} />
           {verse && (
-
             <button
               onClick={() => setShareVerse(verse)}
               aria-label="Share today's verse"
@@ -685,7 +681,9 @@ function Home() {
               <h3 className="label-caps text-on-surface-variant mb-3">DAILY READING</h3>
               <div className="flex items-end justify-between mb-2">
                 <span className="font-serif text-2xl text-primary">
-                  {completedToday ? "100%" : `${Math.min(100, Math.round((streak.current / 7) * 100))}%`}
+                  {completedToday
+                    ? "100%"
+                    : `${Math.min(100, Math.round((streak.current / 7) * 100))}%`}
                 </span>
                 <span className="text-sm text-on-surface-variant">
                   {streak.current} day{streak.current === 1 ? "" : "s"} streak
@@ -694,7 +692,9 @@ function Home() {
               <div className="w-full bg-surface-variant h-1.5 rounded-full overflow-hidden">
                 <div
                   className="bg-primary h-full rounded-full shadow-[0_0_8px_rgba(230,195,100,0.5)]"
-                  style={{ width: `${completedToday ? 100 : Math.min(100, Math.round((streak.current / 7) * 100))}%` }}
+                  style={{
+                    width: `${completedToday ? 100 : Math.min(100, Math.round((streak.current / 7) * 100))}%`,
+                  }}
                 />
               </div>
             </div>
@@ -713,7 +713,9 @@ function Home() {
               <div className="bg-surface-container rounded-xl p-5 border border-outline-variant h-full flex flex-col justify-between hover:bg-surface-container-high transition-colors">
                 <div>
                   <h3 className="label-caps text-on-surface-variant mb-3">CONTINUE READING</h3>
-                  <p className="font-serif text-xl text-primary">{resume.book} {resume.chapter}</p>
+                  <p className="font-serif text-xl text-primary">
+                    {resume.book} {resume.chapter}
+                  </p>
                   <p className="text-sm text-on-surface-variant mt-1">Pick up where you left off</p>
                 </div>
                 <div className="mt-4 flex items-center gap-1 text-primary text-sm font-semibold">
@@ -727,7 +729,9 @@ function Home() {
                 <div>
                   <h3 className="label-caps text-on-surface-variant mb-3">MY PRAYERS</h3>
                   <p className="font-serif text-xl text-primary">Prayer Requests</p>
-                  <p className="text-sm text-on-surface-variant mt-1">Keep track of what&apos;s on your heart</p>
+                  <p className="text-sm text-on-surface-variant mt-1">
+                    Keep track of what&apos;s on your heart
+                  </p>
                 </div>
                 <div className="mt-4 flex items-center gap-1 text-primary text-sm font-semibold">
                   Open <Icon name="arrow_forward" className="text-base" />
@@ -741,38 +745,61 @@ function Home() {
         <div className="gold-rule w-full" />
 
         {/* Today's AI reflection (grounded on the verse of the day) */}
-        {aiEnabled && (devoLoading ? (
-          <Skeleton className="h-32" />
-        ) : devo ? (
-          <section>
-            <h3 className="font-serif text-2xl text-primary mb-stack-sm">Featured Reflections</h3>
-            <Link to="/study" className="group block">
-              <div className="bg-surface-container-low hover:bg-surface-container transition-all duration-300 rounded-xl p-5 border border-outline-variant flex gap-5 cursor-pointer">
-                <div className="w-14 h-14 rounded-lg bg-crisis-blue flex items-center justify-center shrink-0">
-                  <Icon name="auto_awesome" className="text-primary text-2xl" />
+        {aiEnabled &&
+          (devoLoading ? (
+            <Skeleton className="h-32" />
+          ) : devo ? (
+            <section>
+              <h3 className="font-serif text-2xl text-primary mb-stack-sm">Featured Reflections</h3>
+              <Link to="/study" className="group block">
+                <div className="bg-surface-container-low hover:bg-surface-container transition-all duration-300 rounded-xl p-5 border border-outline-variant flex gap-5 cursor-pointer">
+                  <div className="w-14 h-14 rounded-lg bg-crisis-blue flex items-center justify-center shrink-0">
+                    <Icon name="auto_awesome" className="text-primary text-2xl" />
+                  </div>
+                  <div className="flex flex-col justify-center">
+                    <span className="label-caps text-[10px] text-primary mb-1">
+                      AI PASTORAL GUIDANCE
+                    </span>
+                    <h4 className="font-serif text-lg text-on-surface group-hover:text-primary transition-colors">
+                      {devo.verse_ref}
+                    </h4>
+                    <p className="text-on-surface-variant text-sm line-clamp-2 mt-1">
+                      {devo.reflection}
+                    </p>
+                  </div>
                 </div>
-                <div className="flex flex-col justify-center">
-                  <span className="label-caps text-[10px] text-primary mb-1">AI PASTORAL GUIDANCE</span>
-                  <h4 className="font-serif text-lg text-on-surface group-hover:text-primary transition-colors">
-                    {devo.verse_ref}
-                  </h4>
-                  <p className="text-on-surface-variant text-sm line-clamp-2 mt-1">
-                    {devo.reflection}
-                  </p>
-                </div>
-              </div>
-            </Link>
-          </section>
-        ) : null)}
+              </Link>
+            </section>
+          ) : null)}
 
         {/* Quick links — Featured Reflections style */}
         <section>
           <div className="space-y-3">
             {[
-              { to: "/prayers" as const, icon: "front_hand", label: "My Prayers", desc: "Track what's on your heart" },
-              { to: "/memorize" as const, icon: "neurology", label: "Memorize", desc: "Hide God's word in your heart" },
-              { to: "/saved" as const, icon: "bookmark", label: "Saved", desc: "Verses you've bookmarked" },
-              { to: "/reminders" as const, icon: "alarm", label: "Reminders", desc: "Daily nudges to show up" },
+              {
+                to: "/prayers" as const,
+                icon: "front_hand",
+                label: "My Prayers",
+                desc: "Track what's on your heart",
+              },
+              {
+                to: "/memorize" as const,
+                icon: "neurology",
+                label: "Memorize",
+                desc: "Hide God's word in your heart",
+              },
+              {
+                to: "/saved" as const,
+                icon: "bookmark",
+                label: "Saved",
+                desc: "Verses you've bookmarked",
+              },
+              {
+                to: "/reminders" as const,
+                icon: "alarm",
+                label: "Reminders",
+                desc: "Daily nudges to show up",
+              },
             ].map((l) => (
               <Link key={l.to} to={l.to} className="group block">
                 <div className="bg-surface-container-low hover:bg-surface-container transition-all duration-300 rounded-xl p-4 border border-outline-variant flex items-center gap-4 cursor-pointer">
@@ -801,8 +828,12 @@ function Home() {
           <div className="grid grid-cols-2 gap-stack-sm sm:grid-cols-3">
             {[
               { to: "/bible" as const, icon: "menu_book", label: "Bible" },
-              ...(aiEnabled ? [{ to: "/study" as const, icon: "auto_awesome", label: "AI Study" }] : []),
-              ...(aiEnabled ? [{ to: "/companion" as const, icon: "favorite", label: "Companion" }] : []),
+              ...(aiEnabled
+                ? [{ to: "/study" as const, icon: "auto_awesome", label: "AI Study" }]
+                : []),
+              ...(aiEnabled
+                ? [{ to: "/companion" as const, icon: "favorite", label: "Companion" }]
+                : []),
               { to: "/plans" as const, icon: "calendar_month", label: "Plans" },
               { to: "/memorize" as const, icon: "neurology", label: "Memorize" },
               { to: "/listen" as const, icon: "headphones", label: "Listen" },
@@ -836,10 +867,7 @@ function Home() {
         <section id="todays-journey" className="space-y-stack-md scroll-mt-24 outline-none">
           <SectionHeader
             trailing={
-              <Link
-                to="/plans"
-                className="text-sm font-semibold text-wood-warm hover:text-primary"
-              >
+              <Link to="/plans" className="text-sm font-semibold text-wood-warm hover:text-primary">
                 {planDay ? `Day ${planDay.day_number}` : "Plans"}
               </Link>
             }
@@ -849,7 +877,10 @@ function Home() {
 
           {planDay ? (
             <div className="grid grid-cols-1 gap-gutter md:grid-cols-2">
-              <div id="plan-passage" className={`scroll-mt-24 outline-none rounded-lg transition-shadow ${resumeHighlightId === "plan-passage" ? "resume-highlight" : ""}`}>
+              <div
+                id="plan-passage"
+                className={`scroll-mt-24 outline-none rounded-lg transition-shadow ${resumeHighlightId === "plan-passage" ? "resume-highlight" : ""}`}
+              >
                 <JourneyCard
                   icon="menu_book"
                   eyebrow="The Passage"
@@ -858,7 +889,10 @@ function Home() {
                 />
               </div>
               {planDay.reflection_md && (
-                <div id="plan-reflection" className={`scroll-mt-24 outline-none rounded-lg transition-shadow ${resumeHighlightId === "plan-reflection" ? "resume-highlight" : ""}`}>
+                <div
+                  id="plan-reflection"
+                  className={`scroll-mt-24 outline-none rounded-lg transition-shadow ${resumeHighlightId === "plan-reflection" ? "resume-highlight" : ""}`}
+                >
                   <JourneyCard
                     icon="psychology"
                     eyebrow="Reflection"
@@ -868,20 +902,18 @@ function Home() {
                 </div>
               )}
               {planDay.prayer_md && (
-                <div id="plan-prayer" className={`scroll-mt-24 outline-none rounded-lg transition-shadow md:col-span-2 ${resumeHighlightId === "plan-prayer" ? "resume-highlight" : ""}`}>
-                  <Card
-                    tone="info"
-                    className="flex flex-col items-start gap-4"
-                  >
+                <div
+                  id="plan-prayer"
+                  className={`scroll-mt-24 outline-none rounded-lg transition-shadow md:col-span-2 ${resumeHighlightId === "plan-prayer" ? "resume-highlight" : ""}`}
+                >
+                  <Card tone="info" className="flex flex-col items-start gap-4">
                     <div className="flex items-center gap-4">
                       <IconBadge name="front_hand" filled tone="ink" shape="round" size="lg" />
                       <div>
                         <p className="text-sm font-semibold uppercase tracking-wide text-primary">
                           The Prayer
                         </p>
-                        <h4 className="font-serif text-xl text-primary">
-                          A moment of prayer
-                        </h4>
+                        <h4 className="font-serif text-xl text-primary">A moment of prayer</h4>
                       </div>
                     </div>
                     <p className="whitespace-pre-wrap font-serif italic leading-relaxed text-on-surface-variant">
@@ -900,8 +932,8 @@ function Home() {
                 </p>
               </div>
               <p className="mt-2 text-sm text-on-surface-variant">
-                Its daily readings open with Companion. Your progress is saved: subscribe to
-                pick up where you left off, or start one of the free plans.
+                Its daily readings open with Companion. Your progress is saved: subscribe to pick up
+                where you left off, or start one of the free plans.
               </p>
               <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
                 <Link
@@ -942,8 +974,8 @@ function Home() {
           ) : (
             <Card>
               <p className="text-on-surface-variant">
-                No active plan yet. A short daily reading is the easiest way to
-                build the habit — there's no rush.
+                No active plan yet. A short daily reading is the easiest way to build the habit —
+                there's no rush.
               </p>
               <Link
                 to="/plans"
@@ -963,11 +995,7 @@ function Home() {
         <section className="space-y-stack-md pb-4">
           <SectionHeader>Community Prayer</SectionHeader>
           <Link to="/wall" className="group block">
-            <Card
-              tone="ink"
-              interactive
-              className="flex items-center justify-between gap-4"
-            >
+            <Card tone="ink" interactive className="flex items-center justify-between gap-4">
               <div>
                 <p className="mb-1 text-sm font-semibold text-on-primary-container">
                   You're never praying alone
@@ -986,9 +1014,7 @@ function Home() {
             <Card interactive className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <IconBadge name="group" tone="neutral" />
-                <p className="font-serif text-lg text-primary">
-                  Your groups & circles
-                </p>
+                <p className="font-serif text-lg text-primary">Your groups & circles</p>
               </div>
               <Icon
                 name="arrow_forward"
@@ -1043,9 +1069,7 @@ function JourneyCard({
           {eyebrow}
         </p>
         <h4 className="font-serif text-xl text-primary">{title}</h4>
-        <p className="mt-2 line-clamp-2 whitespace-pre-wrap text-on-surface-variant">
-          {body}
-        </p>
+        <p className="mt-2 line-clamp-2 whitespace-pre-wrap text-on-surface-variant">{body}</p>
       </div>
     </Card>
   );

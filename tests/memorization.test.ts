@@ -11,9 +11,7 @@ describe("reviewMemory", () => {
   it("advances the stage and lengthens the interval when remembered", () => {
     expect(reviewMemory(0, true)).toEqual({ stage: 1, dueInDays: STEP_DAYS[1] });
     expect(reviewMemory(2, true).stage).toBe(3);
-    expect(reviewMemory(2, true).dueInDays).toBeGreaterThan(
-      reviewMemory(1, true).dueInDays,
-    );
+    expect(reviewMemory(2, true).dueInDays).toBeGreaterThan(reviewMemory(1, true).dueInDays);
   });
   it("resets to stage 0 when forgotten", () => {
     expect(reviewMemory(5, false)).toEqual({ stage: 0, dueInDays: STEP_DAYS[0] });

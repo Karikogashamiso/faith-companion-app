@@ -23,22 +23,22 @@ export function formatTime(hhmm: string): string {
 export function describeDays(days: number[]): string {
   const set = new Set(days);
   if (set.size === 7) return "Every day";
-  if (set.size === 5 && [1, 2, 3, 4, 5].every((d) => set.has(d)))
-    return "Weekdays";
+  if (set.size === 5 && [1, 2, 3, 4, 5].every((d) => set.has(d))) return "Weekdays";
   if (set.size === 2 && set.has(0) && set.has(6)) return "Weekends";
   const names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  return [...days].sort().map((d) => names[d]).join(", ") || "Never";
+  return (
+    [...days]
+      .sort()
+      .map((d) => names[d])
+      .join(", ") || "Never"
+  );
 }
 
 /**
  * The next Date this reminder should fire after `now`, or null if no days are
  * selected. Looks up to 8 days ahead.
  */
-export function nextOccurrence(
-  now: Date,
-  hhmm: string,
-  days: number[],
-): Date | null {
+export function nextOccurrence(now: Date, hhmm: string, days: number[]): Date | null {
   if (!days.length) return null;
   const { h, m } = parseHHMM(hhmm);
   const set = new Set(days);

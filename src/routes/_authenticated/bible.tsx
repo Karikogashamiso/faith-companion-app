@@ -36,14 +36,86 @@ function highlightRowClass(color: string | undefined): string {
 
 // Canonical book order — used to split the rail into Old / New Testament and
 // to keep books in scripture order regardless of DB order.
-const OT_BOOKS = ["Genesis","Exodus","Leviticus","Numbers","Deuteronomy","Joshua","Judges","Ruth","1 Samuel","2 Samuel","1 Kings","2 Kings","1 Chronicles","2 Chronicles","Ezra","Nehemiah","Esther","Job","Psalms","Proverbs","Ecclesiastes","Song of Solomon","Isaiah","Jeremiah","Lamentations","Ezekiel","Daniel","Hosea","Joel","Amos","Obadiah","Jonah","Micah","Nahum","Habakkuk","Zephaniah","Haggai","Zechariah","Malachi"];
-const NT_BOOKS = ["Matthew","Mark","Luke","John","Acts","Romans","1 Corinthians","2 Corinthians","Galatians","Ephesians","Philippians","Colossians","1 Thessalonians","2 Thessalonians","1 Timothy","2 Timothy","Titus","Philemon","Hebrews","James","1 Peter","2 Peter","1 John","2 John","3 John","Jude","Revelation"];
+const OT_BOOKS = [
+  "Genesis",
+  "Exodus",
+  "Leviticus",
+  "Numbers",
+  "Deuteronomy",
+  "Joshua",
+  "Judges",
+  "Ruth",
+  "1 Samuel",
+  "2 Samuel",
+  "1 Kings",
+  "2 Kings",
+  "1 Chronicles",
+  "2 Chronicles",
+  "Ezra",
+  "Nehemiah",
+  "Esther",
+  "Job",
+  "Psalms",
+  "Proverbs",
+  "Ecclesiastes",
+  "Song of Solomon",
+  "Isaiah",
+  "Jeremiah",
+  "Lamentations",
+  "Ezekiel",
+  "Daniel",
+  "Hosea",
+  "Joel",
+  "Amos",
+  "Obadiah",
+  "Jonah",
+  "Micah",
+  "Nahum",
+  "Habakkuk",
+  "Zephaniah",
+  "Haggai",
+  "Zechariah",
+  "Malachi",
+];
+const NT_BOOKS = [
+  "Matthew",
+  "Mark",
+  "Luke",
+  "John",
+  "Acts",
+  "Romans",
+  "1 Corinthians",
+  "2 Corinthians",
+  "Galatians",
+  "Ephesians",
+  "Philippians",
+  "Colossians",
+  "1 Thessalonians",
+  "2 Thessalonians",
+  "1 Timothy",
+  "2 Timothy",
+  "Titus",
+  "Philemon",
+  "Hebrews",
+  "James",
+  "1 Peter",
+  "2 Peter",
+  "1 John",
+  "2 John",
+  "3 John",
+  "Jude",
+  "Revelation",
+];
 
 export const Route = createFileRoute("/_authenticated/bible")({
   head: () => ({
     meta: [
       { title: "Bible · Candlelit Word" },
-      { name: "description", content: "Read the Bible in 8 translations with parallel compare, highlights, and study tools — designed like an illuminated manuscript." },
+      {
+        name: "description",
+        content:
+          "Read the Bible in 8 translations with parallel compare, highlights, and study tools — designed like an illuminated manuscript.",
+      },
     ],
   }),
   component: Bible,
@@ -99,12 +171,10 @@ function Bible() {
     setThemeState(getStoredTheme());
   }, []);
 
-
   const fontFamily = FONT_STACKS[family];
   const lineHeight = LINE_HEIGHTS[lineSpacing];
   const verseGapClass = density === "compact" ? "space-y-2" : "space-y-5";
   const versePadY = density === "compact" ? "py-0.5" : "py-1";
-
 
   // Seed the note editor when a verse is opened; clear when closed.
   useEffect(() => {
@@ -119,7 +189,9 @@ function Bible() {
     const onClick = (e: MouseEvent) => {
       if (!versionBtnRef.current?.contains(e.target as Node)) setVersionMenuOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setVersionMenuOpen(false); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setVersionMenuOpen(false);
+    };
     window.addEventListener("mousedown", onClick);
     window.addEventListener("keydown", onKey);
     return () => {
@@ -131,12 +203,10 @@ function Bible() {
   useEffect(() => {
     void (async () => {
       // Load ALL translations (metadata) so the 8-version switcher is populated.
-      const { data } = await supabase
-        .from("bible_versions")
-        .select("id, name, abbreviation");
+      const { data } = await supabase.from("bible_versions").select("id, name, abbreviation");
       const vs = (data ?? []) as Version[];
       // Sort by our preferred display order.
-      const order = ["KJV","WEB","ASV","BBE","YLT","DBY","WBT","AKJV"];
+      const order = ["KJV", "WEB", "ASV", "BBE", "YLT", "DBY", "WBT", "AKJV"];
       vs.sort((a, b) => {
         const ai = order.indexOf(a.abbreviation);
         const bi = order.indexOf(b.abbreviation);
@@ -163,9 +233,7 @@ function Bible() {
         .select("default_version_id")
         .eq("id", user.id)
         .maybeSingle();
-      const vid =
-        (p?.default_version_id as string | null) ??
-        (contentIds[0] ?? vs[0]?.id ?? null);
+      const vid = (p?.default_version_id as string | null) ?? contentIds[0] ?? vs[0]?.id ?? null;
       setVersionId(vid);
     })();
   }, [user.id]);
@@ -177,7 +245,7 @@ function Bible() {
       const { data } = await supabase.rpc("bible_books" as any, {
         p_version_id: versionId,
       });
-      const rows = ((data ?? []) as unknown) as { book: string; chapters: number }[];
+      const rows = (data ?? []) as unknown as { book: string; chapters: number }[];
       // If this translation has no cached content, fall back to the full canon
       // list so the rail still shows every book (chapter counts unknown → 1).
       if (!rows.length) {
@@ -232,8 +300,16 @@ function Bible() {
         const ids = list.map((v) => v.id);
         try {
           const [{ data: h }, { data: n }] = await Promise.all([
-            supabase.from("user_highlights").select("verse_id, color").eq("user_id", user.id).in("verse_id", ids),
-            (supabase as any).from("user_notes").select("id, verse_id, body").eq("user_id", user.id).in("verse_id", ids),
+            supabase
+              .from("user_highlights")
+              .select("verse_id, color")
+              .eq("user_id", user.id)
+              .in("verse_id", ids),
+            (supabase as any)
+              .from("user_notes")
+              .select("id, verse_id, body")
+              .eq("user_id", user.id)
+              .in("verse_id", ids),
           ]);
           setHighlights(new Map((h ?? []).map((x: any) => [x.verse_id, x.color || "yellow"])));
           setNotes(new Map((n ?? []).map((x: any) => [x.verse_id, { id: x.id, body: x.body }])));
@@ -265,7 +341,13 @@ function Bible() {
           .eq("chapter", chapter)
           .order("verse");
         if (error) throw error;
-        const full = (data ?? []) as { id: number; book: string; chapter: number; verse: number; text: string }[];
+        const full = (data ?? []) as {
+          id: number;
+          book: string;
+          chapter: number;
+          verse: number;
+          text: string;
+        }[];
         if (full.length) void putCachedChapter(compareId, book, chapter, full);
         rows = full.map((v) => ({ verse: v.verse, text: v.text }));
       } catch {
@@ -289,10 +371,7 @@ function Bible() {
   const compareAbbr = versions.find((v) => v.id === compareId)?.abbreviation ?? "";
 
   const maxChapter = bookChapters[book] ?? 1;
-  const chapters = useMemo(
-    () => Array.from({ length: maxChapter }, (_, i) => i + 1),
-    [maxChapter],
-  );
+  const chapters = useMemo(() => Array.from({ length: maxChapter }, (_, i) => i + 1), [maxChapter]);
 
   // Split the rail into OT / NT groups, honoring the actual books available
   // for this translation (falls back to full canon when unknown).
@@ -335,19 +414,26 @@ function Bible() {
     else toast.error("Couldn't add", { description: error.message });
   }
 
-  function prevChapter() { if (chapter > 1) setChapter(chapter - 1); }
-  function nextChapter() { if (chapter < maxChapter) setChapter(chapter + 1); }
+  function prevChapter() {
+    if (chapter > 1) setChapter(chapter - 1);
+  }
+  function nextChapter() {
+    if (chapter < maxChapter) setChapter(chapter + 1);
+  }
 
   async function loadRelated(v: Verse) {
     if (!versionId) return;
     setRelated({ loading: true, hits: [] });
     try {
-      const r = await callFunction<{ results: NonNullable<typeof related>["hits"] }>("related-verses", {
-        versionId,
-        book: v.book,
-        chapter: v.chapter,
-        verse: v.verse,
-      });
+      const r = await callFunction<{ results: NonNullable<typeof related>["hits"] }>(
+        "related-verses",
+        {
+          versionId,
+          book: v.book,
+          chapter: v.chapter,
+          verse: v.verse,
+        },
+      );
       setRelated({ loading: false, hits: r.results ?? [] });
     } catch (err) {
       console.error("[bible] related verses failed", err);
@@ -356,18 +442,36 @@ function Bible() {
   }
 
   async function removeHighlight(v: Verse) {
-    const { error } = await supabase.from("user_highlights").delete().eq("user_id", user.id).eq("verse_id", v.id);
-    if (error) { toast.error("Couldn't remove highlight", { description: error.message }); return; }
-    const next = new Map(highlights); next.delete(v.id); setHighlights(next);
+    const { error } = await supabase
+      .from("user_highlights")
+      .delete()
+      .eq("user_id", user.id)
+      .eq("verse_id", v.id);
+    if (error) {
+      toast.error("Couldn't remove highlight", { description: error.message });
+      return;
+    }
+    const next = new Map(highlights);
+    next.delete(v.id);
+    setHighlights(next);
   }
   async function applyHighlight(v: Verse, color: string) {
     const existing = highlights.get(v.id);
     if (existing === color) return removeHighlight(v);
     const { error } = existing
-      ? await supabase.from("user_highlights").update({ color }).eq("user_id", user.id).eq("verse_id", v.id)
+      ? await supabase
+          .from("user_highlights")
+          .update({ color })
+          .eq("user_id", user.id)
+          .eq("verse_id", v.id)
       : await supabase.from("user_highlights").insert({ user_id: user.id, verse_id: v.id, color });
-    if (error) { toast.error("Couldn't highlight", { description: error.message }); return; }
-    const next = new Map(highlights); next.set(v.id, color); setHighlights(next);
+    if (error) {
+      toast.error("Couldn't highlight", { description: error.message });
+      return;
+    }
+    const next = new Map(highlights);
+    next.set(v.id, color);
+    setHighlights(next);
   }
 
   async function saveNote(v: Verse) {
@@ -377,22 +481,38 @@ function Bible() {
     try {
       if (!body) {
         if (!existing) return;
-        const { error } = await (supabase as any).from("user_notes").delete().eq("user_id", user.id).eq("verse_id", v.id);
+        const { error } = await (supabase as any)
+          .from("user_notes")
+          .delete()
+          .eq("user_id", user.id)
+          .eq("verse_id", v.id);
         if (error) throw error;
-        const next = new Map(notes); next.delete(v.id); setNotes(next);
+        const next = new Map(notes);
+        next.delete(v.id);
+        setNotes(next);
         toast("Note removed");
         return;
       }
       if (existing) {
-        const { error } = await (supabase as any).from("user_notes").update({ body }).eq("user_id", user.id).eq("verse_id", v.id);
+        const { error } = await (supabase as any)
+          .from("user_notes")
+          .update({ body })
+          .eq("user_id", user.id)
+          .eq("verse_id", v.id);
         if (error) throw error;
-        const next = new Map(notes); next.set(v.id, { id: existing.id, body }); setNotes(next);
+        const next = new Map(notes);
+        next.set(v.id, { id: existing.id, body });
+        setNotes(next);
       } else {
-        const { data, error } = await (supabase as any).from("user_notes")
+        const { data, error } = await (supabase as any)
+          .from("user_notes")
           .insert({ user_id: user.id, verse_id: v.id, body })
-          .select("id").single();
+          .select("id")
+          .single();
         if (error) throw error;
-        const next = new Map(notes); next.set(v.id, { id: data.id, body }); setNotes(next);
+        const next = new Map(notes);
+        next.set(v.id, { id: data.id, body });
+        setNotes(next);
       }
       toast("Note saved");
     } catch (e: any) {
@@ -407,26 +527,51 @@ function Bible() {
     const nextIdx = Math.min(SCALES.length - 1, Math.max(0, (idx === -1 ? 1 : idx) + dir));
     changeScale(SCALES[nextIdx]);
   }
-  function changeScale(s: (typeof SCALES)[number]) { setScale(s); setReaderPrefs({ scale: s }); }
-  function changeFamily(f: FontFamily) { setFamily(f); setReaderPrefs({ family: f }); }
-  function changeLineSpacing(l: LineSpacing) { setLineSpacing(l); setReaderPrefs({ lineSpacing: l }); }
-  function changeDensity(d: Density) { setDensity(d); setReaderPrefs({ density: d }); }
-  function changeAnimations(a: boolean) { setAnimations(a); setReaderPrefs({ animations: a }); }
+  function changeScale(s: (typeof SCALES)[number]) {
+    setScale(s);
+    setReaderPrefs({ scale: s });
+  }
+  function changeFamily(f: FontFamily) {
+    setFamily(f);
+    setReaderPrefs({ family: f });
+  }
+  function changeLineSpacing(l: LineSpacing) {
+    setLineSpacing(l);
+    setReaderPrefs({ lineSpacing: l });
+  }
+  function changeDensity(d: Density) {
+    setDensity(d);
+    setReaderPrefs({ density: d });
+  }
+  function changeAnimations(a: boolean) {
+    setAnimations(a);
+    setReaderPrefs({ animations: a });
+  }
 
-  function changeTheme(t: Theme) { setThemeState(t); setTheme(t); }
-
+  function changeTheme(t: Theme) {
+    setThemeState(t);
+    setTheme(t);
+  }
 
   async function runExplain() {
     if (!versionId || !book) return;
     setExplainLoading(true);
     try {
-      const r = await callFunction<{ summary: string }>("explain-chapter", { versionId, book, chapter });
+      const r = await callFunction<{ summary: string }>("explain-chapter", {
+        versionId,
+        book,
+        chapter,
+      });
       setExplainText(r.summary);
     } catch (err) {
       // AI off, unavailable or over the daily limit: the server's message says which.
       const code = err instanceof ApiError ? err.code : null;
       if (!code?.startsWith("ai_")) console.error("[bible] explain failed", err);
-      setExplainText(code?.startsWith("ai_") ? apiErrorMessage(err) : "Couldn't generate an explanation right now.");
+      setExplainText(
+        code?.startsWith("ai_")
+          ? apiErrorMessage(err)
+          : "Couldn't generate an explanation right now.",
+      );
     } finally {
       setExplainLoading(false);
     }
@@ -494,13 +639,20 @@ function Bible() {
                           key={v.id}
                           role="menuitemradio"
                           aria-checked={v.id === versionId}
-                          onClick={() => { setVersionId(v.id); setVersionMenuOpen(false); }}
+                          onClick={() => {
+                            setVersionId(v.id);
+                            setVersionMenuOpen(false);
+                          }}
                           className={`text-left px-3 py-2 text-xs rounded flex items-center justify-between gap-3 ${
-                            v.id === versionId ? "bg-primary/10 text-primary" : "text-on-surface hover:bg-primary/5"
+                            v.id === versionId
+                              ? "bg-primary/10 text-primary"
+                              : "text-on-surface hover:bg-primary/5"
                           }`}
                         >
                           <span className="flex items-center gap-2">
-                            <span className="font-bold tracking-wider w-10 shrink-0">{v.abbreviation}</span>
+                            <span className="font-bold tracking-wider w-10 shrink-0">
+                              {v.abbreviation}
+                            </span>
                             <span className="text-on-surface-variant">{v.name}</span>
                           </span>
                         </button>
@@ -523,23 +675,56 @@ function Bible() {
                 }}
                 aria-pressed={!!compareId}
                 className={`hidden sm:flex items-center gap-2 text-[10px] tracking-widest uppercase font-semibold px-2 py-1 rounded transition-colors ${
-                  compareId ? "bg-primary/15 text-primary" : "text-on-surface-variant hover:text-primary"
+                  compareId
+                    ? "bg-primary/15 text-primary"
+                    : "text-on-surface-variant hover:text-primary"
                 }`}
               >
                 <Icon name="compare" className="text-sm" /> Parallel
               </button>
               <div className="hidden md:flex items-center border border-primary/20 rounded-sm divide-x divide-primary/20">
-                <button type="button" onClick={() => stepScale(-1)} aria-label="Smaller text" className="px-2.5 py-1 text-xs hover:bg-primary/5">A-</button>
-                <button type="button" onClick={() => stepScale(1)} aria-label="Larger text" className="px-2.5 py-1 text-xs hover:bg-primary/5">A+</button>
+                <button
+                  type="button"
+                  onClick={() => stepScale(-1)}
+                  aria-label="Smaller text"
+                  className="px-2.5 py-1 text-xs hover:bg-primary/5"
+                >
+                  A-
+                </button>
+                <button
+                  type="button"
+                  onClick={() => stepScale(1)}
+                  aria-label="Larger text"
+                  className="px-2.5 py-1 text-xs hover:bg-primary/5"
+                >
+                  A+
+                </button>
               </div>
-              <button type="button" onClick={() => setSettingsOpen(true)} aria-label="Reading settings" className="md:hidden flex h-9 w-9 items-center justify-center rounded-lg border border-primary/20 text-primary">
+              <button
+                type="button"
+                onClick={() => setSettingsOpen(true)}
+                aria-label="Reading settings"
+                className="md:hidden flex h-9 w-9 items-center justify-center rounded-lg border border-primary/20 text-primary"
+              >
                 <Icon name="text_fields" className="text-base" />
               </button>
               <div className="flex items-center gap-1 border-l border-primary/20 pl-2 md:pl-4">
-                <button type="button" onClick={prevChapter} disabled={chapter <= 1} aria-label="Previous chapter" className="h-9 w-9 flex items-center justify-center rounded text-on-surface-variant hover:text-primary disabled:opacity-30">
+                <button
+                  type="button"
+                  onClick={prevChapter}
+                  disabled={chapter <= 1}
+                  aria-label="Previous chapter"
+                  className="h-9 w-9 flex items-center justify-center rounded text-on-surface-variant hover:text-primary disabled:opacity-30"
+                >
                   <Icon name="arrow_back" className="text-base" />
                 </button>
-                <button type="button" onClick={nextChapter} disabled={chapter >= maxChapter} aria-label="Next chapter" className="h-9 w-9 flex items-center justify-center rounded text-on-surface-variant hover:text-primary disabled:opacity-30">
+                <button
+                  type="button"
+                  onClick={nextChapter}
+                  disabled={chapter >= maxChapter}
+                  aria-label="Next chapter"
+                  className="h-9 w-9 flex items-center justify-center rounded text-on-surface-variant hover:text-primary disabled:opacity-30"
+                >
                   <Icon name="arrow_forward" className="text-base" />
                 </button>
               </div>
@@ -551,20 +736,31 @@ function Bible() {
             {/* Primary translation */}
             <article
               className={`flex-1 overflow-y-auto px-5 md:px-12 py-10 md:py-16 ${animations ? "reader-spotlight" : ""} ${compareId ? "lg:border-r lg:border-primary/10" : ""}`}
-              onPointerMove={animations ? (e) => {
-                const el = e.currentTarget;
-                const r = el.getBoundingClientRect();
-                el.style.setProperty("--mx", `${((e.clientX - r.left) / r.width) * 100}%`);
-                el.style.setProperty("--my", `${((e.clientY - r.top) / r.height) * 100}%`);
-              } : undefined}
+              onPointerMove={
+                animations
+                  ? (e) => {
+                      const el = e.currentTarget;
+                      const r = el.getBoundingClientRect();
+                      el.style.setProperty("--mx", `${((e.clientX - r.left) / r.width) * 100}%`);
+                      el.style.setProperty("--my", `${((e.clientY - r.top) / r.height) * 100}%`);
+                    }
+                  : undefined
+              }
             >
-              <div key={`${versionId}-${book}-${chapter}`} className={`relative max-w-2xl mx-auto ${animations ? "reader-stage" : ""}`}>
+              <div
+                key={`${versionId}-${book}-${chapter}`}
+                className={`relative max-w-2xl mx-auto ${animations ? "reader-stage" : ""}`}
+              >
                 <div className="text-center mb-10 md:mb-14">
-                  <div className={`h-px w-12 bg-primary/40 mx-auto mb-5 ${animations ? "gold-rule-draw" : ""}`} />
+                  <div
+                    className={`h-px w-12 bg-primary/40 mx-auto mb-5 ${animations ? "gold-rule-draw" : ""}`}
+                  />
                   <p className="text-primary text-[10px] uppercase tracking-[0.3em] font-medium">
                     {bookCategory(book)}
                   </p>
-                  <h1 className={`font-serif italic font-bold text-primary mt-2 text-4xl md:text-5xl ${animations ? "chapter-title-rise" : ""}`}>
+                  <h1
+                    className={`font-serif italic font-bold text-primary mt-2 text-4xl md:text-5xl ${animations ? "chapter-title-rise" : ""}`}
+                  >
                     {book} <span className="not-italic">{chapter}</span>
                   </h1>
                 </div>
@@ -579,7 +775,10 @@ function Bible() {
                 ) : verses.length === 0 ? (
                   <EmptyTranslation abbr={activeAbbr} />
                 ) : (
-                  <div className={verseGapClass} style={{ fontSize: `${Math.round(BASE_PX * scale)}px`, fontFamily }}>
+                  <div
+                    className={verseGapClass}
+                    style={{ fontSize: `${Math.round(BASE_PX * scale)}px`, fontFamily }}
+                  >
                     {verses.map((v, i) => {
                       const hl = highlights.get(v.id);
                       const hasNote = notes.has(v.id);
@@ -594,23 +793,34 @@ function Bible() {
                             hl ? highlightRowClass(hl) : ""
                           } ${selected?.id === v.id ? "ring-1 ring-primary/40 bg-primary/5" : ""}`}
                         >
-                          <p className="text-on-surface selection:bg-primary/30" style={{ lineHeight, fontFamily }}>
+                          <p
+                            className="text-on-surface selection:bg-primary/30"
+                            style={{ lineHeight, fontFamily }}
+                          >
                             {i === 0 && v.text.length > 0 && density !== "compact" && (
                               <span
                                 aria-hidden="true"
                                 className={`float-left font-bold text-primary border-r border-primary/20 mr-3 pr-3 mt-2 leading-[0.8] ${animations ? "drop-cap-flourish" : ""}`}
-                                style={{ fontSize: `${Math.round(BASE_PX * scale * 3.4)}px`, fontFamily }}
+                                style={{
+                                  fontSize: `${Math.round(BASE_PX * scale * 3.4)}px`,
+                                  fontFamily,
+                                }}
                               >
                                 {v.text.charAt(0)}
                               </span>
                             )}
-                            <sup className="text-primary font-bold text-[0.6em] mr-1 select-none align-super">{v.verse}</sup>
+                            <sup className="text-primary font-bold text-[0.6em] mr-1 select-none align-super">
+                              {v.verse}
+                            </sup>
                             {i === 0 && density !== "compact" ? v.text.slice(1) : v.text}
                             {hasNote && (
                               <button
                                 type="button"
                                 aria-label={`Open note on verse ${v.verse}`}
-                                onClick={(e) => { e.stopPropagation(); setSelected(v); }}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setSelected(v);
+                                }}
                                 className="note-chip ml-1.5 inline-flex h-4 w-4 items-center translate-y-[-1px] justify-center rounded-full transition-colors align-middle"
                               >
                                 <Icon name="sticky_note_2" className="text-[11px]" />
@@ -620,7 +830,10 @@ function Bible() {
                           {/* Verse action affordance — appears on hover */}
                           <button
                             aria-label={`Actions for verse ${v.verse}`}
-                            onClick={(e) => { e.stopPropagation(); setSelected(v); }}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelected(v);
+                            }}
                             className="absolute -left-2 md:-left-8 top-2 hidden group-hover:flex h-6 w-6 rounded-full bg-surface-container border border-primary/40 items-center justify-center text-primary hover:bg-primary hover:text-on-primary transition-all"
                           >
                             <Icon name="more_horiz" className="text-sm" />
@@ -630,15 +843,15 @@ function Bible() {
                     })}
                     {verses.length > 3 && (
                       <div className="pt-8 flex justify-center">
-                        <div className={`h-px w-24 bg-gradient-to-r from-transparent via-primary/40 to-transparent ${animations ? "gold-rule-draw" : ""}`} />
+                        <div
+                          className={`h-px w-24 bg-gradient-to-r from-transparent via-primary/40 to-transparent ${animations ? "gold-rule-draw" : ""}`}
+                        />
                       </div>
-
                     )}
                   </div>
                 )}
               </div>
             </article>
-
 
             {/* Right column: parallel + study tools */}
             {(compareId || verses.length > 0) && (
@@ -647,27 +860,42 @@ function Bible() {
                   <>
                     <div className="p-5 border-b border-primary/10 bg-background flex items-center justify-between">
                       <div>
-                        <div className="text-[10px] text-on-surface-variant uppercase tracking-widest">Parallel</div>
+                        <div className="text-[10px] text-on-surface-variant uppercase tracking-widest">
+                          Parallel
+                        </div>
                         <div className="text-sm font-bold text-primary">{compareAbbr}</div>
                       </div>
-                      <button type="button" onClick={() => setCompareId(null)} className="text-[10px] text-on-surface-variant hover:text-on-surface uppercase tracking-widest">
+                      <button
+                        type="button"
+                        onClick={() => setCompareId(null)}
+                        className="text-[10px] text-on-surface-variant hover:text-on-surface uppercase tracking-widest"
+                      >
                         Close
                       </button>
                     </div>
                     <div className="flex-1 overflow-y-auto p-5 space-y-5">
                       {verses.length === 0 && (
-                        <p className="text-xs text-on-surface-variant">Choose a chapter to compare translations.</p>
+                        <p className="text-xs text-on-surface-variant">
+                          Choose a chapter to compare translations.
+                        </p>
                       )}
                       {verses.map((v) => (
-                        <p key={v.verse} className="font-serif text-sm text-on-surface-variant leading-relaxed">
-                          <sup className="text-primary/60 font-bold text-[0.7em] mr-1">{v.verse}</sup>
+                        <p
+                          key={v.verse}
+                          className="font-serif text-sm text-on-surface-variant leading-relaxed"
+                        >
+                          <sup className="text-primary/60 font-bold text-[0.7em] mr-1">
+                            {v.verse}
+                          </sup>
                           {compareMap.get(v.verse) ?? <span className="opacity-40">—</span>}
                         </p>
                       ))}
                     </div>
                   </>
                 ) : null}
-                <div className={`${compareId ? "h-1/3 border-t" : "flex-1"} border-primary/20 p-5 overflow-y-auto`}>
+                <div
+                  className={`${compareId ? "h-1/3 border-t" : "flex-1"} border-primary/20 p-5 overflow-y-auto`}
+                >
                   <h4 className="text-[10px] text-primary uppercase tracking-widest font-bold mb-4 flex items-center gap-2">
                     <Icon name="auto_awesome" className="text-sm" /> Study Tools
                   </h4>
@@ -676,7 +904,9 @@ function Bible() {
                       <Skeleton className="h-24" />
                     ) : explainText ? (
                       <div className="p-3 bg-primary/5 border border-primary/20 rounded">
-                        <p className="text-[10px] text-primary/60 mb-1 uppercase tracking-widest">Chapter Summary</p>
+                        <p className="text-[10px] text-primary/60 mb-1 uppercase tracking-widest">
+                          Chapter Summary
+                        </p>
                         <p className="text-xs leading-snug text-on-surface">{explainText}</p>
                       </div>
                     ) : verses.length > 0 ? (
@@ -692,7 +922,9 @@ function Bible() {
                     {!compareId && versions.length > 1 && (
                       <button
                         type="button"
-                        onClick={() => setCompareId(versions.find((v) => v.id !== versionId)?.id ?? null)}
+                        onClick={() =>
+                          setCompareId(versions.find((v) => v.id !== versionId)?.id ?? null)
+                        }
                         className="w-full p-3 rounded border border-primary/10 text-xs text-on-surface-variant hover:border-primary/40 hover:text-primary flex items-center gap-2 justify-center"
                       >
                         <Icon name="compare" className="text-sm" /> Open parallel translation
@@ -715,13 +947,25 @@ function Bible() {
 
           {/* Desktop bottom pill chapter nav */}
           <div className="hidden md:flex fixed bottom-6 left-1/2 -translate-x-1/2 items-center gap-3 bg-surface-container border border-primary/30 rounded-full px-5 py-2.5 shadow-2xl z-30">
-            <button type="button" onClick={prevChapter} disabled={chapter <= 1} className="flex items-center gap-1.5 text-xs text-on-surface-variant hover:text-primary disabled:opacity-30 transition-colors">
+            <button
+              type="button"
+              onClick={prevChapter}
+              disabled={chapter <= 1}
+              className="flex items-center gap-1.5 text-xs text-on-surface-variant hover:text-primary disabled:opacity-30 transition-colors"
+            >
               <Icon name="chevron_left" className="text-base" /> Prev
             </button>
             <span className="h-3 w-px bg-primary/20" />
-            <span className="text-[11px] font-bold text-primary tracking-widest uppercase">Ch. {chapter}</span>
+            <span className="text-[11px] font-bold text-primary tracking-widest uppercase">
+              Ch. {chapter}
+            </span>
             <span className="h-3 w-px bg-primary/20" />
-            <button type="button" onClick={nextChapter} disabled={chapter >= maxChapter} className="flex items-center gap-1.5 text-xs text-on-surface-variant hover:text-primary disabled:opacity-30 transition-colors">
+            <button
+              type="button"
+              onClick={nextChapter}
+              disabled={chapter >= maxChapter}
+              className="flex items-center gap-1.5 text-xs text-on-surface-variant hover:text-primary disabled:opacity-30 transition-colors"
+            >
               Next <Icon name="chevron_right" className="text-base" />
             </button>
           </div>
@@ -737,10 +981,34 @@ function Bible() {
             placeholder="Search books..."
             className="w-full bg-background border border-primary/20 rounded-sm px-3 py-2 text-sm placeholder:text-on-surface-variant focus:outline-none focus:border-primary"
           />
-          <RailBookList group="Old Testament" items={railGroups.ot} book={book} onSelect={selectBook} chapters={chapters} chapter={chapter} onChapter={setChapter} />
-          <RailBookList group="New Testament" items={railGroups.nt} book={book} onSelect={selectBook} chapters={chapters} chapter={chapter} onChapter={setChapter} />
+          <RailBookList
+            group="Old Testament"
+            items={railGroups.ot}
+            book={book}
+            onSelect={selectBook}
+            chapters={chapters}
+            chapter={chapter}
+            onChapter={setChapter}
+          />
+          <RailBookList
+            group="New Testament"
+            items={railGroups.nt}
+            book={book}
+            onSelect={selectBook}
+            chapters={chapters}
+            chapter={chapter}
+            onChapter={setChapter}
+          />
           {railGroups.other.length > 0 && (
-            <RailBookList group="Other" items={railGroups.other} book={book} onSelect={selectBook} chapters={chapters} chapter={chapter} onChapter={setChapter} />
+            <RailBookList
+              group="Other"
+              items={railGroups.other}
+              book={book}
+              onSelect={selectBook}
+              chapters={chapters}
+              chapter={chapter}
+              onChapter={setChapter}
+            />
           )}
         </div>
       </Sheet>
@@ -749,7 +1017,10 @@ function Bible() {
       {selected && (
         <Sheet
           open
-          onClose={() => { setSelected(null); setRelated(null); }}
+          onClose={() => {
+            setSelected(null);
+            setRelated(null);
+          }}
           title={`${selected.book} ${selected.chapter}:${selected.verse}`}
         >
           <div className="space-y-4">
@@ -761,7 +1032,9 @@ function Bible() {
                 onClick={() =>
                   navigate({
                     to: "/study",
-                    search: { q: `What does ${selected.book} ${selected.chapter}:${selected.verse} mean?` },
+                    search: {
+                      q: `What does ${selected.book} ${selected.chapter}:${selected.verse} mean?`,
+                    },
                   })
                 }
               >
@@ -775,7 +1048,9 @@ function Bible() {
                     aria-pressed={highlights.get(selected.id) === c.key}
                     onClick={() => void applyHighlight(selected, c.key)}
                     className={`h-7 w-7 rounded-full ${c.swatch} transition-transform hover:scale-110 ${
-                      highlights.get(selected.id) === c.key ? "ring-2 ring-primary ring-offset-2 ring-offset-card" : ""
+                      highlights.get(selected.id) === c.key
+                        ? "ring-2 ring-primary ring-offset-2 ring-offset-card"
+                        : ""
                     }`}
                   />
                 ))}
@@ -789,10 +1064,42 @@ function Bible() {
                   </button>
                 )}
               </div>
-              <Button size="sm" variant="secondary" leftIcon="bookmark_add" onClick={() => saveBookmark(selected)}>Save</Button>
-              <Button size="sm" variant="secondary" leftIcon="neurology" onClick={() => memorize(selected)}>Memorize</Button>
-              <Button size="sm" variant="secondary" leftIcon="hub" loading={related?.loading} onClick={() => loadRelated(selected)}>Related</Button>
-              <Button size="sm" variant="secondary" leftIcon="ios_share" onClick={() => { setImageVerse(selected); setSelected(null); }}>Share image</Button>
+              <Button
+                size="sm"
+                variant="secondary"
+                leftIcon="bookmark_add"
+                onClick={() => saveBookmark(selected)}
+              >
+                Save
+              </Button>
+              <Button
+                size="sm"
+                variant="secondary"
+                leftIcon="neurology"
+                onClick={() => memorize(selected)}
+              >
+                Memorize
+              </Button>
+              <Button
+                size="sm"
+                variant="secondary"
+                leftIcon="hub"
+                loading={related?.loading}
+                onClick={() => loadRelated(selected)}
+              >
+                Related
+              </Button>
+              <Button
+                size="sm"
+                variant="secondary"
+                leftIcon="ios_share"
+                onClick={() => {
+                  setImageVerse(selected);
+                  setSelected(null);
+                }}
+              >
+                Share image
+              </Button>
               <Button
                 size="sm"
                 variant="secondary"
@@ -805,7 +1112,17 @@ function Bible() {
               >
                 Copy
               </Button>
-              <Button size="sm" variant="ghost" className="ml-auto" onClick={() => { setSelected(null); setRelated(null); }}>Close</Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                className="ml-auto"
+                onClick={() => {
+                  setSelected(null);
+                  setRelated(null);
+                }}
+              >
+                Close
+              </Button>
             </div>
 
             {/* Personal note (per translation — verses are version-scoped) */}
@@ -813,10 +1130,14 @@ function Bible() {
               <div className="flex items-center justify-between">
                 <p className="text-xs font-semibold uppercase tracking-wide text-on-surface-variant flex items-center gap-1.5">
                   <Icon name="sticky_note_2" className="text-sm bookmark-badge" /> My note
-                  <span className="text-[10px] font-normal text-on-surface-variant/70">· {activeAbbr}</span>
+                  <span className="text-[10px] font-normal text-on-surface-variant/70">
+                    · {activeAbbr}
+                  </span>
                 </p>
                 {notes.has(selected.id) && (
-                  <span className="bookmark-badge text-[10px] uppercase tracking-wider opacity-80">Saved</span>
+                  <span className="bookmark-badge text-[10px] uppercase tracking-wider opacity-80">
+                    Saved
+                  </span>
                 )}
               </div>
               <textarea
@@ -834,14 +1155,21 @@ function Bible() {
                   onClick={() => void saveNote(selected)}
                   disabled={noteDraft.trim() === (notes.get(selected.id)?.body ?? "")}
                 >
-                  {notes.has(selected.id) ? (noteDraft.trim() === "" ? "Delete note" : "Update note") : "Save note"}
+                  {notes.has(selected.id)
+                    ? noteDraft.trim() === ""
+                      ? "Delete note"
+                      : "Update note"
+                    : "Save note"}
                 </Button>
                 {notes.has(selected.id) && (
                   <Button
                     size="sm"
                     variant="ghost"
                     leftIcon="delete_outline"
-                    onClick={() => { setNoteDraft(""); void saveNote(selected); }}
+                    onClick={() => {
+                      setNoteDraft("");
+                      void saveNote(selected);
+                    }}
                   >
                     Delete
                   </Button>
@@ -849,10 +1177,11 @@ function Bible() {
               </div>
             </div>
 
-
             {related && (
               <div className="space-y-2 border-t border-divider-soft pt-3">
-                <p className="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">Verses like this</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
+                  Verses like this
+                </p>
                 {related.loading ? (
                   <Skeleton className="h-16" />
                 ) : related.hits.length === 0 ? (
@@ -862,11 +1191,20 @@ function Bible() {
                     {related.hits.map((h) => (
                       <li key={h.id}>
                         <button
-                          onClick={() => { setBook(h.book); setChapter(h.chapter); setSelected(null); setRelated(null); }}
+                          onClick={() => {
+                            setBook(h.book);
+                            setChapter(h.chapter);
+                            setSelected(null);
+                            setRelated(null);
+                          }}
                           className="w-full rounded-lg border border-divider-soft bg-card p-3 text-left transition-colors hover:border-primary"
                         >
-                          <span className="text-xs font-semibold text-primary">{h.book} {h.chapter}:{h.verse}</span>
-                          <span className="mt-1 block text-sm text-on-surface-variant line-clamp-2">{h.text}</span>
+                          <span className="text-xs font-semibold text-primary">
+                            {h.book} {h.chapter}:{h.verse}
+                          </span>
+                          <span className="mt-1 block text-sm text-on-surface-variant line-clamp-2">
+                            {h.text}
+                          </span>
                         </button>
                       </li>
                     ))}
@@ -892,7 +1230,9 @@ function Bible() {
         <div className="space-y-5 max-h-[70vh] overflow-y-auto pr-1">
           {/* Text size */}
           <section className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-widest text-primary">Text size</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-primary">
+              Text size
+            </p>
             <div className="flex items-center gap-2">
               <span className="font-serif text-sm text-on-surface-variant">A</span>
               <div className="flex flex-1 gap-1">
@@ -903,10 +1243,14 @@ function Bible() {
                     aria-label={`Text size ${Math.round(s * 100)} percent`}
                     aria-pressed={scale === s}
                     className={`flex h-11 flex-1 items-center justify-center rounded-md border transition-colors ${
-                      scale === s ? "border-primary bg-primary text-on-primary" : "border-divider-soft text-on-surface-variant hover:border-primary"
+                      scale === s
+                        ? "border-primary bg-primary text-on-primary"
+                        : "border-divider-soft text-on-surface-variant hover:border-primary"
                     }`}
                   >
-                    <span className="font-serif" style={{ fontSize: `${Math.round(11 * s)}px` }}>A</span>
+                    <span className="font-serif" style={{ fontSize: `${Math.round(11 * s)}px` }}>
+                      A
+                    </span>
                   </button>
                 ))}
               </div>
@@ -918,17 +1262,21 @@ function Bible() {
           <section className="space-y-2">
             <p className="text-xs font-semibold uppercase tracking-widest text-primary">Font</p>
             <div className="grid grid-cols-3 gap-1">
-              {([
-                { id: "serif", label: "Serif" },
-                { id: "sans", label: "Sans" },
-                { id: "dyslexic", label: "Readable" },
-              ] as const).map((f) => (
+              {(
+                [
+                  { id: "serif", label: "Serif" },
+                  { id: "sans", label: "Sans" },
+                  { id: "dyslexic", label: "Readable" },
+                ] as const
+              ).map((f) => (
                 <button
                   key={f.id}
                   onClick={() => changeFamily(f.id)}
                   aria-pressed={family === f.id}
                   className={`h-11 rounded-md border text-sm transition-colors ${
-                    family === f.id ? "border-primary bg-primary text-on-primary" : "border-divider-soft text-on-surface-variant hover:border-primary"
+                    family === f.id
+                      ? "border-primary bg-primary text-on-primary"
+                      : "border-divider-soft text-on-surface-variant hover:border-primary"
                   }`}
                   style={{ fontFamily: FONT_STACKS[f.id] }}
                 >
@@ -940,7 +1288,9 @@ function Bible() {
 
           {/* Line spacing */}
           <section className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-widest text-primary">Line spacing</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-primary">
+              Line spacing
+            </p>
             <div className="grid grid-cols-4 gap-1">
               {(["tight", "normal", "relaxed", "loose"] as const).map((l) => (
                 <button
@@ -948,7 +1298,9 @@ function Bible() {
                   onClick={() => changeLineSpacing(l)}
                   aria-pressed={lineSpacing === l}
                   className={`h-11 rounded-md border text-xs capitalize transition-colors ${
-                    lineSpacing === l ? "border-primary bg-primary text-on-primary" : "border-divider-soft text-on-surface-variant hover:border-primary"
+                    lineSpacing === l
+                      ? "border-primary bg-primary text-on-primary"
+                      : "border-divider-soft text-on-surface-variant hover:border-primary"
                   }`}
                 >
                   {l}
@@ -961,16 +1313,20 @@ function Bible() {
           <section className="space-y-2">
             <p className="text-xs font-semibold uppercase tracking-widest text-primary">Density</p>
             <div className="grid grid-cols-2 gap-1">
-              {([
-                { id: "comfortable", label: "Comfortable", icon: "density_medium" },
-                { id: "compact", label: "Compact", icon: "density_small" },
-              ] as const).map((d) => (
+              {(
+                [
+                  { id: "comfortable", label: "Comfortable", icon: "density_medium" },
+                  { id: "compact", label: "Compact", icon: "density_small" },
+                ] as const
+              ).map((d) => (
                 <button
                   key={d.id}
                   onClick={() => changeDensity(d.id)}
                   aria-pressed={density === d.id}
                   className={`flex h-11 items-center justify-center gap-1.5 rounded-md border text-sm transition-colors ${
-                    density === d.id ? "border-primary bg-primary text-on-primary" : "border-divider-soft text-on-surface-variant hover:border-primary"
+                    density === d.id
+                      ? "border-primary bg-primary text-on-primary"
+                      : "border-divider-soft text-on-surface-variant hover:border-primary"
                   }`}
                 >
                   <Icon name={d.icon} className="text-base" />
@@ -982,18 +1338,24 @@ function Bible() {
 
           {/* Animations */}
           <section className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-widest text-primary">Animations</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-primary">
+              Animations
+            </p>
             <div className="grid grid-cols-2 gap-1">
-              {([
-                { id: true,  label: "On",  icon: "auto_awesome" },
-                { id: false, label: "Off", icon: "motion_photos_off" },
-              ] as const).map((a) => (
+              {(
+                [
+                  { id: true, label: "On", icon: "auto_awesome" },
+                  { id: false, label: "Off", icon: "motion_photos_off" },
+                ] as const
+              ).map((a) => (
                 <button
                   key={String(a.id)}
                   onClick={() => changeAnimations(a.id)}
                   aria-pressed={animations === a.id}
                   className={`flex h-11 items-center justify-center gap-1.5 rounded-md border text-sm transition-colors ${
-                    animations === a.id ? "border-primary bg-primary text-on-primary" : "border-divider-soft text-on-surface-variant hover:border-primary"
+                    animations === a.id
+                      ? "border-primary bg-primary text-on-primary"
+                      : "border-divider-soft text-on-surface-variant hover:border-primary"
                   }`}
                 >
                   <Icon name={a.icon} className="text-base" />
@@ -1001,26 +1363,31 @@ function Bible() {
                 </button>
               ))}
             </div>
-            <p className="text-[11px] text-on-surface-variant">Turns off page turn, verse reveals, drop-cap flourish, and the pointer spotlight.</p>
+            <p className="text-[11px] text-on-surface-variant">
+              Turns off page turn, verse reveals, drop-cap flourish, and the pointer spotlight.
+            </p>
           </section>
-
 
           {/* Theme */}
           <section className="space-y-2">
             <p className="text-xs font-semibold uppercase tracking-widest text-primary">Theme</p>
             <div className="grid grid-cols-2 gap-1">
-              {([
-                { id: "light", label: "Light", icon: "light_mode" },
-                { id: "dark", label: "Dark", icon: "dark_mode" },
-                { id: "candlelit", label: "Candlelit", icon: "local_fire_department" },
-                { id: "system", label: "System", icon: "contrast" },
-              ] as const).map((t) => (
+              {(
+                [
+                  { id: "light", label: "Light", icon: "light_mode" },
+                  { id: "dark", label: "Dark", icon: "dark_mode" },
+                  { id: "candlelit", label: "Candlelit", icon: "local_fire_department" },
+                  { id: "system", label: "System", icon: "contrast" },
+                ] as const
+              ).map((t) => (
                 <button
                   key={t.id}
                   onClick={() => changeTheme(t.id)}
                   aria-pressed={theme === t.id}
                   className={`flex h-11 items-center justify-center gap-1.5 rounded-md border text-sm transition-colors ${
-                    theme === t.id ? "border-primary bg-primary text-on-primary" : "border-divider-soft text-on-surface-variant hover:border-primary"
+                    theme === t.id
+                      ? "border-primary bg-primary text-on-primary"
+                      : "border-divider-soft text-on-surface-variant hover:border-primary"
                   }`}
                 >
                   <Icon name={t.icon} className="text-base" />
@@ -1034,7 +1401,10 @@ function Bible() {
           <section className="space-y-2">
             <p className="text-xs font-semibold uppercase tracking-widest text-primary">Preview</p>
             <div className="p-4 rounded border border-primary/10 bg-surface-container">
-              <p className="text-on-surface" style={{ fontSize: `${Math.round(BASE_PX * scale)}px`, lineHeight, fontFamily }}>
+              <p
+                className="text-on-surface"
+                style={{ fontSize: `${Math.round(BASE_PX * scale)}px`, lineHeight, fontFamily }}
+              >
                 <sup className="text-primary font-bold text-[0.6em] mr-1 align-super">16</sup>
                 "For God so loved the world, that he gave his one and only Son…"
               </p>
@@ -1078,7 +1448,9 @@ function BibleLibraryRail({
       <div className="p-5 border-b border-primary/10">
         <div className="flex items-center gap-2 mb-4">
           <div className="w-2 h-2 rounded-full bg-primary shadow-[0_0_10px_var(--color-primary)]" />
-          <span className="text-[10px] tracking-[0.25em] text-primary font-bold uppercase">Library</span>
+          <span className="text-[10px] tracking-[0.25em] text-primary font-bold uppercase">
+            Library
+          </span>
         </div>
         <input
           value={bookQuery}
@@ -1088,10 +1460,34 @@ function BibleLibraryRail({
         />
       </div>
       <div className="flex-1 overflow-y-auto py-3">
-        <RailBookList group="Old Testament" items={railGroups.ot} book={book} onSelect={selectBook} chapters={chapters} chapter={chapter} onChapter={setChapter} />
-        <RailBookList group="New Testament" items={railGroups.nt} book={book} onSelect={selectBook} chapters={chapters} chapter={chapter} onChapter={setChapter} />
+        <RailBookList
+          group="Old Testament"
+          items={railGroups.ot}
+          book={book}
+          onSelect={selectBook}
+          chapters={chapters}
+          chapter={chapter}
+          onChapter={setChapter}
+        />
+        <RailBookList
+          group="New Testament"
+          items={railGroups.nt}
+          book={book}
+          onSelect={selectBook}
+          chapters={chapters}
+          chapter={chapter}
+          onChapter={setChapter}
+        />
         {railGroups.other.length > 0 && (
-          <RailBookList group="Other" items={railGroups.other} book={book} onSelect={selectBook} chapters={chapters} chapter={chapter} onChapter={setChapter} />
+          <RailBookList
+            group="Other"
+            items={railGroups.other}
+            book={book}
+            onSelect={selectBook}
+            chapters={chapters}
+            chapter={chapter}
+            onChapter={setChapter}
+          />
         )}
       </div>
       <div className="p-4 border-t border-primary/10 bg-background/40">
@@ -1129,7 +1525,9 @@ function RailBookList({
   if (items.length === 0) return null;
   return (
     <div className="px-4 mb-4">
-      <h3 className="text-[10px] uppercase tracking-widest text-primary/60 mb-2 px-2 font-bold">{group}</h3>
+      <h3 className="text-[10px] uppercase tracking-widest text-primary/60 mb-2 px-2 font-bold">
+        {group}
+      </h3>
       <ul className="space-y-0.5">
         {items.map((b) => {
           const active = b === book;
@@ -1183,16 +1581,38 @@ function EmptyTranslation({ abbr }: { abbr: string }) {
         {abbr ? `${abbr} coming soon` : "No verses for this chapter"}
       </h3>
       <p className="text-sm text-on-surface-variant leading-relaxed">
-        This translation is available in the switcher, but the passage text hasn't been ingested yet.
-        Switch to WEB to keep reading — every chapter is available there.
+        This translation is available in the switcher, but the passage text hasn't been ingested
+        yet. Switch to WEB to keep reading — every chapter is available there.
       </p>
     </div>
   );
 }
 
 function bookCategory(book: string): string {
-  const gospels = ["Matthew","Mark","Luke","John"];
-  const epistles = ["Romans","1 Corinthians","2 Corinthians","Galatians","Ephesians","Philippians","Colossians","1 Thessalonians","2 Thessalonians","1 Timothy","2 Timothy","Titus","Philemon","Hebrews","James","1 Peter","2 Peter","1 John","2 John","3 John","Jude"];
+  const gospels = ["Matthew", "Mark", "Luke", "John"];
+  const epistles = [
+    "Romans",
+    "1 Corinthians",
+    "2 Corinthians",
+    "Galatians",
+    "Ephesians",
+    "Philippians",
+    "Colossians",
+    "1 Thessalonians",
+    "2 Thessalonians",
+    "1 Timothy",
+    "2 Timothy",
+    "Titus",
+    "Philemon",
+    "Hebrews",
+    "James",
+    "1 Peter",
+    "2 Peter",
+    "1 John",
+    "2 John",
+    "3 John",
+    "Jude",
+  ];
   if (gospels.includes(book)) return `The Gospel According to ${book}`;
   if (epistles.includes(book)) return `The Epistle of ${book}`;
   if (OT_BOOKS.includes(book)) return "The Old Testament";

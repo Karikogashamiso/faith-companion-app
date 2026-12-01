@@ -32,10 +32,7 @@ export function resolveDark(theme: Theme): boolean {
 export function applyTheme(theme: Theme): void {
   if (typeof document === "undefined") return;
   document.documentElement.classList.toggle("dark", resolveDark(theme));
-  document.documentElement.classList.toggle(
-    "theme-candlelit",
-    theme === "candlelit",
-  );
+  document.documentElement.classList.toggle("theme-candlelit", theme === "candlelit");
 }
 
 export function setTheme(theme: Theme): void {

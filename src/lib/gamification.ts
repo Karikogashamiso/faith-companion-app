@@ -10,15 +10,7 @@ export const DAILY_XP = 10; // showing up
 export const PLAN_DAY_XP = 5; // completing a reading-plan day
 
 /** Rank names give each level a sense of spiritual progression. */
-const RANKS = [
-  "Seeker",
-  "Disciple",
-  "Pilgrim",
-  "Steward",
-  "Witness",
-  "Shepherd",
-  "Saint",
-];
+const RANKS = ["Seeker", "Disciple", "Pilgrim", "Steward", "Witness", "Shepherd", "Saint"];
 
 export function levelFromXp(xp: number): {
   level: number;

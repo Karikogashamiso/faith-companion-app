@@ -131,7 +131,10 @@ function ChallengeDetail() {
   return (
     <AppShell title={challenge.title}>
       <div className="space-y-stack-md">
-        <Link to="/challenges" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
+        <Link
+          to="/challenges"
+          className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
+        >
           <Icon name="arrow_back" className="text-base" /> Challenges
         </Link>
 
@@ -148,7 +151,10 @@ function ChallengeDetail() {
         {part && (
           <div className="space-y-1">
             <div className="h-2 overflow-hidden rounded-full bg-surface-container">
-              <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${prog.percent}%` }} />
+              <div
+                className="h-full rounded-full bg-primary transition-all"
+                style={{ width: `${prog.percent}%` }}
+              />
             </div>
             <p className="text-center text-xs text-on-surface-variant">
               {prog.done} of {prog.total} days · {prog.percent}%
@@ -162,7 +168,12 @@ function ChallengeDetail() {
             {challenge.description && (
               <p className="text-on-surface-variant">{challenge.description}</p>
             )}
-            <Button block leftIcon="local_fire_department" loading={join.isPending} onClick={() => join.mutate()}>
+            <Button
+              block
+              leftIcon="local_fire_department"
+              loading={join.isPending}
+              onClick={() => join.mutate()}
+            >
               Join the challenge
             </Button>
           </Card>
@@ -189,9 +200,7 @@ function ChallengeDetail() {
               )}
             </div>
             <h2 className="font-serif text-xl text-primary">{today.title}</h2>
-            {today.prompt && (
-              <p className="leading-relaxed text-on-surface">{today.prompt}</p>
-            )}
+            {today.prompt && <p className="leading-relaxed text-on-surface">{today.prompt}</p>}
             {today.prayer && (
               <p className="border-l-2 border-primary/40 pl-3 font-serif italic text-on-surface-variant">
                 {today.prayer}
@@ -218,7 +227,9 @@ function ChallengeDetail() {
                 <li
                   key={d.day_number}
                   className={`flex items-center gap-3 rounded-lg border px-3 py-2 ${
-                    isToday ? "border-primary bg-secondary-container/30" : "border-divider-soft bg-card"
+                    isToday
+                      ? "border-primary bg-secondary-container/30"
+                      : "border-divider-soft bg-card"
                   }`}
                 >
                   <Icon
@@ -230,7 +241,9 @@ function ChallengeDetail() {
                     Day {d.day_number} · {d.title}
                   </span>
                   {d.scripture_ref && (
-                    <span className="shrink-0 text-xs text-on-surface-variant">{d.scripture_ref}</span>
+                    <span className="shrink-0 text-xs text-on-surface-variant">
+                      {d.scripture_ref}
+                    </span>
                   )}
                 </li>
               );

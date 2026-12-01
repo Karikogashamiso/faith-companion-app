@@ -55,9 +55,7 @@ export function regionFromLocale(locale: string | undefined): string {
 }
 
 export function getLocalizedPricing(locale?: string): LocalPricing {
-  const resolved =
-    locale ??
-    (typeof navigator !== "undefined" ? navigator.language : "en-US");
+  const resolved = locale ?? (typeof navigator !== "undefined" ? navigator.language : "en-US");
   const region = regionFromLocale(resolved);
   const m = MARKETS[region];
   const fmt = (n: number) =>

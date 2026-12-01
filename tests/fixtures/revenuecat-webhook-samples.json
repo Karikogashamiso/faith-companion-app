@@ -8,19 +8,14 @@
   "event_format": {
     "api_version": "1.0",
     "event": {
-      "aliases": [
-        "yourCustomerAliasedID",
-        "yourCustomerAliasedID"
-      ],
+      "aliases": ["yourCustomerAliasedID", "yourCustomerAliasedID"],
       "app_id": "yourAppID",
       "app_user_id": "yourCustomerAppUserID",
       "commission_percentage": 0.3,
       "country_code": "US",
       "currency": "USD",
       "entitlement_id": "pro_cat",
-      "entitlement_ids": [
-        "pro_cat"
-      ],
+      "entitlement_ids": ["pro_cat"],
       "environment": "PRODUCTION",
       "event_timestamp_ms": 1591121855319,
       "expiration_at_ms": 1591726653000,
@@ -57,18 +52,14 @@
       "expiration_at_ms": 1659331174000,
       "environment": "PRODUCTION",
       "entitlement_id": null,
-      "entitlement_ids": [
-        "pro"
-      ],
+      "entitlement_ids": ["pro"],
       "presented_offering_id": null,
       "transaction_id": "123456789012345",
       "original_transaction_id": "123456789012345",
       "is_family_share": false,
       "country_code": "US",
       "app_user_id": "1234567890",
-      "aliases": [
-        "$RCAnonymousID:8069238d6049ce87cc529853916d624c"
-      ],
+      "aliases": ["$RCAnonymousID:8069238d6049ce87cc529853916d624c"],
       "original_app_user_id": "$RCAnonymousID:87c6049c58069238dce29853916d624c",
       "currency": "USD",
       "price": 4.99,
@@ -106,18 +97,14 @@
       "expiration_at_ms": 1659359932000,
       "environment": "PRODUCTION",
       "entitlement_id": null,
-      "entitlement_ids": [
-        "pro"
-      ],
+      "entitlement_ids": ["pro"],
       "presented_offering_id": null,
       "transaction_id": "123456789012345",
       "original_transaction_id": "123456789012345",
       "is_family_share": false,
       "country_code": "DE",
       "app_user_id": "1234567890",
-      "aliases": [
-        "$RCAnonymousID:8069238d6049ce87cc529853916d624c"
-      ],
+      "aliases": ["$RCAnonymousID:8069238d6049ce87cc529853916d624c"],
       "original_app_user_id": "$RCAnonymousID:87c6049c58069238dce29853916d624c",
       "currency": "EUR",
       "is_trial_conversion": false,
@@ -156,19 +143,14 @@
       "expiration_at_ms": 1602022566000,
       "environment": "PRODUCTION",
       "entitlement_id": "pro",
-      "entitlement_ids": [
-        "pro"
-      ],
+      "entitlement_ids": ["pro"],
       "presented_offering_id": "defaultoffering",
       "transaction_id": "100000000000002",
       "original_transaction_id": "100000000000000",
       "is_family_share": false,
       "country_code": "US",
       "app_user_id": "$RCAnonymousID:12345678-1234-1234-1234-123456789123",
-      "aliases": [
-        "$RCAnonymousID:12345678-1234-ABCD-1234-123456789123",
-        "user_1234"
-      ],
+      "aliases": ["$RCAnonymousID:12345678-1234-ABCD-1234-123456789123", "user_1234"],
       "offer_code": "free_month",
       "original_app_user_id": "$RCAnonymousID:12345678-1234-ABCD-1234-123456789123",
       "cancel_reason": "UNSUBSCRIBE",
@@ -215,18 +197,14 @@
       "expiration_at_ms": 1665235092000,
       "environment": "PRODUCTION",
       "entitlement_id": null,
-      "entitlement_ids": [
-        "plus"
-      ],
+      "entitlement_ids": ["plus"],
       "presented_offering_id": "plus",
       "transaction_id": "123456789012345",
       "original_transaction_id": "123456789012345",
       "is_family_share": false,
       "country_code": "US",
       "app_user_id": "1234567890",
-      "aliases": [
-        "$RCAnonymousID:8069238d6049ce87cc529853916d624c"
-      ],
+      "aliases": ["$RCAnonymousID:8069238d6049ce87cc529853916d624c"],
       "original_app_user_id": "$RCAnonymousID:87c6049c58069238dce29853916d624c",
       "currency": "USD",
       "price": 0.0,
@@ -259,18 +237,14 @@
       "expiration_at_ms": null,
       "environment": "PRODUCTION",
       "entitlement_id": null,
-      "entitlement_ids": [
-        "pro"
-      ],
+      "entitlement_ids": ["pro"],
       "presented_offering_id": "coins",
       "transaction_id": "123456789012345",
       "original_transaction_id": "123456789012345",
       "is_family_share": false,
       "country_code": "CA",
       "app_user_id": "1234567890",
-      "aliases": [
-        "$RCAnonymousID:8069238d6049ce87cc529853916d624c"
-      ],
+      "aliases": ["$RCAnonymousID:8069238d6049ce87cc529853916d624c"],
       "original_app_user_id": "$RCAnonymousID:87c6049c58069238dce29853916d624c",
       "currency": "CAD",
       "price": 25.487,
@@ -308,18 +282,14 @@
       "expiration_at_ms": 1655366648845,
       "environment": "PRODUCTION",
       "entitlement_id": "Premium1",
-      "entitlement_ids": [
-        "Premium1"
-      ],
+      "entitlement_ids": ["Premium1"],
       "presented_offering_id": "premium",
       "transaction_id": "123456789012345",
       "original_transaction_id": "123456789012345",
       "is_family_share": false,
       "country_code": "US",
       "app_user_id": "1234567890",
-      "aliases": [
-        "$RCAnonymousID:8069238d6049ce87cc529853916d624c"
-      ],
+      "aliases": ["$RCAnonymousID:8069238d6049ce87cc529853916d624c"],
       "original_app_user_id": "$RCAnonymousID:87c6049c58069238dce29853916d624c",
       "auto_resume_at_ms": 1657951448845,
       "currency": "USD",
@@ -359,18 +329,14 @@
       "grace_period_expiration_at_ms": 1601933447000,
       "environment": "PRODUCTION",
       "entitlement_id": "pro",
-      "entitlement_ids": [
-        "pro"
-      ],
+      "entitlement_ids": ["pro"],
       "presented_offering_id": "defaultoffering",
       "transaction_id": "100000000000002",
       "original_transaction_id": "100000000000000",
       "is_family_share": false,
       "country_code": "US",
       "app_user_id": "$RCAnonymousID:12345678-1234-1234-1234-123456789123",
-      "aliases": [
-        "$RCAnonymousID:12345678-1234-1234-1234-123456789123"
-      ],
+      "aliases": ["$RCAnonymousID:12345678-1234-1234-1234-123456789123"],
       "offer_code": "summer_special",
       "original_app_user_id": "$RCAnonymousID:12345678-1234-1234-1234-123456789123",
       "currency": "USD",
@@ -412,18 +378,14 @@
       "expiration_at_ms": 1697451423000,
       "environment": "PRODUCTION",
       "entitlement_id": null,
-      "entitlement_ids": [
-        "pro"
-      ],
+      "entitlement_ids": ["pro"],
       "presented_offering_id": null,
       "transaction_id": "123456789012345",
       "original_transaction_id": "123456789012345",
       "is_family_share": false,
       "country_code": "US",
       "app_user_id": "1234567890",
-      "aliases": [
-        "$RCAnonymousID:8069238d6049ce87cc529853916d624c"
-      ],
+      "aliases": ["$RCAnonymousID:8069238d6049ce87cc529853916d624c"],
       "original_app_user_id": "$RCAnonymousID:8069238d6049ce87cc529853916d624c",
       "expiration_reason": "UNSUBSCRIBE",
       "currency": "USD",
@@ -459,12 +421,8 @@
       "event_timestamp_ms": 78789789798798,
       "id": "CD489E0E-5D52-4E03-966B-A7F17788E432",
       "store": "APP_STORE",
-      "transferred_from": [
-        "00005A1C-6091-4F81-BE77-F0A83A271AB6"
-      ],
-      "transferred_to": [
-        "4BEDB450-8EF2-11E9-B475-0800200C9A66"
-      ],
+      "transferred_from": ["00005A1C-6091-4F81-BE77-F0A83A271AB6"],
+      "transferred_to": ["4BEDB450-8EF2-11E9-B475-0800200C9A66"],
       "type": "TRANSFER",
       "environment": "PRODUCTION"
     },
@@ -479,19 +437,14 @@
       "expiration_at_ms": 1601336705000,
       "environment": "PRODUCTION",
       "entitlement_id": "pro",
-      "entitlement_ids": [
-        "pro"
-      ],
+      "entitlement_ids": ["pro"],
       "presented_offering_id": "defaultoffering",
       "transaction_id": "100000000000000",
       "original_transaction_id": "100000000000000",
       "is_family_share": false,
       "country_code": "US",
       "app_user_id": "$RCAnonymousID:12345678-1234-ABCD-1234-123456789123",
-      "aliases": [
-        "$RCAnonymousID:12345678-1234-1234-1234-123456789123",
-        "user_1234"
-      ],
+      "aliases": ["$RCAnonymousID:12345678-1234-1234-1234-123456789123", "user_1234"],
       "offer_code": null,
       "original_app_user_id": "$RCAnonymousID:12345678-1234-1234-1234-123456789123",
       "cancel_reason": "CUSTOMER_SUPPORT",
@@ -534,18 +487,14 @@
       "expiration_at_ms": 1697451423000,
       "environment": "PRODUCTION",
       "entitlement_id": null,
-      "entitlement_ids": [
-        "pro"
-      ],
+      "entitlement_ids": ["pro"],
       "presented_offering_id": null,
       "transaction_id": "123456789012345",
       "original_transaction_id": "123456789012345",
       "is_family_share": false,
       "country_code": "US",
       "app_user_id": "1234567890",
-      "aliases": [
-        "$RCAnonymousID:8069238d6049ce87cc529853916d624c"
-      ],
+      "aliases": ["$RCAnonymousID:8069238d6049ce87cc529853916d624c"],
       "original_app_user_id": "1234567890",
       "currency": "USD",
       "price": 5.0,
@@ -585,18 +534,14 @@
       "expiration_at_ms": 1601311606660,
       "environment": "PRODUCTION",
       "entitlement_id": "subscription",
-      "entitlement_ids": [
-        "subscription"
-      ],
+      "entitlement_ids": ["subscription"],
       "presented_offering_id": "defaultoffering",
       "transaction_id": "GPA.1234-1234-1234-12345",
       "original_transaction_id": "GPA.1234-1234-1234-12345",
       "is_family_share": false,
       "country_code": "US",
       "app_user_id": "$RCAnonymousID:12345678-1234-1234-1234-123456789123",
-      "aliases": [
-        "$RCAnonymousID:12345678-1234-1234-1234-123456789123"
-      ],
+      "aliases": ["$RCAnonymousID:12345678-1234-1234-1234-123456789123"],
       "offer_code": null,
       "original_app_user_id": "$RCAnonymousID:12345678-1234-1234-1234-123456789123",
       "new_product_id": "com.revenuecat.myapp.yearly",
@@ -630,18 +575,14 @@
       "expiration_at_ms": 1697451423000,
       "environment": "PRODUCTION",
       "entitlement_id": null,
-      "entitlement_ids": [
-        "pro"
-      ],
+      "entitlement_ids": ["pro"],
       "presented_offering_id": null,
       "transaction_id": "123456789012345",
       "original_transaction_id": "123456789012345",
       "is_family_share": false,
       "country_code": "US",
       "app_user_id": "1234567890",
-      "aliases": [
-        "$RCAnonymousID:8069238d6049ce87cc529853916d624c"
-      ],
+      "aliases": ["$RCAnonymousID:8069238d6049ce87cc529853916d624c"],
       "original_app_user_id": "$RCAnonymousID:8069238d6049ce87cc529853916d624c",
       "currency": "USD",
       "price": 0.0,
@@ -679,18 +620,14 @@
       "expiration_at_ms": 1658992117958,
       "environment": "PRODUCTION",
       "entitlement_id": null,
-      "entitlement_ids": [
-        "pro"
-      ],
+      "entitlement_ids": ["pro"],
       "presented_offering_id": "standard",
       "transaction_id": "123456789012345",
       "original_transaction_id": "123456789012345",
       "is_family_share": false,
       "country_code": "PH",
       "app_user_id": "1234567890",
-      "aliases": [
-        "$RCAnonymousID:8069238d6049ce87cc529853916d624c"
-      ],
+      "aliases": ["$RCAnonymousID:8069238d6049ce87cc529853916d624c"],
       "original_app_user_id": "$RCAnonymousID:87c6049c58069238dce29853916d624c",
       "currency": "PHP",
       "price": 0,
@@ -728,18 +665,14 @@
       "expiration_at_ms": 1658984549000,
       "environment": "PRODUCTION",
       "entitlement_id": null,
-      "entitlement_ids": [
-        "Premium"
-      ],
+      "entitlement_ids": ["Premium"],
       "presented_offering_id": null,
       "transaction_id": "123456789012345",
       "original_transaction_id": "123456789012345",
       "is_family_share": false,
       "country_code": "CN",
       "app_user_id": "1234567890",
-      "aliases": [
-        "$RCAnonymousID:8069238d6049ce87cc529853916d624c"
-      ],
+      "aliases": ["$RCAnonymousID:8069238d6049ce87cc529853916d624c"],
       "original_app_user_id": "$RCAnonymousID:87c6049c58069238dce29853916d624c",
       "cancel_reason": "UNSUBSCRIBE",
       "currency": "CNY",
@@ -785,9 +718,7 @@
       "is_family_share": false,
       "country_code": "US",
       "app_user_id": "41234567890",
-      "aliases": [
-        "$RCAnonymousID:8069238d6049ce87cc529853916d624c"
-      ],
+      "aliases": ["$RCAnonymousID:8069238d6049ce87cc529853916d624c"],
       "original_app_user_id": "41234567890",
       "currency": "USD",
       "price_in_purchased_currency": 9.0,
@@ -833,9 +764,7 @@
           }
         }
       ],
-      "aliases": [
-        "$RCAnonymousID:8069238d6049ce87cc529853916d624c"
-      ],
+      "aliases": ["$RCAnonymousID:8069238d6049ce87cc529853916d624c"],
       "app_id": "1234567890",
       "app_user_id": "1234567890",
       "event_timestamp_ms": 1658726378679,
@@ -861,9 +790,7 @@
     "event": {
       "event_timestamp_ms": 1658726378679,
       "app_user_id": "$RCAnonymousID:12345678-1234-1234-1234-123456789123",
-      "aliases": [
-        "$RCAnonymousID:12345678-1234-1234-1234-123456789123"
-      ],
+      "aliases": ["$RCAnonymousID:12345678-1234-1234-1234-123456789123"],
       "original_app_user_id": "$RCAnonymousID:12345678-1234-1234-1234-123456789123",
       "experiment_id": "prexpca1234abcd",
       "experiment_variant": "b",
@@ -881,18 +808,12 @@
       "id": "CD489E0E-5D52-4E03-966B-A7F17788E432",
       "store": "RC_BILLING",
       "environment": "PRODUCTION",
-      "redeemed_from": [
-        "$RCAnonymousID:abc123def4564789ab12345fedcba321"
-      ],
-      "redeemed_by": [
-        "redeemer-app-user-id"
-      ],
+      "redeemed_from": ["$RCAnonymousID:abc123def4564789ab12345fedcba321"],
+      "redeemed_by": ["redeemer-app-user-id"],
       "redemption_outcome": "alias",
       "redemption_platform": "ios",
       "product_id": "premium_monthly",
-      "entitlement_ids": [
-        "premium"
-      ],
+      "entitlement_ids": ["premium"],
       "workflow_id": "wf_abc123",
       "workflow_step_id": "step_xyz789",
       "trace_id": "trace_abcdef",

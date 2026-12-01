@@ -29,9 +29,7 @@ describe("extractRefs", () => {
     ]);
   });
   it("handles single verses and en-dashes", () => {
-    expect(extractRefs("Romans 8:28")[0].refs).toEqual([
-      { book: "Romans", chapter: 8, verse: 28 },
-    ]);
+    expect(extractRefs("Romans 8:28")[0].refs).toEqual([{ book: "Romans", chapter: 8, verse: 28 }]);
     expect(extractRefs("Romans 8:28–30")[0].refs).toHaveLength(3);
   });
 });
@@ -43,29 +41,20 @@ describe("stripUnsanctionedRefs — the trust guardrail", () => {
   ];
 
   it("keeps references that are in the retrieved set", () => {
-    const { clean, stripped } = stripUnsanctionedRefs(
-      "Consider Philippians 4:6.",
-      allowed,
-    );
+    const { clean, stripped } = stripUnsanctionedRefs("Consider Philippians 4:6.", allowed);
     expect(stripped).toHaveLength(0);
     expect(clean).toContain("Philippians 4:6");
   });
 
   it("strips a fabricated reference not in the set", () => {
-    const { clean, stripped } = stripUnsanctionedRefs(
-      "As John 3:16 says, God loves you.",
-      allowed,
-    );
+    const { clean, stripped } = stripUnsanctionedRefs("As John 3:16 says, God loves you.", allowed);
     expect(stripped).toContain("John 3:16");
     expect(clean).not.toContain("John 3:16");
     expect(clean).toContain("[reference removed");
   });
 
   it("strips a range if ANY verse in it is outside the set", () => {
-    const { stripped } = stripUnsanctionedRefs(
-      "See Philippians 4:6-8 here.",
-      allowed,
-    );
+    const { stripped } = stripUnsanctionedRefs("See Philippians 4:6-8 here.", allowed);
     expect(stripped).toContain("Philippians 4:6-8");
   });
 

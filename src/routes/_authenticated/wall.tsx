@@ -5,14 +5,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
-import {
-  Avatar,
-  Button,
-  Card,
-  EmptyState,
-  Skeleton,
-  Textarea,
-} from "@/components/app/ui";
+import { Avatar, Button, Card, EmptyState, Skeleton, Textarea } from "@/components/app/ui";
 
 export const Route = createFileRoute("/_authenticated/wall")({
   head: () => ({ meta: [{ title: "Prayer Wall · Candlelit Word" }] }),
@@ -57,7 +50,7 @@ function Wall() {
         .select("prayer_id")
         .eq("user_id", user.id);
       return {
-        prayers: ((data ?? []) as unknown) as Prayer[],
+        prayers: (data ?? []) as unknown as Prayer[],
         prayed: new Set(((mine ?? []) as any[]).map((m: any) => m.prayer_id as string)),
       };
     },
@@ -151,8 +144,7 @@ function Wall() {
             {feed.data.prayers.map((p) => {
               const prayed = prayedLocal.has(p.id) || feed.data!.prayed.has(p.id);
               const count =
-                p.prayed_count +
-                (prayedLocal.has(p.id) && !feed.data!.prayed.has(p.id) ? 1 : 0);
+                p.prayed_count + (prayedLocal.has(p.id) && !feed.data!.prayed.has(p.id) ? 1 : 0);
               return (
                 <li key={p.id}>
                   <div className="glass-card rounded-xl p-5 transition-all duration-300 hover:shadow-[0_4px_20px_rgba(230,195,100,0.1)]">
@@ -162,12 +154,12 @@ function Wall() {
                       </div>
                       <div>
                         <p className="font-semibold text-on-surface">{p.author_name}</p>
-                        <p className="text-xs text-on-surface-variant uppercase tracking-wider">{timeAgo(p.created_at)}</p>
+                        <p className="text-xs text-on-surface-variant uppercase tracking-wider">
+                          {timeAgo(p.created_at)}
+                        </p>
                       </div>
                     </div>
-                    <p className="whitespace-pre-wrap text-on-surface mb-4">
-                      {p.body}
-                    </p>
+                    <p className="whitespace-pre-wrap text-on-surface mb-4">{p.body}</p>
                     <div className="flex items-center justify-between pt-4 border-t border-outline-variant/30">
                       <div className="flex gap-2">
                         <button

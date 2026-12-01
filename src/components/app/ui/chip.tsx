@@ -31,15 +31,7 @@ type ChipProps = React.HTMLAttributes<HTMLSpanElement> &
     iconFilled?: boolean;
   };
 
-export function Chip({
-  className,
-  tone,
-  size,
-  icon,
-  iconFilled,
-  children,
-  ...rest
-}: ChipProps) {
+export function Chip({ className, tone, size, icon, iconFilled, children, ...rest }: ChipProps) {
   return (
     <span className={cn(chipVariants({ tone, size }), className)} {...rest}>
       {icon && <Icon name={icon} filled={iconFilled} className="text-[1.1em]" />}

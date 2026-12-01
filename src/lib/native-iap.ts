@@ -56,9 +56,7 @@ export async function purchasePlan(planId: string): Promise<PurchaseResult> {
     const offerings = await Purchases.getOfferings();
     const pkgs = offerings?.current?.availablePackages ?? [];
     const pkg =
-      pkgs.find(
-        (p: any) => p.product?.identifier === planId || p.identifier === planId,
-      ) ?? null;
+      pkgs.find((p: any) => p.product?.identifier === planId || p.identifier === planId) ?? null;
     if (!pkg) return { ok: false, reason: "no_offering" };
     await Purchases.purchasePackage({ aPackage: pkg });
     return { ok: true };

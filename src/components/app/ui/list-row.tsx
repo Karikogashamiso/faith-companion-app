@@ -32,15 +32,9 @@ export function ListRow({
       {leading}
       <div className="min-w-0 flex-1">
         <div className="truncate font-semibold text-primary">{title}</div>
-        {subtitle && (
-          <div className="truncate text-sm text-on-surface-variant">{subtitle}</div>
-        )}
+        {subtitle && <div className="truncate text-sm text-on-surface-variant">{subtitle}</div>}
       </div>
-      {trailing ?? (
-        interactive && (
-          <Icon name="chevron_right" className="shrink-0 text-outline" />
-        )
-      )}
+      {trailing ?? (interactive && <Icon name="chevron_right" className="shrink-0 text-outline" />)}
     </div>
   );
 }

@@ -114,11 +114,7 @@ function GroupsPage() {
             <ul className="space-y-2">
               {groups.map((g) => (
                 <li key={g.id}>
-                  <Link
-                    to="/groups/$groupId"
-                    params={{ groupId: g.id }}
-                    className="block"
-                  >
+                  <Link to="/groups/$groupId" params={{ groupId: g.id }} className="block">
                     <ListRow
                       leading={<IconBadge name="diversity_3" tone="neutral" />}
                       title={g.name}
@@ -175,9 +171,7 @@ function GroupsPage() {
         </section>
 
         {error && (
-          <p className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
-            {error}
-          </p>
+          <p className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{error}</p>
         )}
       </div>
     </AppShell>
