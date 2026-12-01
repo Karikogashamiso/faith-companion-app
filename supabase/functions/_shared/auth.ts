@@ -36,7 +36,8 @@ function isWellFormedJwt(token: string): boolean {
 
 /**
  * Verify the caller's access token and return the signed-in user. Rejects a
- * missing, expired or forged token and the bare anon key with `unauthorized`.
+ * missing, expired or forged token, the bare anon key, and the token of a deleted
+ * account or a signed-out session with `unauthorized`.
  */
 export async function requireUser(req: Request): Promise<AuthUser> {
   const token = bearerToken(req);
@@ -68,6 +69,16 @@ export async function requireUser(req: Request): Promise<AuthUser> {
   if (error || !claims) throw new ApiError("unauthorized", { cause: error ?? "No claims" });
   if (claims.role !== "authenticated" || typeof claims.sub !== "string" || !claims.sub) {
     throw new ApiError("unauthorized", { cause: new Error(`Token role ${claims.role}`) });
+  }
+
+  // A valid signature outlives the account: ask the auth server whether the user
+  // and the session still exist.
+  const { data: current, error: userError } = await auth.getUser(token);
+  if (userError && (isAuthRetryableFetchError(userError) || (userError.status ?? 0) >= 500)) {
+    throw new ApiError("internal", { cause: userError });
+  }
+  if (userError || current.user?.id !== claims.sub) {
+    throw new ApiError("unauthorized", { cause: userError ?? new Error("Token user mismatch") });
   }
 
   return {

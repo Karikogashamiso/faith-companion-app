@@ -99,12 +99,13 @@ web app uses.
 ## Conventions
 
 **Auth.** `access: "user"` runs `requireUser` (`_shared/auth.ts`) before anything else: it
-verifies the bearer token's signature and expiry with `auth.getClaims` and requires role
-`authenticated`, so a missing, malformed, forged or expired token and the bare anon key
-all get `401 unauthorized`; only an unreachable or failing auth server gives `500 internal`. The gateway JWT check is off (`verify_jwt = false`) because it would
-reply with its own error shape and CORS headers. A token stays valid until it expires (one
-hour) even after sign-out or account deletion; a function that must know the account still
-exists should check it with `adminClient().auth.admin.getUserById(user.id)`.
+verifies the bearer token's signature and expiry with `auth.getClaims`, requires role
+`authenticated`, and then asks the auth server for the user with `auth.getUser`, so a
+missing, malformed, forged or expired token, the bare anon key, and the token of a deleted
+account or a signed-out session all get `401 unauthorized`; only an unreachable or failing
+auth server gives `500 internal`. The gateway JWT check is off (`verify_jwt = false`) because it would
+reply with its own error shape and CORS headers. The user lookup costs one request to the
+auth server per call.
 `access: "public"` skips the check; use it only for endpoints meant for signed-out users.
 
 **Clients** (`_shared/supabase.ts`). `userClient(user.token)` acts as the caller, so RLS
