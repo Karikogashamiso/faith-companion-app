@@ -1315,6 +1315,43 @@ export type Database = {
         }
         Relationships: []
       }
+      revenuecat_events: {
+        Row: {
+          app_user_id: string | null
+          decision: string
+          environment: string | null
+          event_at: string
+          event_id: string
+          event_type: string
+          received_at: string
+          store: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          app_user_id?: string | null
+          decision: string
+          environment?: string | null
+          event_at: string
+          event_id: string
+          event_type: string
+          received_at?: string
+          store?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          app_user_id?: string | null
+          decision?: string
+          environment?: string | null
+          event_at?: string
+          event_id?: string
+          event_type?: string
+          received_at?: string
+          store?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       user_achievements: {
         Row: {
           code: string
@@ -1540,6 +1577,30 @@ export type Database = {
     Functions: {
       add_xp: { Args: { _amount: number }; Returns: number }
       admin_funnel_metrics: { Args: { _days?: number }; Returns: Json }
+      apply_revenuecat_event: {
+        Args: {
+          _action: string
+          _allow_sandbox: boolean
+          _app_user_id: string
+          _environment: string
+          _event_at: string
+          _event_id: string
+          _event_type: string
+          _expires_at: string
+          _from_user_ids: string[]
+          _product_id: string
+          _reason: string
+          _source_ref: string
+          _store: string
+          _trial_ends_at: string
+          _user_ids: string[]
+          _will_renew: boolean
+        }
+        Returns: {
+          decision: string
+          user_id: string
+        }[]
+      }
       bible_books: {
         Args: { p_version_id: string }
         Returns: {
