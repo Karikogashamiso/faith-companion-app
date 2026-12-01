@@ -220,7 +220,7 @@ function SubscriberCard({ entitlement }: { entitlement: Entitlement }) {
   const links = storeLinks(entitlement.storeSubscriptions);
   const upcoming = (iso: string | null) =>
     iso && Date.parse(iso) > Date.now()
-      ? new Date(iso).toLocaleDateString(undefined, { dateStyle: "long" })
+      ? new Date(iso).toLocaleDateString("en-US", { dateStyle: "long" })
       : null;
   const trialEnds = upcoming(entitlement.trial_ends_at);
   const periodEnds = upcoming(entitlement.expires_at);
