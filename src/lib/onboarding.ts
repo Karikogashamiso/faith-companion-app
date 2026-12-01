@@ -1,0 +1,35 @@
+/** The long onboarding flow (`/onboarding`): ten screens, the offer last. */
+export const ONBOARDING_STEPS = 10;
+
+/** What the server keeps of a user's onboarding (`onboarding_answers`). */
+export type OnboardingAnswers = {
+  completed_at: string | null;
+  goal: string | null;
+  journey_stage: string | null;
+  struggles: string[] | null;
+};
+
+export type SignedInPath = "/home" | "/onboarding";
+
+/** Onboarding counts as finished once it was completed or skipped. */
+export function isOnboardingFinished(answers: OnboardingAnswers | null): boolean {
+  return Boolean(answers?.completed_at);
+}
+
+/** Where a signed-in user belongs: the app once onboarding is finished, onboarding until then. */
+export function signedInPath(answers: OnboardingAnswers | null): SignedInPath {
+  return isOnboardingFinished(answers) ? "/home" : "/onboarding";
+}
+
+/**
+ * The screen to resume on: the first question that has no saved answer. Only the goal
+ * (screen 2), the journey stage (4) and the struggles (5) tell how far a user got; the
+ * tradition (3) has a default and the daily time (6) is saved from the first screen, and
+ * the screens after it ask nothing, so a user who got past the struggles resumes on 6.
+ */
+export function onboardingResumeStep(answers: OnboardingAnswers | null): number {
+  if (!answers || isOnboardingFinished(answers) || !answers.goal) return 1;
+  if (!answers.journey_stage) return 3;
+  if (!answers.struggles?.length) return 5;
+  return 6;
+}
