@@ -35,9 +35,9 @@ verify_jwt = false
 # and `supabase start`.
 [auth]
 enabled = true
-# Email links open the return address the app asked for (see supabase/templates);
-# the site URL is only the fallback. Matches the static build served with
-# `bun scripts/serve-static.ts dist/client 4322`.
+# Emails carry a code typed in the app, no link (see supabase/templates). The site
+# URL is the Auth server's fallback return address; it matches the static build
+# served with `bun scripts/serve-static.ts dist/client 4322`.
 site_url = "http://127.0.0.1:4322"
 # Return addresses the app may ask for (src/lib/auth/return-url.ts), on any local port.
 additional_redirect_urls = [
@@ -45,9 +45,6 @@ additional_redirect_urls = [
   "http://127.0.0.1:*/auth/confirm",
   "http://localhost:*/auth/callback",
   "http://localhost:*/auth/confirm",
-  # The iOS and Android app (VITE_AUTH_RETURN_BASE of the native build).
-  "candlelitword://app/auth/callback",
-  "candlelitword://app/auth/confirm",
 ]
 enable_signup = true
 enable_anonymous_sign_ins = false

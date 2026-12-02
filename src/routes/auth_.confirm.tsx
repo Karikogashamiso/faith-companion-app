@@ -4,7 +4,6 @@ import { toast } from "sonner";
 import { AuthCard, AuthMessage, AuthPrimaryButton } from "@/components/auth/auth-card";
 import { NewPasswordForm } from "@/components/auth/new-password-form";
 import { pathAfterSignIn } from "@/lib/auth/after-sign-in";
-import { appHandoffUrl } from "@/lib/auth/app-handoff";
 import {
   exchangeEmailLinkCode,
   parseEmailLink,
@@ -13,7 +12,6 @@ import {
 } from "@/lib/auth/flows";
 import { AUTH_MESSAGES } from "@/lib/auth/messages";
 import { setAuthNotice } from "@/lib/auth/notice";
-import { isNativePlatform } from "@/lib/native";
 
 export const Route = createFileRoute("/auth_/confirm")({
   ssr: false,
@@ -25,7 +23,6 @@ type Step =
   | { name: "loading" }
   | { name: "ready"; link: Extract<EmailLinkParams, { kind: "token" }> }
   | { name: "failed"; message: string }
-  | { name: "handoff"; url: string }
   | { name: "new-password" };
 
 function AuthConfirmPage() {
@@ -39,11 +36,7 @@ function AuthConfirmPage() {
     // The token or code is held in memory only; the address bar and history keep no copy.
     window.history.replaceState(window.history.state, "", window.location.pathname);
 
-    // A link the app asked for opens the app; the browser does not use it up.
-    const handoff = isNativePlatform() ? null : appHandoffUrl(href);
-    if (handoff) {
-      setStep({ name: "handoff", url: handoff });
-    } else if (link.kind === "token") {
+    if (link.kind === "token") {
       setStep({ name: "ready", link });
     } else if (link.kind === "code") {
       void exchangeEmailLinkCode(link.code).then(async (result) => {
@@ -94,22 +87,6 @@ function AuthConfirmPage() {
         <AuthPrimaryButton type="button" onClick={confirm} busy={busy} busyLabel="Checking…">
           {recovery ? "Continue" : "Confirm my email"}
         </AuthPrimaryButton>
-      </AuthCard>
-    );
-  }
-
-  if (step.name === "handoff") {
-    return (
-      <AuthCard
-        title="Open Candlelit Word"
-        subtitle="This link is for the Candlelit Word app. Open it on the phone where you asked for it."
-      >
-        <a
-          href={step.url}
-          className="flex h-12 w-full items-center justify-center rounded-lg bg-primary text-sm font-semibold text-on-primary transition-colors hover:bg-navy-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-        >
-          Open in the app
-        </a>
       </AuthCard>
     );
   }
