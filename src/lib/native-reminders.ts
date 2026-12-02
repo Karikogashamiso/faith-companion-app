@@ -9,7 +9,13 @@ import { reminderNotifications, type ReminderRow } from "./reminder-notification
 
 export type ReminderPermission = "granted" | "denied" | "prompt" | "unsupported";
 
-const plugin = () => import("@capacitor/local-notifications").then((m) => m.LocalNotifications);
+// Resolve to the plugin object only inside an `await`, never as a promise's value: a
+// Capacitor plugin answers every property, `then` included, so a promise that
+// resolves to it never settles.
+async function plugin() {
+  const { LocalNotifications } = await import("@capacitor/local-notifications");
+  return { LocalNotifications };
+}
 
 // Syncs run one after another, so a cancel never lands between another sync's steps.
 let queue: Promise<void> = Promise.resolve();
@@ -19,7 +25,7 @@ function serialized(task: () => Promise<void>): Promise<void> {
 }
 
 async function cancelAll(): Promise<void> {
-  const LocalNotifications = await plugin();
+  const { LocalNotifications } = await plugin();
   const { notifications } = await LocalNotifications.getPending();
   if (notifications.length) {
     await LocalNotifications.cancel({ notifications: notifications.map(({ id }) => ({ id })) });
@@ -28,7 +34,8 @@ async function cancelAll(): Promise<void> {
 
 export async function reminderPermission(): Promise<ReminderPermission> {
   if (!isNativePlatform()) return "unsupported";
-  const { display } = await (await plugin()).checkPermissions();
+  const { LocalNotifications } = await plugin();
+  const { display } = await LocalNotifications.checkPermissions();
   return display === "granted" ? "granted" : display === "denied" ? "denied" : "prompt";
 }
 
@@ -36,7 +43,8 @@ export async function reminderPermission(): Promise<ReminderPermission> {
 export async function ensureReminderPermission(): Promise<ReminderPermission> {
   const current = await reminderPermission();
   if (current !== "prompt") return current;
-  const { display } = await (await plugin()).requestPermissions();
+  const { LocalNotifications } = await plugin();
+  const { display } = await LocalNotifications.requestPermissions();
   return display === "granted" ? "granted" : "denied";
 }
 
@@ -52,7 +60,9 @@ export function syncReminderNotifications(): Promise<void> {
     await cancelAll();
     if ((await reminderPermission()) !== "granted") return;
     const notifications = reminderNotifications((data ?? []) as ReminderRow[]);
-    if (notifications.length) await (await plugin()).schedule({ notifications });
+    if (!notifications.length) return;
+    const { LocalNotifications } = await plugin();
+    await LocalNotifications.schedule({ notifications });
   });
 }
 

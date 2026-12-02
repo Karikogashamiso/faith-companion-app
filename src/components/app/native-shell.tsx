@@ -36,10 +36,10 @@ function closeOpenDialog(): boolean {
 
 /**
  * Wires the iOS and Android shell into the app: the splash screen until the first
- * screen is ready, the status bar following the theme, links that open the app, the
- * Android back button, the session refresh while the app is in front, and the
- * reminders scheduled as local notifications, and links to other sites, which
- * open in the in-app browser, and inputs kept above the keyboard.
+ * screen is ready, the status bar following the theme, inputs kept above the keyboard,
+ * links that open the app, the Android back button, the session refresh while the app
+ * is in front, reminders kept scheduled as local notifications (a tap opens their
+ * screen), and links to other sites, which open in the in-app browser.
  * Renders nothing, and does nothing in a browser.
  */
 export function NativeShell() {
@@ -130,6 +130,17 @@ export function NativeShell() {
             ? supabase.auth.startAutoRefresh()
             : supabase.auth.stopAutoRefresh();
           void toggle.catch((err) => console.error("[native] session refresh toggle failed", err));
+          // Reminders changed on another device, or Android dropped an alarm: reschedule.
+          if (isActive) void syncReminderNotifications();
+        }),
+      );
+
+      const { LocalNotifications } = await import("@capacitor/local-notifications");
+      keep(
+        await LocalNotifications.addListener("localNotificationActionPerformed", (action) => {
+          const path: unknown = action.notification.extra?.path;
+          if (!isReminderPath(path)) return;
+          void routerSettled(router).then(() => router.navigate({ to: path }));
         }),
       );
       const launch = await App.getLaunchUrl();
