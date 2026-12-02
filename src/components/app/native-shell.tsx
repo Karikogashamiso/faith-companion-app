@@ -8,6 +8,9 @@ import { appPathFromUrl, externalUrl } from "@/lib/native-links";
 import { clearReminderNotifications, syncReminderNotifications } from "@/lib/native-reminders";
 import { isReminderPath } from "@/lib/reminder-notifications";
 
+/** The splash stays up at most this long if the first screen never settles. */
+const SPLASH_FALLBACK_MS = 10_000;
+
 /** Resolves once the router has settled on a real screen ("/" always redirects). */
 function routerSettled(router: AnyRouter): Promise<void> {
   const settled = () => router.state.status === "idle" && router.state.location.pathname !== "/";
@@ -32,10 +35,11 @@ function closeOpenDialog(): boolean {
 }
 
 /**
- * Wires the iOS and Android shell into the app: links that open the app, the
+ * Wires the iOS and Android shell into the app: the splash screen until the first
+ * screen is ready, the status bar following the theme, links that open the app, the
  * Android back button, the session refresh while the app is in front, and the
  * reminders scheduled as local notifications, and links to other sites, which
- * open in the in-app browser.
+ * open in the in-app browser, and inputs kept above the keyboard.
  * Renders nothing, and does nothing in a browser.
  */
 export function NativeShell() {
@@ -44,6 +48,7 @@ export function NativeShell() {
   useEffect(() => {
     if (!isNativePlatform()) return;
     let disposed = false;
+    let stopObserving = () => {};
     const handles: PluginListenerHandle[] = [];
     const keep = (handle: PluginListenerHandle) => {
       if (disposed) void handle.remove();
@@ -51,6 +56,44 @@ export function NativeShell() {
     };
 
     void (async () => {
+      const { SplashScreen } = await import("@capacitor/splash-screen");
+      const hideSplash = () =>
+        SplashScreen.hide({ fadeOutDuration: 200 }).catch((err) =>
+          console.error("[native] splash hide failed", err),
+        );
+      const fallback = setTimeout(() => {
+        console.error("[native] first screen not ready; hiding the splash anyway");
+        void hideSplash();
+      }, SPLASH_FALLBACK_MS);
+      void routerSettled(router).then(() => {
+        clearTimeout(fallback);
+        requestAnimationFrame(() => void hideSplash());
+      });
+
+      // Only the candlelit theme has a light page; the others are dark.
+      const { StatusBar, Style } = await import("@capacitor/status-bar");
+      const applyStatusBar = () => {
+        const light = document.documentElement.classList.contains("theme-candlelit");
+        StatusBar.setStyle({ style: light ? Style.Light : Style.Dark }).catch((err) =>
+          console.error("[native] status bar style failed", err),
+        );
+      };
+      applyStatusBar();
+      const themeObserver = new MutationObserver(applyStatusBar);
+      themeObserver.observe(document.documentElement, { attributeFilter: ["class"] });
+      if (disposed) themeObserver.disconnect();
+      else stopObserving = () => themeObserver.disconnect();
+
+      const { Keyboard } = await import("@capacitor/keyboard");
+      keep(
+        await Keyboard.addListener("keyboardDidShow", () => {
+          const field = document.activeElement;
+          if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
+            field.scrollIntoView({ block: "center", behavior: "smooth" });
+          }
+        }),
+      );
+
       const { App } = await import("@capacitor/app");
 
       // A cold start may report the same link twice: as the launch URL and as an event.
@@ -126,6 +169,7 @@ export function NativeShell() {
 
     return () => {
       disposed = true;
+      stopObserving();
       document.removeEventListener("click", onLinkClick);
       window.open = windowOpen;
       auth.subscription.unsubscribe();

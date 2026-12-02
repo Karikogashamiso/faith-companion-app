@@ -161,7 +161,7 @@ function StudyPage() {
 
   return (
     <AppShell title="Study">
-      <div className="flex h-[calc(100dvh-7rem)] flex-col gap-4 md:h-auto">
+      <div className="flex h-[calc(100dvh-7rem-var(--safe-top)-var(--safe-bottom))] flex-col gap-4 md:h-auto">
         {/* Header */}
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1">

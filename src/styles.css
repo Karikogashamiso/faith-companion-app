@@ -138,6 +138,14 @@
   --color-surface-container-highest: var(--surface-container-highest);
 }
 
+/* Safe areas of the iOS and Android apps (notch, home indicator, gesture bar); 0 in a browser. */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
 /* ============================================================================
  * SANCTUARY — warm midnight (deep ink-brown), candle gold, parchment text.
  * Exact tokens from the Candlelit Word design system.

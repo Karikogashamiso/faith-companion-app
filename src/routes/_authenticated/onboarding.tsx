@@ -239,7 +239,7 @@ function Onboarding() {
   return (
     <div className="flex min-h-screen flex-col bg-scripture-cream">
       {/* Progress + back/skip */}
-      <header className="space-y-3 px-margin-mobile pt-6">
+      <header className="space-y-3 px-margin-mobile pt-[calc(1.5rem+var(--safe-top))]">
         <div className="flex items-center justify-between">
           {step > 1 && step < TOTAL_STEPS ? (
             <button
@@ -274,7 +274,7 @@ function Onboarding() {
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col px-margin-mobile pb-10 pt-8">
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col px-margin-mobile pb-[calc(2.5rem+var(--safe-bottom))] pt-8">
         {step === 1 && (
           <Screen1
             variant={variantScreen1}

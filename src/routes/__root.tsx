@@ -167,7 +167,11 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
       <NativeShell />
-      <Toaster position="top-center" />
+      <Toaster
+        position="top-center"
+        offset={{ top: "calc(var(--safe-top) + 24px)" }}
+        mobileOffset={{ top: "calc(var(--safe-top) + 16px)" }}
+      />
     </QueryClientProvider>
   );
 }

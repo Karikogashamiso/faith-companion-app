@@ -13,7 +13,7 @@ export function AuthCard({
   children: ReactNode;
 }) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-scripture-cream px-margin-mobile py-stack-md">
+    <main className="flex min-h-screen items-center justify-center bg-scripture-cream px-margin-mobile pb-[calc(var(--spacing-stack-md)+var(--safe-bottom))] pt-[calc(var(--spacing-stack-md)+var(--safe-top))]">
       <div className="w-full max-w-sm space-y-stack-md">
         <div className="text-center">
           <div className="flex justify-center">

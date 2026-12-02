@@ -16,9 +16,12 @@ const config: CapacitorConfig = {
       backgroundColor: "#171307",
       showSpinner: false,
     },
+    // iOS shrinks the web view above the keyboard; on Android Capacitor pads it.
     Keyboard: {
       resize: "native",
-      resizeOnFullScreen: true,
+    },
+    SystemBars: {
+      initialViewportFitValueHint: "cover",
     },
     LocalNotifications: {
       smallIcon: "ic_stat_notify",

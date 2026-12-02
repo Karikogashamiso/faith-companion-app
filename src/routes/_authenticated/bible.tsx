@@ -596,7 +596,7 @@ function Bible() {
         {/* ── MAIN ─────────────────────────────────────────────────── */}
         <main className="flex-1 flex flex-col relative min-w-0">
           {/* Sticky top: book·chapter · translation · parallel · type · nav */}
-          <header className="h-14 md:h-16 border-b border-primary/10 px-4 md:px-6 flex items-center justify-between sticky top-16 bg-background/95 backdrop-blur-md z-20 gap-3">
+          <header className="h-14 md:h-16 border-b border-primary/10 px-4 md:px-6 flex items-center justify-between sticky top-[calc(4rem+var(--safe-top))] bg-background/95 backdrop-blur-md z-20 gap-3">
             <div className="flex items-center gap-2 md:gap-4 min-w-0">
               <button
                 type="button"
@@ -1459,7 +1459,7 @@ function BibleLibraryRail({
   userEmail: string;
 }) {
   return (
-    <aside className="hidden md:flex w-64 shrink-0 flex-col border-r border-primary/20 bg-surface-container sticky top-16 self-start h-[calc(100vh-9rem)]">
+    <aside className="hidden md:flex w-64 shrink-0 flex-col border-r border-primary/20 bg-surface-container sticky top-[calc(4rem+var(--safe-top))] self-start h-[calc(100vh-9rem)]">
       <div className="p-5 border-b border-primary/10">
         <div className="flex items-center gap-2 mb-4">
           <div className="w-2 h-2 rounded-full bg-primary shadow-[0_0_10px_var(--color-primary)]" />
