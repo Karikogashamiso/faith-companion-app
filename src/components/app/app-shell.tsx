@@ -101,7 +101,7 @@ export function AppShell({
 function BottomNav() {
   const { pathname } = useLocation();
   return (
-    <nav className="fixed bottom-0 left-0 z-50 flex w-full items-center justify-around rounded-t-xl border-t border-outline-variant bg-surface-container px-4 pb-[calc(0.75rem+var(--safe-bottom))] pt-3 shadow-lg">
+    <nav className="fixed bottom-0 left-0 z-50 flex w-full items-center gap-1 rounded-t-xl border-t border-outline-variant bg-surface-container pb-[calc(0.75rem+var(--safe-bottom))] pl-[calc(0.5rem+var(--safe-left))] pr-[calc(0.5rem+var(--safe-right))] pt-3 shadow-lg">
       {NAV.map((item) => {
         const active = pathname === item.to || pathname.startsWith(`${item.to}/`);
         return (
@@ -109,14 +109,17 @@ function BottomNav() {
             key={item.to}
             to={item.to}
             className={cn(
-              "flex flex-col items-center justify-center rounded-full px-4 py-1 transition-all active:scale-90",
+              "flex min-w-0 flex-1 flex-col items-center justify-center rounded-full px-1 py-1 transition-all active:scale-90",
               active
                 ? "bg-primary-container text-on-primary-container"
                 : "text-on-surface-variant hover:text-primary",
             )}
           >
             <Icon name={item.icon} filled={active} />
-            <span className="font-label-caps text-label-caps mt-0.5 uppercase">{item.label}</span>
+            {/* Four tabs share the width; on the narrowest phones a label ends in an ellipsis. */}
+            <span className="label-caps mt-0.5 max-w-full truncate tracking-[0.04em]">
+              {item.label}
+            </span>
           </Link>
         );
       })}
