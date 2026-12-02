@@ -5,8 +5,8 @@ import { requireQuota } from "../_shared/ai-quota.ts";
 import { z } from "../_shared/deps.ts";
 import { ApiError } from "../_shared/errors.ts";
 import { defineFunction } from "../_shared/handler.ts";
-import { versionIdByAbbreviation } from "../_shared/retrieval.ts";
 import { userClient } from "../_shared/supabase.ts";
+import { resolveUserVersionId } from "../_shared/user-version.ts";
 import { parseDevotional } from "./parse.ts";
 
 const Input = z.object({}).strict();
@@ -41,7 +41,7 @@ Deno.serve(
     }
 
     aiConfig();
-    const versionId = profile.defaultVersionId ?? (await versionIdByAbbreviation(db));
+    const versionId = await resolveUserVersionId(db, profile.defaultVersionId);
     const { data: vot, error: votErr } = await db.rpc("verse_of_the_day", {
       p_version_id: versionId,
       p_date: today,
