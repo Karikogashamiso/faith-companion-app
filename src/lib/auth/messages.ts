@@ -47,6 +47,10 @@ export const AUTH_MESSAGES = {
     "That sign-in took too long or was started in another browser. Please start again here.",
 } as const;
 
+export function providerComingSoonMessage(provider: OAuthProvider): string {
+  return `Signing in with ${PROVIDER_NAMES[provider]} is coming soon to the app. Please use your email for now.`;
+}
+
 export function providerUnavailableMessage(provider: OAuthProvider): string {
   return `Signing in with ${PROVIDER_NAMES[provider]} isn't available right now. Please use your email.`;
 }

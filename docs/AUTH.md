@@ -24,13 +24,19 @@ returns to. On the web it is the site's own origin. The native build must set
 `VITE_AUTH_RETURN_BASE` to an address the app can open (a universal / app link on the
 site's domain, or a custom scheme); that address must be on the redirect allow list.
 
-Email links are built by the templates from the Site URL, so they always open
-`<site>/auth/confirm`. They carry a token hash, which works in any browser or device;
-the browser that asked for the email is not needed.
+Email links open the return address the app asked for (`{{ .RedirectTo }}` in
+`supabase/templates`): `<site>/auth/confirm` on the web, `candlelitword://app/auth/confirm`
+in the iOS and Android apps, which open it through their own scheme
+(`src/lib/native-links.ts`). They carry a token hash, which works in any browser or
+device; the browser that asked for the email is not needed. A return address that is not
+on the allow list falls back to the Site URL, without the `/auth/confirm` path.
 
 ## Google and Apple buttons
 
-`src/components/auth/provider-buttons.tsx`. Both are white, 44px high, full width, 12px
+`src/components/auth/provider-buttons.tsx`; which buttons show is decided in
+`src/lib/auth/providers.ts`: Google everywhere, Apple on iOS only. In the iOS and
+Android apps the buttons do not start the web OAuth redirect: they say native sign-in
+is coming soon, until the system Google and Apple sign-in sheets are wired in. Both are white, 44px high, full width, 12px
 corner radius; titles "Sign in with ..." on the sign-in screen and "Sign up with ..." on the
 create-account screen.
 
@@ -53,7 +59,7 @@ Authentication > URL Configuration
 
 - Site URL: the production web origin, e.g. `https://app.example.com`
 - Redirect URLs: `https://app.example.com/auth/callback`, `https://app.example.com/auth/confirm`,
-  and later the native return addresses
+  `candlelitword://app/auth/callback` and `candlelitword://app/auth/confirm` (the apps)
 
 Authentication > Sign In / Providers > Email
 

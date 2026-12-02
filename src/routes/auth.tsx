@@ -10,7 +10,9 @@ import {
   signUpWithEmail,
   startOAuth,
 } from "@/lib/auth/flows";
-import { AUTH_MESSAGES, type OAuthProvider } from "@/lib/auth/messages";
+import { AUTH_MESSAGES, providerComingSoonMessage, type OAuthProvider } from "@/lib/auth/messages";
+import { canStartWebOAuth, providersFor } from "@/lib/auth/providers";
+import { nativePlatform } from "@/lib/native";
 import { takeAuthNotice } from "@/lib/auth/notice";
 import { PASSWORD_MIN_LENGTH } from "@/lib/auth/password";
 
@@ -110,6 +112,10 @@ function AuthPage() {
   async function handleOAuth(provider: OAuthProvider) {
     setError(null);
     setNotice(null);
+    if (!canStartWebOAuth(nativePlatform())) {
+      setNotice(providerComingSoonMessage(provider));
+      return;
+    }
     setBusy(provider);
     const result = await startOAuth(provider);
     if (!result.ok) {
@@ -126,6 +132,7 @@ function AuthPage() {
         <>
           <ProviderButtons
             mode={mode === "signup" ? "signup" : "signin"}
+            providers={providersFor(nativePlatform())}
             busy={busy === "google" || busy === "apple" ? busy : null}
             disabled={isBusy}
             onSelect={handleOAuth}
