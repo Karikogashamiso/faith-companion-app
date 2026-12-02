@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app/app-shell";
@@ -21,6 +22,8 @@ import {
 } from "@/lib/reader-prefs";
 import { getStoredTheme, setTheme, type Theme } from "@/lib/theme";
 import { getCachedChapter, putCachedChapter } from "@/lib/chapter-cache";
+import { isPickable, resolveVersionId, type BibleVersion } from "@/lib/bible-versions";
+import { pickableVersionsQuery } from "@/hooks/use-pickable-versions";
 
 // Highlight palette — stored as the color name in user_highlights.color.
 const HIGHLIGHT_COLORS = [
@@ -121,12 +124,13 @@ export const Route = createFileRoute("/_authenticated/bible")({
   component: Bible,
 });
 
-type Version = { id: string; name: string; abbreviation: string };
+type Version = BibleVersion;
 type Verse = { id: number; book: string; chapter: number; verse: number; text: string };
 
 function Bible() {
   const { user } = Route.useRouteContext();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [versions, setVersions] = useState<Version[]>([]);
   const [versionId, setVersionId] = useState<string | null>(null);
   const [compareId, setCompareId] = useState<string | null>(null);
@@ -202,27 +206,17 @@ function Bible() {
 
   useEffect(() => {
     void (async () => {
-      // Load ALL translations (metadata) so the 8-version switcher is populated.
-      const { data } = await supabase.from("bible_versions").select("id, name, abbreviation");
-      const vs = (data ?? []) as Version[];
-      // Sort by our preferred display order.
-      const order = ["KJV", "WEB", "ASV", "BBE", "YLT", "DBY", "WBT", "AKJV"];
-      vs.sort((a, b) => {
-        const ai = order.indexOf(a.abbreviation);
-        const bi = order.indexOf(b.abbreviation);
-        return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
-      });
+      let vs: Version[];
+      try {
+        vs = await queryClient.fetchQuery(pickableVersionsQuery);
+      } catch {
+        toast.error("Couldn't load translations");
+        return;
+      }
       setVersions(vs);
 
-      // Prefer any translation that actually has verses cached so first load isn't empty.
-      let contentIds: string[] = [];
-      const { data: wc } = await (supabase as any).rpc("versions_with_content");
-      if (wc && (wc as any[]).length) {
-        contentIds = (wc as any[]).map((v: any) => v.id);
-      }
-
       const saved = getReadingPosition();
-      if (saved && vs.some((v) => v.id === saved.versionId)) {
+      if (saved && isPickable(saved.versionId, vs)) {
         setVersionId(saved.versionId);
         setBook(saved.book);
         setChapter(saved.chapter);
@@ -233,10 +227,9 @@ function Bible() {
         .select("default_version_id")
         .eq("id", user.id)
         .maybeSingle();
-      const vid = (p?.default_version_id as string | null) ?? contentIds[0] ?? vs[0]?.id ?? null;
-      setVersionId(vid);
+      setVersionId(resolveVersionId(p?.default_version_id, vs));
     })();
-  }, [user.id]);
+  }, [user.id, queryClient]);
 
   // Books (+ chapter counts) for the selected version via a cheap aggregate RPC.
   useEffect(() => {
@@ -659,7 +652,7 @@ function Bible() {
                       ))}
                     </div>
                     <div className="mt-2 pt-2 border-t border-primary/10 px-2 pb-1 text-[10px] text-on-surface-variant">
-                      8 public-domain translations.
+                      {versions.length} {versions.length === 1 ? "translation" : "translations"}.
                     </div>
                   </div>
                 )}
