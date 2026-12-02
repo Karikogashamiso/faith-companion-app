@@ -3,7 +3,7 @@ import type { PluginListenerHandle } from "@capacitor/core";
 import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { isNativePlatform, nativePlatform, pageUnderStatusBar } from "@/lib/native";
-import { backButtonAction } from "@/lib/native-back";
+import { backButtonAction, runScreenBack } from "@/lib/native-back";
 import { appPathFromUrl, externalUrl } from "@/lib/native-links";
 import { clearReminderNotifications, syncReminderNotifications } from "@/lib/native-reminders";
 import { isReminderPath } from "@/lib/reminder-notifications";
@@ -130,6 +130,7 @@ export function NativeShell() {
       keep(
         await App.addListener("backButton", ({ canGoBack }) => {
           if (closeOpenDialog()) return;
+          if (runScreenBack()) return;
           const action = backButtonAction(router.state.location.pathname, canGoBack);
           if (action === "exit") void App.exitApp();
           else if (action === "home") void router.navigate({ to: "/home", replace: true });

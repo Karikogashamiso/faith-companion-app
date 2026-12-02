@@ -42,7 +42,8 @@ link to open. The code is typed on `/auth` (`src/components/auth/email-code-form
 - The Auth server answers a wrong and an expired code the same way (`otp_expired`), so
   the screen says "wrong or has expired". "Send again" waits 60 seconds between codes,
   the hosted minimum interval, and a refused resend reads like a sent one, so the screen
-  never tells whether the email has an account. "Change email" goes back to the form.
+  never tells whether the email has an account. "Change email" and the Android back
+  button go back to the form with the address kept (`src/hooks/use-back-button.ts`).
 - The app uses no other email the Auth server sends: no magic link, email change,
   invite or reauthentication.
 

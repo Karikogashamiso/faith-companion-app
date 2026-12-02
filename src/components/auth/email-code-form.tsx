@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { AuthCard, AuthField, AuthMessage, AuthPrimaryButton } from "./auth-card";
+import { useBackButton } from "@/hooks/use-back-button";
 import {
   EMAIL_CODE_LENGTH,
   isCompleteEmailCode,
@@ -41,6 +42,11 @@ export function EmailCodeForm({
   const [lastSentAt, setLastSentAt] = useState(sentAt);
   const [now, setNow] = useState(() => Date.now());
   const lastTried = useRef<string | null>(null);
+
+  // Android back does what "Change email" does; ignored while a request is running.
+  useBackButton(() => {
+    if (busy === null) onChangeEmail();
+  });
 
   const wait = secondsUntilResend(lastSentAt, now);
   useEffect(() => {
