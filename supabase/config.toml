@@ -61,6 +61,9 @@ double_confirm_changes = true
 secure_password_change = true
 require_current_password = true
 max_frequency = "1s"
+# Emails carry a code typed in the app (src/lib/auth/email-code.ts), no link.
+otp_length = 6
+otp_expiry = 3600
 
 # Phone sign-in is off, but the Auth server hides whether an email is already
 # registered on sign-up only when phone confirmations are on as well.
@@ -69,11 +72,11 @@ enabled = false
 enable_confirmations = true
 
 [auth.email.template.confirmation]
-subject = "Confirm your email for Candlelit Word"
+subject = "Your Candlelit Word confirmation code"
 content_path = "./supabase/templates/confirmation.html"
 
 [auth.email.template.recovery]
-subject = "Reset your Candlelit Word password"
+subject = "Your Candlelit Word password reset code"
 content_path = "./supabase/templates/recovery.html"
 
 # Off until the client's provider credentials exist. To try the redirect locally,
