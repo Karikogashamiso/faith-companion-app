@@ -1,7 +1,9 @@
 import { useRouter, type AnyRouter } from "@tanstack/react-router";
 import type { PluginListenerHandle } from "@capacitor/core";
 import { useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { isNativePlatform } from "@/lib/native";
+import { backButtonAction } from "@/lib/native-back";
 import { appPathFromUrl } from "@/lib/native-links";
 
 /** Resolves once the router has settled on a real screen ("/" always redirects). */
@@ -17,8 +19,19 @@ function routerSettled(router: AnyRouter): Promise<void> {
   });
 }
 
+/** Closes an open dialog or sheet the way Escape does; false when none is open. */
+function closeOpenDialog(): boolean {
+  const open = document.querySelector(
+    '[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"]',
+  );
+  if (!open) return false;
+  open.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  return true;
+}
+
 /**
- * Wires the iOS and Android shell into the app: links that open the app.
+ * Wires the iOS and Android shell into the app: links that open the app, the
+ * Android back button, and the session refresh while the app is in front.
  * Renders nothing, and does nothing in a browser.
  */
 export function NativeShell() {
@@ -52,6 +65,26 @@ export function NativeShell() {
       };
 
       keep(await App.addListener("appUrlOpen", ({ url }) => void openUrl(url)));
+
+      keep(
+        await App.addListener("backButton", ({ canGoBack }) => {
+          if (closeOpenDialog()) return;
+          const action = backButtonAction(router.state.location.pathname, canGoBack);
+          if (action === "exit") void App.exitApp();
+          else if (action === "home") void router.navigate({ to: "/home", replace: true });
+          else router.history.back();
+        }),
+      );
+
+      // supabase-js refreshes the session on a timer; a suspended WebView misses it.
+      keep(
+        await App.addListener("appStateChange", ({ isActive }) => {
+          const toggle = isActive
+            ? supabase.auth.startAutoRefresh()
+            : supabase.auth.stopAutoRefresh();
+          void toggle.catch((err) => console.error("[native] session refresh toggle failed", err));
+        }),
+      );
       const launch = await App.getLaunchUrl();
       if (launch?.url && !disposed) await openUrl(launch.url);
     })().catch((err) => console.error("[native] shell setup failed", err));
