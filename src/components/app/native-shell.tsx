@@ -24,10 +24,14 @@ function routerSettled(router: AnyRouter): Promise<void> {
   });
 }
 
-/** Closes an open dialog or sheet the way Escape does; false when none is open. */
+/**
+ * Closes an open dialog or sheet the way Escape does; false when none is open. Radix
+ * dialogs carry `data-state="open"`; the app's own Sheet is mounted only while open and
+ * marks itself `aria-modal`.
+ */
 function closeOpenDialog(): boolean {
   const open = document.querySelector(
-    '[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"]',
+    '[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"], [role="dialog"][aria-modal="true"]',
   );
   if (!open) return false;
   open.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
