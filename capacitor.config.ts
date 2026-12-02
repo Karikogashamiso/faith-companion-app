@@ -16,9 +16,10 @@ const config: CapacitorConfig = {
       backgroundColor: "#171307",
       showSpinner: false,
     },
-    // iOS shrinks the web view above the keyboard; on Android Capacitor pads it.
+    // The web view ends above the keyboard: on iOS SwiftUI sizes it (ios/App/App/App.swift),
+    // on Android Capacitor pads it. The plugin itself does not resize anything.
     Keyboard: {
-      resize: "native",
+      resize: "none",
     },
     SystemBars: {
       initialViewportFitValueHint: "cover",
