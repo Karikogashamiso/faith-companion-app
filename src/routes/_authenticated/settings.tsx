@@ -82,7 +82,6 @@ type Profile = {
   tradition: Tradition | null;
   ai_enabled: boolean;
   default_version_id: string | null;
-  notification_time: string | null;
 };
 
 function Settings() {
@@ -112,7 +111,7 @@ function Settings() {
       const [{ data: prof, error: profErr }, vers] = await Promise.all([
         supabase
           .from("profiles")
-          .select("id,display_name,tradition,ai_enabled,default_version_id,notification_time")
+          .select("id,display_name,tradition,ai_enabled,default_version_id")
           .eq("id", user.id)
           .maybeSingle(),
         queryClient.fetchQuery(pickableVersionsQuery),
@@ -279,15 +278,24 @@ function Settings() {
           </select>
         </Field>
 
-        <Field label="Daily notification time">
-          <input
-            type="time"
-            value={profile.notification_time ?? ""}
-            onChange={(e) => setProfile({ ...profile, notification_time: e.target.value })}
-            onBlur={(e) => update({ notification_time: e.target.value || null })}
-            className="h-11 w-full rounded-lg border border-divider-soft bg-card px-3 text-sm focus:border-primary focus:outline-none"
-          />
-        </Field>
+        <section className="space-y-2">
+          <h2 className="text-xs font-semibold uppercase tracking-widest text-wood-warm">
+            Reminders
+          </h2>
+          <Link
+            to="/reminders"
+            className="flex items-center gap-3 rounded-xl border border-divider-soft bg-card p-4 transition-colors hover:border-wood-warm"
+          >
+            <Icon name="alarm" className="text-wood-warm" />
+            <div className="min-w-0 flex-1">
+              <div className="text-sm font-semibold text-primary">Daily reminders</div>
+              <p className="mt-0.5 text-xs text-on-surface-variant">
+                Verse and prayer reminders, their times and days.
+              </p>
+            </div>
+            <Icon name="chevron_right" className="text-on-surface-variant" />
+          </Link>
+        </section>
 
         <section className="space-y-3">
           <h2 className="text-xs font-semibold uppercase tracking-widest text-wood-warm">

@@ -14,6 +14,7 @@ import {
   onboardingResumeStep,
 } from "@/lib/onboarding";
 import { useBackButton } from "@/hooks/use-back-button";
+import { setUpDailyReminder } from "@/lib/native-reminders";
 
 type Tradition = Database["public"]["Enums"]["tradition"];
 type Variant = "A" | "B";
@@ -494,22 +495,7 @@ function Onboarding() {
                 }
               />
               <SummaryRow label="Daily time" value={`${dailyMinutes} min @ ${reminderTime}`} />
-              <button
-                onClick={async () => {
-                  if (typeof window === "undefined" || !("Notification" in window)) return;
-                  try {
-                    await Notification.requestPermission();
-                  } catch {
-                    /* user denied */
-                  }
-                }}
-                className="w-full rounded-md border border-input p-3 text-left text-sm hover:bg-accent"
-              >
-                <span className="font-medium">Turn on reminders</span>
-                <span className="block text-xs text-muted-foreground">
-                  We'll nudge you at {reminderTime}. No spammy follow-ups.
-                </span>
-              </button>
+              <ReminderButton userId={user.id} time={reminderTime} />
               <div>
                 <label className="mb-1 block text-xs uppercase tracking-wider text-muted-foreground">
                   Group join code (optional)
@@ -853,6 +839,63 @@ function Card({
     >
       {children}
     </button>
+  );
+}
+
+type ReminderState = "busy" | "set" | "denied" | "unsupported" | "failed";
+
+/**
+ * "Turn on reminders": asks for notifications and adds one daily reminder at the time
+ * picked on screen 6 (src/lib/native-reminders.ts). Onboarding goes on whatever the
+ * answer; a time changed afterwards shows the button again.
+ */
+function ReminderButton({ userId, time }: { userId: string; time: string }) {
+  const [state, setState] = useState<{ status: ReminderState; time: string } | null>(null);
+  const status = state?.time === time ? state.status : null;
+
+  async function turnOn() {
+    setState({ status: "busy", time });
+    try {
+      setState({ status: await setUpDailyReminder(userId, time), time });
+    } catch (err) {
+      console.error("[onboarding] reminder setup failed", err);
+      setState({ status: "failed", time });
+    }
+  }
+
+  const note =
+    status === "denied"
+      ? "Notifications are off. You can turn reminders on later in Settings > Reminders or in your device settings."
+      : status === "unsupported"
+        ? "You can set reminders later in Settings > Reminders."
+        : status === "failed"
+          ? "Couldn't turn on reminders. Try again, or set them later in Settings > Reminders."
+          : null;
+
+  return (
+    <div className="space-y-2">
+      <button
+        onClick={() => void turnOn()}
+        disabled={status === "busy" || status === "set"}
+        aria-live="polite"
+        className="w-full rounded-md border border-input p-3 text-left text-sm hover:bg-accent disabled:hover:bg-transparent"
+      >
+        <span className="flex items-center gap-2 font-medium">
+          {status === "set" && <Icon name="check_circle" className="text-base text-primary" />}
+          {status === "set"
+            ? `Reminder set for ${time}`
+            : status === "busy"
+              ? "Turning on reminders…"
+              : "Turn on reminders"}
+        </span>
+        <span className="block text-xs text-muted-foreground">
+          {status === "set"
+            ? "Every day. Change it any time in Settings > Reminders."
+            : `We'll nudge you at ${time}. No spammy follow-ups.`}
+        </span>
+      </button>
+      {note && <p className="text-xs text-on-surface-variant">{note}</p>}
+    </div>
   );
 }
 

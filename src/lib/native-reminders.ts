@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { isNativePlatform } from "./native";
+import { hasEqualReminder, onboardingReminder } from "./onboarding-reminder";
 import { reminderNotifications, type ReminderRow } from "./reminder-notifications";
 
 /**
@@ -70,4 +71,34 @@ export function syncReminderNotifications(): Promise<void> {
 export function clearReminderNotifications(): Promise<void> {
   if (!isNativePlatform()) return Promise.resolve();
   return serialized(cancelAll);
+}
+
+export type DailyReminderResult = "set" | "denied" | "unsupported";
+
+/**
+ * "Turn on reminders" in onboarding: asks for notifications as the Reminders screen
+ * does, then adds one daily reminder at `hhmm` unless an equal one exists, and
+ * schedules it at once. Adds nothing when notifications are refused.
+ */
+export async function setUpDailyReminder(
+  userId: string,
+  hhmm: string,
+): Promise<DailyReminderResult> {
+  const permission = await ensureReminderPermission();
+  if (permission !== "granted") return permission === "unsupported" ? "unsupported" : "denied";
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  const wanted = onboardingReminder(hhmm, tz);
+  const { data, error } = await supabase
+    .from("reminders")
+    .select("kind, at_time, days, enabled")
+    .eq("enabled", true);
+  if (error) throw error;
+  if (!hasEqualReminder(data ?? [], wanted)) {
+    const { error: insertError } = await supabase
+      .from("reminders")
+      .insert({ ...wanted, user_id: userId });
+    if (insertError) throw insertError;
+  }
+  await syncReminderNotifications();
+  return "set";
 }
