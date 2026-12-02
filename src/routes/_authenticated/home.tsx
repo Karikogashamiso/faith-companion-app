@@ -16,6 +16,7 @@ import { currentSeason } from "@/lib/seasons";
 import { getReadingPosition, type ReadingPosition } from "@/lib/reading-position";
 import { planDay1StartedKey, planDay1ViewedKey } from "@/lib/plan-day-progress";
 import { resolveVersionId } from "@/lib/bible-versions";
+import { offersWelcomeSetUp } from "@/lib/onboarding";
 import { pickableVersionsQuery } from "@/hooks/use-pickable-versions";
 
 export const Route = createFileRoute("/_authenticated/home")({
@@ -53,6 +54,7 @@ function Home() {
   const [aiEnabled, setAiEnabled] = useState(true);
   const [welcomeStep, setWelcomeStep] = useState<number | null>(null);
   const [welcomeCompleted, setWelcomeCompleted] = useState<boolean>(false);
+  const [offerWelcome, setOfferWelcome] = useState(false);
   const [day1Started, setDay1Started] = useState(false);
   const [day1Viewed, setDay1Viewed] = useState<Record<string, boolean>>({});
   const [resumeHighlightId, setResumeHighlightId] = useState<string | null>(null);
@@ -197,11 +199,19 @@ function Home() {
   }, [user.id]);
 
   async function load() {
-    const { data: prof } = await (supabase as any)
-      .from("profiles")
-      .select("default_version_id, active_plan_id, ai_enabled, welcome_progress")
-      .eq("id", user.id)
-      .maybeSingle();
+    const [{ data: prof }, { data: onboarding, error: onboardingError }] = await Promise.all([
+      (supabase as any)
+        .from("profiles")
+        .select("default_version_id, active_plan_id, ai_enabled, welcome_progress")
+        .eq("id", user.id)
+        .maybeSingle(),
+      supabase
+        .from("onboarding_answers")
+        .select("completed_at, journey_stage")
+        .eq("user_id", user.id)
+        .maybeSingle(),
+    ]);
+    if (onboardingError) console.error("[home] reading onboarding answers failed", onboardingError);
 
     setAiEnabled((prof?.ai_enabled as boolean | undefined) ?? true);
     const wp = (prof?.welcome_progress ?? {}) as {
@@ -210,6 +220,13 @@ function Home() {
     };
     setWelcomeCompleted(Boolean(wp.completed_at));
     setWelcomeStep(typeof wp.step === "number" ? wp.step : null);
+    setOfferWelcome(
+      offersWelcomeSetUp({
+        activePlanId: (prof?.active_plan_id as string | null) ?? null,
+        welcomeCompleted: Boolean(wp.completed_at),
+        onboarding: onboarding ?? null,
+      }),
+    );
 
     const versions = await queryClient.fetchQuery(pickableVersionsQuery).catch((err) => {
       console.error("[home] translations failed", err);
@@ -358,10 +375,10 @@ function Home() {
   return (
     <AppShell>
       <div className="space-y-stack-lg">
-        {/* First-run nudge — show until the user has picked a plan.
-            If they paused midway, deep-link back to the exact step. */}
-        {!activePlanId &&
-          !welcomeCompleted &&
+        {/* First-run nudge to the short set-up (offersWelcomeSetUp): until a plan is
+            picked, unless onboarding already asked the same. If they paused midway,
+            deep-link back to the exact step. */}
+        {offerWelcome &&
           (() => {
             const inProgress = welcomeStep !== null && welcomeStep > 0;
             const stepLabels = ["tradition", "AI preference", "first reading plan"];

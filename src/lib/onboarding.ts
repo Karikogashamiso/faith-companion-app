@@ -22,6 +22,24 @@ export function signedInPath(answers: OnboardingAnswers | null): SignedInPath {
 }
 
 /**
+ * Whether Home offers the short `/welcome` set-up (tradition, AI, a first reading plan).
+ * Not once a plan is active or that set-up was done, and not for a user who went through
+ * onboarding past its tradition screen: onboarding already asked the tradition and the
+ * AI choice. Onboarding's Skip also sets `completed_at`, so the journey stage (the
+ * screen after the tradition) tells the two apart: a user who skipped before it, or
+ * has no onboarding answers, still gets the set-up.
+ */
+export function offersWelcomeSetUp(state: {
+  activePlanId: string | null;
+  welcomeCompleted: boolean;
+  onboarding: Pick<OnboardingAnswers, "completed_at" | "journey_stage"> | null;
+}): boolean {
+  if (state.activePlanId || state.welcomeCompleted) return false;
+  const pastTradition = Boolean(state.onboarding?.completed_at && state.onboarding.journey_stage);
+  return !pastTradition;
+}
+
+/**
  * The screen to resume on: the first question that has no saved answer. Only the goal
  * (screen 2), the journey stage (4) and the struggles (5) tell how far a user got; the
  * tradition (3) has a default and the daily time (6) is saved from the first screen, and

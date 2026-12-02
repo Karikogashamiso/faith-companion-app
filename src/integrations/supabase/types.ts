@@ -997,7 +997,6 @@ export type Database = {
           default_version_id: string | null;
           display_name: string | null;
           id: string;
-          notification_time: string | null;
           reminder_time: string | null;
           share_progress: boolean;
           tradition: Database["public"]["Enums"]["tradition"];
@@ -1014,7 +1013,6 @@ export type Database = {
           default_version_id?: string | null;
           display_name?: string | null;
           id: string;
-          notification_time?: string | null;
           reminder_time?: string | null;
           share_progress?: boolean;
           tradition?: Database["public"]["Enums"]["tradition"];
@@ -1030,7 +1028,6 @@ export type Database = {
           default_version_id?: string | null;
           display_name?: string | null;
           id?: string;
-          notification_time?: string | null;
           reminder_time?: string | null;
           share_progress?: boolean;
           tradition?: Database["public"]["Enums"]["tradition"];

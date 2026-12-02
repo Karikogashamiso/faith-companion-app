@@ -2,13 +2,16 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import type { Database } from "@/integrations/supabase/types";
 import { AppShell, SectionHeading } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
 import { useBackButton } from "@/hooks/use-back-button";
 import { cn } from "@/lib/utils";
-
-type Tradition = Database["public"]["Enums"]["tradition"];
+import {
+  OFFERED_TRADITIONS,
+  TRADITION_LABELS,
+  type OfferedTradition,
+  type Tradition,
+} from "@/lib/traditions";
 
 /**
  * `/welcome` — a lightweight, skippable 3-step wizard that gets a new
@@ -30,18 +33,25 @@ export const Route = createFileRoute("/_authenticated/welcome")({
   component: WelcomeWizard,
 });
 
-const TRADITIONS: { value: Tradition; label: string; blurb: string }[] = [
-  { value: "catholic", label: "Catholic", blurb: "Rooted in the Church's tradition." },
-  { value: "orthodox", label: "Orthodox", blurb: "Ancient liturgy and the fathers." },
-  { value: "anglican", label: "Anglican / Episcopal", blurb: "Book of Common Prayer roots." },
-  { value: "lutheran", label: "Lutheran", blurb: "Grace, faith, and Scripture alone." },
-  { value: "reformed", label: "Reformed", blurb: "Covenant and the sovereignty of God." },
-  { value: "baptist", label: "Baptist", blurb: "Believer's baptism, local church." },
-  { value: "methodist", label: "Methodist", blurb: "Sanctifying grace, small groups." },
-  { value: "pentecostal", label: "Pentecostal", blurb: "The Spirit's power today." },
-  { value: "non_denominational", label: "Non-denominational", blurb: "Just following Jesus." },
-  { value: "unspecified", label: "Just exploring", blurb: "You're welcome here." },
-];
+/** A line under each tradition this wizard offers; the names are the app's own. */
+const TRADITION_BLURBS: Record<OfferedTradition, string> = {
+  catholic: "Rooted in the Church's tradition.",
+  orthodox: "Ancient liturgy and the fathers.",
+  anglican: "Book of Common Prayer roots.",
+  lutheran: "Grace, faith, and Scripture alone.",
+  reformed: "Covenant and the sovereignty of God.",
+  baptist: "Believer's baptism, local church.",
+  methodist: "Sanctifying grace, small groups.",
+  pentecostal: "The Spirit's power today.",
+  non_denominational: "Just following Jesus.",
+  unspecified: "You're welcome here.",
+};
+
+const TRADITIONS = OFFERED_TRADITIONS.map((value) => ({
+  value,
+  label: TRADITION_LABELS[value],
+  blurb: TRADITION_BLURBS[value],
+}));
 
 type Plan = { id: string; title: string; description: string | null; day_count: number };
 

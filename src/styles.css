@@ -419,6 +419,18 @@
   h1 {
     letter-spacing: -0.018em;
   }
+
+  /* iOS WebKit sizes a time field by its native control and ignores the width it is
+     given, so a full-width one runs past its card. Without the native look the field
+     takes its width like any other input; tapping it still opens the picker. */
+  input[type="time"] {
+    -webkit-appearance: none;
+    appearance: none;
+    min-width: 0;
+  }
+  input::-webkit-date-and-time-value {
+    text-align: start;
+  }
 }
 
 @layer components {
