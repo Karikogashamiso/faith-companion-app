@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { callFunction } from "@/lib/api";
+import { usePickableVersions } from "@/hooks/use-pickable-versions";
 import { addRecentSearch, clearRecentSearches, loadRecentSearches } from "@/lib/recent-searches";
 import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
@@ -13,7 +14,14 @@ export const Route = createFileRoute("/_authenticated/search")({
   component: SearchPage,
 });
 
-type Hit = { id: number; book: string; chapter: number; verse: number; text: string };
+type Hit = {
+  id: number;
+  book: string;
+  chapter: number;
+  verse: number;
+  text: string;
+  version_id?: string;
+};
 type Mode = "keyword" | "meaning";
 type MeaningResult = {
   results: Hit[];
@@ -29,7 +37,7 @@ const FALLBACK_NOTES = {
 async function keywordSearch(term: string): Promise<Hit[]> {
   const { data, error } = await supabase
     .from("verses")
-    .select("id, book, chapter, verse, text")
+    .select("id, book, chapter, verse, text, version_id")
     .textSearch("text", term, { config: "english", type: "websearch" })
     .limit(50);
   if (error) {
@@ -37,7 +45,7 @@ async function keywordSearch(term: string): Promise<Hit[]> {
     // UI shows "Search failed" rather than a misleading "No matches".
     const { data: d2, error: e2 } = await supabase
       .from("verses")
-      .select("id, book, chapter, verse, text")
+      .select("id, book, chapter, verse, text, version_id")
       .ilike("text", `%${term}%`)
       .limit(50);
     if (e2) throw e2;
@@ -76,6 +84,8 @@ function SearchPage() {
     },
   });
   const hits = query.data?.hits ?? [];
+  const { data: versions } = usePickableVersions();
+  const abbreviationById = new Map((versions ?? []).map((v) => [v.id, v.abbreviation]));
 
   return (
     <AppShell title="Search">
@@ -189,9 +199,16 @@ function SearchPage() {
             {hits.map((h) => (
               <li key={h.id}>
                 <Card padding="sm">
-                  <Chip tone="info">
-                    {h.book} {h.chapter}:{h.verse}
-                  </Chip>
+                  <div className="flex items-center gap-2">
+                    <Chip tone="info">
+                      {h.book} {h.chapter}:{h.verse}
+                    </Chip>
+                    {h.version_id && abbreviationById.has(h.version_id) && (
+                      <span className="text-xs font-bold tracking-wider text-on-surface-variant">
+                        {abbreviationById.get(h.version_id)}
+                      </span>
+                    )}
+                  </div>
                   <p className="mt-2 font-serif text-[17px] leading-relaxed text-on-surface">
                     {h.text}
                   </p>
