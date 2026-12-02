@@ -35,9 +35,17 @@ export function onboardingResumeStep(answers: OnboardingAnswers | null): number 
 }
 
 /**
- * Whether a screen offers a way back to the one before (the header arrow and the Android
- * back button): not the first screen, and not the offer, which ends onboarding.
+ * Whether a screen shows the header arrow back to the one before: not the first screen,
+ * and not the offer, which ends onboarding.
  */
 export function onboardingHasBack(step: number): boolean {
   return step > 1 && step < ONBOARDING_STEPS;
+}
+
+/**
+ * Whether the Android back button goes to the screen before: on every screen but the
+ * first, the offer included, although the offer shows no arrow.
+ */
+export function onboardingBackButtonGoesBack(step: number): boolean {
+  return step > 1 && step <= ONBOARDING_STEPS;
 }

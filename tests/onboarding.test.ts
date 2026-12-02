@@ -2,6 +2,7 @@ import { describe, expect, it } from "bun:test";
 import {
   ONBOARDING_STEPS,
   isOnboardingFinished,
+  onboardingBackButtonGoesBack,
   onboardingHasBack,
   onboardingResumeStep,
   signedInPath,
@@ -76,5 +77,17 @@ describe("onboardingHasBack", () => {
   it("has no way back on the first screen or the offer", () => {
     expect(onboardingHasBack(1)).toBe(false);
     expect(onboardingHasBack(ONBOARDING_STEPS)).toBe(false);
+  });
+});
+
+describe("onboardingBackButtonGoesBack", () => {
+  it("goes back from every screen after the first, the offer included", () => {
+    for (let step = 2; step <= ONBOARDING_STEPS; step++) {
+      expect(onboardingBackButtonGoesBack(step)).toBe(true);
+    }
+  });
+
+  it("leaves the app from the first screen", () => {
+    expect(onboardingBackButtonGoesBack(1)).toBe(false);
   });
 });

@@ -4,7 +4,8 @@ import { backButtonAction, runScreenBack, takeBackButton } from "../src/lib/nati
 describe("backButtonAction", () => {
   it("leaves the app from the screens it starts on", () => {
     for (const path of ["/", "/home", "/home/", "/auth", "/onboarding"]) {
-      expect(backButtonAction(path, true)).toBe("exit");
+      expect(backButtonAction(path, true)).toBe("leave");
+      expect(backButtonAction(path, false)).toBe("leave");
     }
   });
 

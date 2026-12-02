@@ -1,15 +1,19 @@
-/** What the Android back button does on a screen. */
-export type BackAction = "exit" | "home" | "back";
+/**
+ * What the Android back button does on a screen. "leave" sends the app to the
+ * background with its state kept, as Android 12+ does for a launcher activity, so
+ * reopening it lands on the same screen.
+ */
+export type BackAction = "leave" | "home" | "back";
 
 /** Screens the app starts on: back leaves the app from here. */
-const EXIT_PATHS = new Set(["/", "/home", "/auth", "/onboarding"]);
+const ROOT_PATHS = new Set(["/", "/home", "/auth", "/onboarding"]);
 
 /** The other bottom-bar tabs: back returns to Today first. */
 const TAB_PATHS = new Set(["/bible", "/saved", "/wall"]);
 
 export function backButtonAction(pathname: string, canGoBack: boolean): BackAction {
   const path = pathname.replace(/\/+$/, "") || "/";
-  if (EXIT_PATHS.has(path)) return "exit";
+  if (ROOT_PATHS.has(path)) return "leave";
   if (TAB_PATHS.has(path)) return "home";
   return canGoBack ? "back" : "home";
 }

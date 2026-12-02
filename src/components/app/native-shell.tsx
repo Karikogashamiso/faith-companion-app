@@ -132,8 +132,9 @@ export function NativeShell() {
           if (closeOpenDialog()) return;
           if (runScreenBack()) return;
           const action = backButtonAction(router.state.location.pathname, canGoBack);
-          if (action === "exit") void App.exitApp();
-          else if (action === "home") void router.navigate({ to: "/home", replace: true });
+          if (action === "leave") {
+            void App.minimizeApp().catch((err) => console.error("[native] minimize failed", err));
+          } else if (action === "home") void router.navigate({ to: "/home", replace: true });
           else router.history.back();
         }),
       );

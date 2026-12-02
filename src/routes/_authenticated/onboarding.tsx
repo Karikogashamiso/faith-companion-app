@@ -7,7 +7,12 @@ import type { Database } from "@/integrations/supabase/types";
 import { Icon } from "@/components/app/icon";
 import { isNativePlatform } from "@/lib/native";
 import { getLocalizedPricing, TRIAL_DAYS } from "@/lib/pricing";
-import { ONBOARDING_STEPS, onboardingHasBack, onboardingResumeStep } from "@/lib/onboarding";
+import {
+  ONBOARDING_STEPS,
+  onboardingBackButtonGoesBack,
+  onboardingHasBack,
+  onboardingResumeStep,
+} from "@/lib/onboarding";
 import { useBackButton } from "@/hooks/use-back-button";
 
 type Tradition = Database["public"]["Enums"]["tradition"];
@@ -213,9 +218,11 @@ function Onboarding() {
   function back() {
     setStep((s) => Math.max(1, s - 1));
   }
-  // Android back does what the header arrow does; on the first screen and the offer it
-  // leaves the app.
-  useBackButton(back, onboardingHasBack(step));
+  // Android back goes to the screen before, also from the offer, which has no arrow; on
+  // the first screen it leaves the app. Ignored while the end of onboarding is saved.
+  useBackButton(() => {
+    if (!saving) back();
+  }, onboardingBackButtonGoesBack(step));
   async function finish(toCompanion: boolean) {
     setSaving(true);
     try {

@@ -46,7 +46,8 @@ link to open. The code is typed on `/auth` (`src/components/auth/email-code-form
   button go back to the form with the address kept (`src/hooks/use-back-button.ts`).
 - Android back on the create-account and reset forms returns to sign in. On the
   new-password step it cancels the reset: the reset session is signed out and sign in
-  opens with the address kept. On the sign-in form it leaves the app.
+  opens with the address kept. On the sign-in form it sends the app to the background
+  (`src/lib/native-back.ts`).
 - The app uses no other email the Auth server sends: no magic link, email change,
   invite or reauthentication.
 
