@@ -36,10 +36,17 @@ tested through port 54321. The hosted gateway passes preflights to the function.
 The AI features call one OpenAI-compatible HTTP API through `_shared/ai-provider.ts`
 (plain `fetch`, no SDK). It is chosen by secrets only: `AI_BASE_URL`, `AI_API_KEY`,
 `AI_CHAT_MODEL`, `AI_EMBEDDING_MODEL` (must return 1536 dimensions), and optionally
-`AI_TOKEN_LIMIT_FIELD`; see `.env.example`. If any required one is missing, the AI
-functions answer `503 ai_unavailable`. Every call has a timeout and every chat call an
-output token cap; provider errors are logged on the server and reach the client only as
-`ai_unavailable`.
+`AI_TOKEN_LIMIT_FIELD` and `AI_REASONING_EFFORT`; see `.env.example`. If any required one
+is missing or an optional one has an invalid value, the AI functions answer
+`503 ai_unavailable`. Every call has a timeout and every chat call an output token cap;
+provider errors are logged on the server and reach the client only as `ai_unavailable`.
+
+`AI_REASONING_EFFORT` is for reasoning models only (for example `minimal` with
+`gpt-5-mini`): their hidden reasoning counts against the output cap, and without a low
+effort it can use up the whole cap and leave no answer. When it is set, every chat call
+sends it as `reasoning_effort`; when it is empty, the field is not sent. Each chat call
+logs `promptTokens`, `completionTokens`, `reasoningTokens` and `finishReason`; an empty
+answer with `finish_reason` `length` is logged as a used-up output cap.
 
 Without a provider account, run the local stand-in and point `.env.local` at it (the
 commented block in `.env.example`):

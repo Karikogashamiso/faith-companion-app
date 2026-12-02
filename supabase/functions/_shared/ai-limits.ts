@@ -7,7 +7,7 @@
 // embed     meaning search and related verses that need an embedding call
 // flag      answer reports
 export const AI_DAILY_LIMITS = {
-  ask: { free: 5, companion: 50 },
+  ask: { free: 5, companion: 25 },
   generate: { free: 20, companion: 60 },
   embed: { free: 60, companion: 300 },
   flag: { free: 10, companion: 10 },
