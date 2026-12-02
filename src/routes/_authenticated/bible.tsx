@@ -209,7 +209,8 @@ function Bible() {
       let vs: Version[];
       try {
         vs = await queryClient.fetchQuery(pickableVersionsQuery);
-      } catch {
+      } catch (err) {
+        console.error("[bible] translations failed", err);
         toast.error("Couldn't load translations");
         return;
       }
