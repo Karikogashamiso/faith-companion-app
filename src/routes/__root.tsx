@@ -13,7 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/sonner";
 import { themeInitScript } from "@/lib/theme";
-import { isNativePlatform } from "@/lib/native";
+import { isNativeBuild, isNativePlatform } from "@/lib/native";
 
 function NotFoundComponent() {
   return (
@@ -152,8 +152,9 @@ function RootComponent() {
 
   // Register the service worker (offline support for the app shell and static assets).
   useEffect(() => {
-    // Not inside the Capacitor shell: Android's https://localhost would accept it.
-    if (!isNativePlatform() && typeof navigator !== "undefined" && "serviceWorker" in navigator) {
+    // Web only: the apps carry their files, and Android's https://localhost would accept it.
+    const web = !isNativeBuild() && !isNativePlatform();
+    if (web && typeof navigator !== "undefined" && "serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch((err) => {
         console.error("[sw] registration failed", err);
       });

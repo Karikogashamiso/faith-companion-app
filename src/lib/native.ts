@@ -5,6 +5,8 @@
  * of native dependencies).
  */
 
+import { NATIVE_BUILD_MODE } from "./app-scheme";
+
 type CapacitorGlobal = {
   isNativePlatform?: () => boolean;
   getPlatform?: () => string;
@@ -22,4 +24,9 @@ export function isNativePlatform(): boolean {
 export function nativePlatform(): "ios" | "android" | "web" {
   const p = cap()?.getPlatform?.() ?? "web";
   return p === "ios" || p === "android" ? p : "web";
+}
+
+/** Whether this bundle was built for the iOS and Android apps (`vite build --mode native`). */
+export function isNativeBuild(): boolean {
+  return import.meta.env.MODE === NATIVE_BUILD_MODE;
 }
