@@ -44,6 +44,9 @@ link to open. The code is typed on `/auth` (`src/components/auth/email-code-form
   the hosted minimum interval, and a refused resend reads like a sent one, so the screen
   never tells whether the email has an account. "Change email" and the Android back
   button go back to the form with the address kept (`src/hooks/use-back-button.ts`).
+- Android back on the create-account and reset forms returns to sign in. On the
+  new-password step it cancels the reset: the reset session is signed out and sign in
+  opens with the address kept. On the sign-in form it leaves the app.
 - The app uses no other email the Auth server sends: no magic link, email change,
   invite or reauthentication.
 

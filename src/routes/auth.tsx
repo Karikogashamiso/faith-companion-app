@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { AuthCard, AuthField, AuthMessage, AuthPrimaryButton } from "@/components/auth/auth-card";
 import { EmailCodeForm } from "@/components/auth/email-code-form";
 import { NewPasswordForm } from "@/components/auth/new-password-form";
+import { useBackButton } from "@/hooks/use-back-button";
 import { ProviderButtons } from "@/components/auth/provider-buttons";
 import { pathAfterSignIn } from "@/lib/auth/after-sign-in";
 import {
@@ -88,6 +89,15 @@ function AuthPage() {
     };
   }, [navigate]);
 
+  // Android back on the create-account and reset forms returns to sign in, as their own
+  // links do; on the sign-in form it leaves the app.
+  useBackButton(
+    () => {
+      if (busy === null) switchMode("signin");
+    },
+    step.name === "form" && mode !== "signin",
+  );
+
   function switchMode(next: Mode) {
     setMode(next);
     setError(null);
@@ -160,7 +170,16 @@ function AuthPage() {
 
   const isBusy = busy !== null;
 
-  if (step.name === "new-password") return <NewPasswordForm />;
+  if (step.name === "new-password") {
+    return (
+      <NewPasswordForm
+        onCancel={() => {
+          setStep({ name: "form" });
+          switchMode("signin");
+        }}
+      />
+    );
+  }
   if (step.name === "code") {
     return (
       <EmailCodeForm

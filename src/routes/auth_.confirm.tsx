@@ -71,7 +71,9 @@ function AuthConfirmPage() {
     }
   }
 
-  if (step.name === "new-password") return <NewPasswordForm />;
+  if (step.name === "new-password") {
+    return <NewPasswordForm onCancel={() => navigate({ to: "/auth", replace: true })} />;
+  }
 
   if (step.name === "ready") {
     const recovery = step.link.type === "recovery";

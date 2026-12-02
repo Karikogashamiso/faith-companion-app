@@ -1,18 +1,32 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { AuthCard, AuthField, AuthMessage, AuthPrimaryButton } from "./auth-card";
+import { useBackButton } from "@/hooks/use-back-button";
 import { pathAfterSignIn } from "@/lib/auth/after-sign-in";
 import { setRecoveredPassword } from "@/lib/auth/flows";
 import { AUTH_MESSAGES } from "@/lib/auth/messages";
 import { PASSWORD_MIN_LENGTH } from "@/lib/auth/password";
+import { signOut } from "@/lib/sign-out";
 
-/** The last step of a reset: the session a reset code or link opened sets the new password. */
-export function NewPasswordForm() {
+/**
+ * The last step of a reset: the session a reset code or link opened sets the new password.
+ * The Android back button cancels the reset: the reset session ends and `onCancel` takes
+ * the user back to sign in.
+ */
+export function NewPasswordForm({ onCancel }: { onCancel: () => void }) {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useBackButton(() => {
+    if (busy) return;
+    setBusy(true);
+    void signOut(queryClient).finally(onCancel);
+  });
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
