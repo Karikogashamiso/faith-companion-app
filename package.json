@@ -22,6 +22,7 @@
     "@capacitor/app": "^9",
     "@capacitor/browser": "^9",
     "@capacitor/core": "^9.0.0",
+    "@capacitor/filesystem": "^9",
     "@capacitor/ios": "^9.0.0",
     "@capacitor/keyboard": "^9",
     "@capacitor/local-notifications": "^9",

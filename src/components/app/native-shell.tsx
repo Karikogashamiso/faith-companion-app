@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { isNativePlatform } from "@/lib/native";
 import { backButtonAction } from "@/lib/native-back";
-import { appPathFromUrl } from "@/lib/native-links";
+import { appPathFromUrl, externalUrl } from "@/lib/native-links";
 import { clearReminderNotifications, syncReminderNotifications } from "@/lib/native-reminders";
 import { isReminderPath } from "@/lib/reminder-notifications";
 
@@ -34,7 +34,8 @@ function closeOpenDialog(): boolean {
 /**
  * Wires the iOS and Android shell into the app: links that open the app, the
  * Android back button, the session refresh while the app is in front, and the
- * reminders scheduled as local notifications.
+ * reminders scheduled as local notifications, and links to other sites, which
+ * open in the in-app browser.
  * Renders nothing, and does nothing in a browser.
  */
 export function NativeShell() {
@@ -92,6 +93,29 @@ export function NativeShell() {
       if (launch?.url && !disposed) await openUrl(launch.url);
     })().catch((err) => console.error("[native] shell setup failed", err));
 
+    const openExternal = (url: string) => {
+      void import("@capacitor/browser")
+        .then(({ Browser }) => Browser.open({ url }))
+        .catch((err) => console.error("[native] in-app browser failed", err));
+    };
+    const onLinkClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0) return;
+      const anchor = (event.target as Element | null)?.closest?.("a[href]");
+      if (!(anchor instanceof HTMLAnchorElement)) return;
+      const url = externalUrl(anchor.href, window.location.origin);
+      if (!url) return;
+      event.preventDefault();
+      openExternal(url);
+    };
+    document.addEventListener("click", onLinkClick);
+    const windowOpen = window.open;
+    window.open = (target?: string | URL, ...rest) => {
+      const url = target ? externalUrl(String(target), window.location.origin) : null;
+      if (!url) return windowOpen.call(window, target, ...rest);
+      openExternal(url);
+      return null;
+    };
+
     // Auth callbacks must not await Supabase calls, hence the timeout.
     const { data: auth } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "SIGNED_OUT") setTimeout(() => void clearReminderNotifications(), 0);
@@ -102,6 +126,8 @@ export function NativeShell() {
 
     return () => {
       disposed = true;
+      document.removeEventListener("click", onLinkClick);
+      window.open = windowOpen;
       auth.subscription.unsubscribe();
       handles.forEach((handle) => void handle.remove());
     };

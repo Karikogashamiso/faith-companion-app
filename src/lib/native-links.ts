@@ -22,3 +22,19 @@ export function appPathFromUrl(href: string): string | null {
   if (!LINKABLE_PATHS.has(normalized)) return null;
   return `${normalized}${url.search}${url.hash}`;
 }
+
+/**
+ * The address of a link that leaves the app (http or https on another origin),
+ * or `null` for in-app links and other schemes (mailto:, tel:), which the
+ * system handles itself.
+ */
+export function externalUrl(href: string, appOrigin: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(href, appOrigin);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+  return url.origin === appOrigin ? null : url.toString();
+}

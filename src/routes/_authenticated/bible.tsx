@@ -21,6 +21,8 @@ import {
   type Density,
 } from "@/lib/reader-prefs";
 import { getStoredTheme, setTheme, type Theme } from "@/lib/theme";
+import { isNativePlatform } from "@/lib/native";
+import { shareText } from "@/lib/native-share";
 import { getCachedChapter, putCachedChapter } from "@/lib/chapter-cache";
 import { isPickable, resolveVersionId, type BibleVersion } from "@/lib/bible-versions";
 import { pickableVersionsQuery } from "@/hooks/use-pickable-versions";
@@ -1094,18 +1096,37 @@ function Bible() {
               >
                 Share image
               </Button>
-              <Button
-                size="sm"
-                variant="secondary"
-                leftIcon="content_copy"
-                onClick={() => {
-                  void navigator.clipboard?.writeText(
-                    `${selected.text} — ${selected.book} ${selected.chapter}:${selected.verse}`,
-                  );
-                }}
-              >
-                Copy
-              </Button>
+              {isNativePlatform() ? (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  leftIcon="share"
+                  onClick={() => {
+                    const reference = `${selected.book} ${selected.chapter}:${selected.verse}`;
+                    shareText({ title: reference, text: `${selected.text} — ${reference}` }).catch(
+                      (err) => {
+                        console.error("[share] verse share failed", err);
+                        toast.error("Couldn't share this verse");
+                      },
+                    );
+                  }}
+                >
+                  Share
+                </Button>
+              ) : (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  leftIcon="content_copy"
+                  onClick={() => {
+                    void navigator.clipboard?.writeText(
+                      `${selected.text} — ${selected.book} ${selected.chapter}:${selected.verse}`,
+                    );
+                  }}
+                >
+                  Copy
+                </Button>
+              )}
               <Button
                 size="sm"
                 variant="ghost"

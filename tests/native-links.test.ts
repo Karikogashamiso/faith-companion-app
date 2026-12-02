@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { appPathFromUrl } from "../src/lib/native-links";
+import { appPathFromUrl, externalUrl } from "../src/lib/native-links";
 import { buildAuthReturnUrl } from "../src/lib/auth/return-url";
 import { NATIVE_AUTH_RETURN_BASE } from "../src/lib/app-scheme";
 
@@ -28,5 +28,25 @@ describe("appPathFromUrl", () => {
     expect(appPathFromUrl("candlelitword://app/auth/confirm/../../settings")).toBeNull();
     expect(appPathFromUrl("candlelitword://evil.example/auth/confirm")).toBeNull();
     expect(appPathFromUrl("not a url")).toBeNull();
+  });
+});
+
+describe("externalUrl", () => {
+  const ios = "capacitor://localhost";
+  const android = "https://localhost";
+
+  it("returns links to other sites", () => {
+    expect(externalUrl("https://apps.apple.com/account/subscriptions", ios)).toBe(
+      "https://apps.apple.com/account/subscriptions",
+    );
+    expect(externalUrl("http://example.com/privacy", android)).toBe("http://example.com/privacy");
+  });
+
+  it("keeps in-app links and other schemes in the app", () => {
+    expect(externalUrl("/settings", ios)).toBeNull();
+    expect(externalUrl("https://localhost/home", android)).toBeNull();
+    expect(externalUrl("mailto:help@example.com", ios)).toBeNull();
+    expect(externalUrl("tel:+100", android)).toBeNull();
+    expect(externalUrl("javascript:alert(1)", android)).toBeNull();
   });
 });
