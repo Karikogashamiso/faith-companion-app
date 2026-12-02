@@ -5,6 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { isNativePlatform } from "@/lib/native";
 import { backButtonAction } from "@/lib/native-back";
 import { appPathFromUrl } from "@/lib/native-links";
+import { clearReminderNotifications, syncReminderNotifications } from "@/lib/native-reminders";
+import { isReminderPath } from "@/lib/reminder-notifications";
 
 /** Resolves once the router has settled on a real screen ("/" always redirects). */
 function routerSettled(router: AnyRouter): Promise<void> {
@@ -31,7 +33,8 @@ function closeOpenDialog(): boolean {
 
 /**
  * Wires the iOS and Android shell into the app: links that open the app, the
- * Android back button, and the session refresh while the app is in front.
+ * Android back button, the session refresh while the app is in front, and the
+ * reminders scheduled as local notifications.
  * Renders nothing, and does nothing in a browser.
  */
 export function NativeShell() {
@@ -89,8 +92,17 @@ export function NativeShell() {
       if (launch?.url && !disposed) await openUrl(launch.url);
     })().catch((err) => console.error("[native] shell setup failed", err));
 
+    // Auth callbacks must not await Supabase calls, hence the timeout.
+    const { data: auth } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT") setTimeout(() => void clearReminderNotifications(), 0);
+      else if (session && (event === "INITIAL_SESSION" || event === "SIGNED_IN")) {
+        setTimeout(() => void syncReminderNotifications(), 0);
+      }
+    });
+
     return () => {
       disposed = true;
+      auth.subscription.unsubscribe();
       handles.forEach((handle) => void handle.remove());
     };
   }, [router]);

@@ -1,0 +1,63 @@
+import { supabase } from "@/integrations/supabase/client";
+import { isNativePlatform } from "./native";
+import { reminderNotifications, type ReminderRow } from "./reminder-notifications";
+
+/**
+ * Reminders in the iOS and Android apps: the user's enabled reminders are kept
+ * scheduled as local notifications on the device. No-ops in a browser.
+ */
+
+export type ReminderPermission = "granted" | "denied" | "prompt" | "unsupported";
+
+const plugin = () => import("@capacitor/local-notifications").then((m) => m.LocalNotifications);
+
+// Syncs run one after another, so a cancel never lands between another sync's steps.
+let queue: Promise<void> = Promise.resolve();
+function serialized(task: () => Promise<void>): Promise<void> {
+  queue = queue.then(task).catch((err) => console.error("[reminders] sync failed", err));
+  return queue;
+}
+
+async function cancelAll(): Promise<void> {
+  const LocalNotifications = await plugin();
+  const { notifications } = await LocalNotifications.getPending();
+  if (notifications.length) {
+    await LocalNotifications.cancel({ notifications: notifications.map(({ id }) => ({ id })) });
+  }
+}
+
+export async function reminderPermission(): Promise<ReminderPermission> {
+  if (!isNativePlatform()) return "unsupported";
+  const { display } = await (await plugin()).checkPermissions();
+  return display === "granted" ? "granted" : display === "denied" ? "denied" : "prompt";
+}
+
+/** Asks for notification permission if it was never asked; returns the outcome. */
+export async function ensureReminderPermission(): Promise<ReminderPermission> {
+  const current = await reminderPermission();
+  if (current !== "prompt") return current;
+  const { display } = await (await plugin()).requestPermissions();
+  return display === "granted" ? "granted" : "denied";
+}
+
+/** Replaces the scheduled notifications with the signed-in user's enabled reminders. */
+export function syncReminderNotifications(): Promise<void> {
+  if (!isNativePlatform()) return Promise.resolve();
+  return serialized(async () => {
+    const { data, error } = await supabase
+      .from("reminders")
+      .select("id, kind, label, at_time, days, enabled")
+      .eq("enabled", true);
+    if (error) throw error;
+    await cancelAll();
+    if ((await reminderPermission()) !== "granted") return;
+    const notifications = reminderNotifications((data ?? []) as ReminderRow[]);
+    if (notifications.length) await (await plugin()).schedule({ notifications });
+  });
+}
+
+/** Removes every scheduled reminder, e.g. after sign-out. */
+export function clearReminderNotifications(): Promise<void> {
+  if (!isNativePlatform()) return Promise.resolve();
+  return serialized(cancelAll);
+}

@@ -1,29 +1,27 @@
 import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { isNativePlatform } from "@/lib/native";
+import { reminderMessage } from "@/lib/reminder-notifications";
 import { nextOccurrence } from "@/lib/reminders";
 
 /**
- * Fires in-app notifications for enabled reminders while the app is open.
- * RLS scopes the query to the signed-in user. Renders nothing. There is no
- * delivery while the app is closed; the mobile app will schedule reminders as
- * local notifications instead.
+ * Fires in-app notifications for enabled reminders while the web app is open.
+ * RLS scopes the query to the signed-in user. Renders nothing. The iOS and
+ * Android apps schedule local notifications instead (src/lib/native-reminders.ts).
  */
 export function ReminderScheduler() {
   useEffect(() => {
+    if (isNativePlatform()) return;
     let timer: ReturnType<typeof setTimeout> | null = null;
     let cancelled = false;
 
-    function fire(r: { kind: string; label: string }) {
+    function fire(r: { kind: "verse" | "prayer"; label: string }) {
       if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
-      const title = r.kind === "verse" ? "Today's verse is ready" : r.label || "Time to pray";
-      const body =
-        r.kind === "verse"
-          ? "Open Candlelit Word for today's Scripture."
-          : "Take a quiet moment to pray.";
+      const { title, body } = reminderMessage(r);
       try {
         new Notification(title, { body });
-      } catch {
-        /* notifications unavailable */
+      } catch (err) {
+        console.error("[reminders] notification failed", err);
       }
     }
 
