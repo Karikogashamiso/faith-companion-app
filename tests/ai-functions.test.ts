@@ -1,8 +1,11 @@
 import { describe, expect, it } from "bun:test";
 import {
+  chatRequestBody,
   EMBEDDING_DIMENSIONS,
   parseChatResponse,
   parseEmbeddingResponse,
+  readAiConfig,
+  REASONING_EFFORTS,
 } from "../supabase/functions/_shared/ai-provider.ts";
 import { historyMessages } from "../supabase/functions/ask-study/history.ts";
 import { parseDevotional } from "../supabase/functions/daily-devotional/parse.ts";
@@ -21,6 +24,62 @@ describe("parseChatResponse", () => {
         expect.objectContaining({ code: "ai_unavailable" }),
       );
     }
+  });
+});
+
+describe("readAiConfig and chatRequestBody", () => {
+  const required: Record<string, string> = {
+    AI_BASE_URL: "https://api.example.test/v1/",
+    AI_API_KEY: "key",
+    AI_CHAT_MODEL: "chat-model",
+    AI_EMBEDDING_MODEL: "embed-model",
+  };
+  const config = (extra: Record<string, string> = {}) =>
+    readAiConfig((name) => ({ ...required, ...extra })[name]);
+  const body = (extra: Record<string, string> = {}) => {
+    const c = config(extra);
+    if ("missing" in c) throw new Error(`unexpected: ${c.missing.join(", ")}`);
+    return chatRequestBody(c, { messages: [{ role: "user", content: "Hi" }], maxTokens: 300 });
+  };
+
+  it("sends no reasoning_effort when the setting is unset or empty", () => {
+    for (const extra of [{}, { AI_REASONING_EFFORT: "" }, { AI_REASONING_EFFORT: "  " }]) {
+      expect(body(extra)).toEqual({
+        model: "chat-model",
+        messages: [{ role: "user", content: "Hi" }],
+        max_tokens: 300,
+        stream: false,
+      });
+    }
+  });
+
+  it("sends the configured reasoning_effort next to the output cap", () => {
+    expect(
+      body({ AI_REASONING_EFFORT: "minimal", AI_TOKEN_LIMIT_FIELD: "max_completion_tokens" }),
+    ).toEqual({
+      model: "chat-model",
+      messages: [{ role: "user", content: "Hi" }],
+      max_completion_tokens: 300,
+      reasoning_effort: "minimal",
+      stream: false,
+    });
+    for (const effort of REASONING_EFFORTS) {
+      expect(body({ AI_REASONING_EFFORT: effort }).reasoning_effort).toBe(effort);
+    }
+  });
+
+  it("treats an invalid reasoning effort as not configured", () => {
+    for (const bad of ["Minimal", "lowest", "0"]) {
+      expect(config({ AI_REASONING_EFFORT: bad })).toEqual({
+        missing: ["AI_REASONING_EFFORT (invalid value)"],
+      });
+    }
+  });
+
+  it("still requires the four provider values", () => {
+    expect(readAiConfig(() => undefined)).toEqual({
+      missing: ["AI_BASE_URL", "AI_API_KEY", "AI_CHAT_MODEL", "AI_EMBEDDING_MODEL"],
+    });
   });
 });
 

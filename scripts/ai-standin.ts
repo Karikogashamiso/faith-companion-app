@@ -14,7 +14,8 @@
  * - POST /v1/chat/completions: a fixed-format answer that echoes what it was given
  *   (the question, earlier turns, the first candidate verse) and adds one reference
  *   that was not given, so the reference guardrail has something to remove.
- *   Requests without an output token cap are refused with 400.
+ *   Requests without an output token cap, or with a `reasoning_effort` outside the
+ *   OpenAI list, are refused with 400.
  *   A last user message containing "standin-fail" gets a 500, "standin-busy" a 429,
  *   "standin-slow" an answer after 40 s.
  * - GET /__stats: request counters; POST /__reset clears them.
@@ -22,12 +23,20 @@
  * Not part of the app bundle or the deployed functions.
  */
 
+import { REASONING_EFFORTS } from "../supabase/functions/_shared/ai-provider.ts";
+
 const PORT = Number(process.env.STANDIN_PORT ?? 4330);
 const API_KEY = process.env.STANDIN_API_KEY ?? "standin-key";
 const DIMENSIONS = 1536;
 const SLOW_MS = 40_000;
 
-const stats = { chat: 0, embeddings: 0, embeddedInputs: 0, lastMaxTokens: null as number | null };
+const stats = {
+  chat: 0,
+  embeddings: 0,
+  embeddedInputs: 0,
+  lastMaxTokens: null as number | null,
+  lastReasoningEffort: null as string | null,
+};
 
 function fnv1a(s: string): number {
   let h = 0x811c9dc5;
@@ -93,7 +102,13 @@ const server = Bun.serve({
     const url = new URL(req.url);
     if (url.pathname === "/__stats") return json(stats);
     if (url.pathname === "/__reset") {
-      Object.assign(stats, { chat: 0, embeddings: 0, embeddedInputs: 0, lastMaxTokens: null });
+      Object.assign(stats, {
+        chat: 0,
+        embeddings: 0,
+        embeddedInputs: 0,
+        lastMaxTokens: null,
+        lastReasoningEffort: null,
+      });
       return json({ ok: true });
     }
     if (req.headers.get("authorization") !== `Bearer ${API_KEY}`) {
@@ -127,11 +142,18 @@ const server = Bun.serve({
       if (!Number.isFinite(cap) || cap <= 0) {
         return json({ error: { message: "stand-in: no output token cap" } }, 400);
       }
+      const effort = body.reasoning_effort;
+      if (effort !== undefined && !(REASONING_EFFORTS as readonly unknown[]).includes(effort)) {
+        return json({ error: { message: "stand-in: invalid reasoning_effort" } }, 400);
+      }
       stats.chat++;
       stats.lastMaxTokens = cap;
+      stats.lastReasoningEffort = typeof effort === "string" ? effort : null;
       const messages = (body.messages ?? []) as Msg[];
       const last = messages[messages.length - 1]?.content ?? "";
-      console.log(`chat model=${body.model} messages=${messages.length} cap=${cap}`);
+      console.log(
+        `chat model=${body.model} messages=${messages.length} cap=${cap} effort=${effort ?? "-"}`,
+      );
       if (last.includes("standin-fail")) {
         return json({ error: { message: "upstream exploded; key sk-standin-secret-detail" } }, 500);
       }
