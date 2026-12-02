@@ -1,6 +1,8 @@
 import { describe, expect, it } from "bun:test";
 import {
+  ONBOARDING_STEPS,
   isOnboardingFinished,
+  onboardingHasBack,
   onboardingResumeStep,
   signedInPath,
   type OnboardingAnswers,
@@ -61,5 +63,18 @@ describe("onboardingResumeStep", () => {
         struggles: ["time"],
       }),
     ).toBe(1);
+  });
+});
+
+describe("onboardingHasBack", () => {
+  it("goes back from every screen between the first and the offer", () => {
+    for (let step = 2; step < ONBOARDING_STEPS; step++) {
+      expect(onboardingHasBack(step)).toBe(true);
+    }
+  });
+
+  it("has no way back on the first screen or the offer", () => {
+    expect(onboardingHasBack(1)).toBe(false);
+    expect(onboardingHasBack(ONBOARDING_STEPS)).toBe(false);
   });
 });

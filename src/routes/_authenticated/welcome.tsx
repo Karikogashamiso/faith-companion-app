@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { AppShell, SectionHeading } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
+import { useBackButton } from "@/hooks/use-back-button";
 import { cn } from "@/lib/utils";
 
 type Tradition = Database["public"]["Enums"]["tradition"];
@@ -187,6 +188,9 @@ function WelcomeWizard() {
     }
     navigate({ to: "/home" });
   }
+
+  // Android back does what a step's Back button does; on the first step it leaves the screen.
+  useBackButton(() => setStep((s) => Math.max(0, s - 1)), step > 0);
 
   return (
     <AppShell title="Welcome">

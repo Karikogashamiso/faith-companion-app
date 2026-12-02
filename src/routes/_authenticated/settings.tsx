@@ -14,6 +14,7 @@ import { fetchEntitlement } from "@/hooks/use-entitlement";
 import { storeLinks } from "@/lib/store-subscriptions";
 import { resolveVersionId, type BibleVersion } from "@/lib/bible-versions";
 import { pickableVersionsQuery } from "@/hooks/use-pickable-versions";
+import { useBackButton } from "@/hooks/use-back-button";
 
 type Tradition = Database["public"]["Enums"]["tradition"];
 
@@ -96,6 +97,11 @@ function Settings() {
   // null: not deleting; otherwise the stores the caller has an active subscription in.
   const [deleteStores, setDeleteStores] = useState<string[] | null>(null);
   const [deleting, setDeleting] = useState(false);
+
+  // Android back on the delete confirmation does what "Keep my account" does.
+  useBackButton(() => {
+    if (!deleting) setDeleteStores(null);
+  }, deleteStores !== null);
 
   useEffect(() => {
     void load();

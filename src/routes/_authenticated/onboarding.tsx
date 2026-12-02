@@ -7,7 +7,8 @@ import type { Database } from "@/integrations/supabase/types";
 import { Icon } from "@/components/app/icon";
 import { isNativePlatform } from "@/lib/native";
 import { getLocalizedPricing, TRIAL_DAYS } from "@/lib/pricing";
-import { ONBOARDING_STEPS, onboardingResumeStep } from "@/lib/onboarding";
+import { ONBOARDING_STEPS, onboardingHasBack, onboardingResumeStep } from "@/lib/onboarding";
+import { useBackButton } from "@/hooks/use-back-button";
 
 type Tradition = Database["public"]["Enums"]["tradition"];
 type Variant = "A" | "B";
@@ -212,6 +213,9 @@ function Onboarding() {
   function back() {
     setStep((s) => Math.max(1, s - 1));
   }
+  // Android back does what the header arrow does; on the first screen and the offer it
+  // leaves the app.
+  useBackButton(back, onboardingHasBack(step));
   async function finish(toCompanion: boolean) {
     setSaving(true);
     try {
@@ -241,7 +245,7 @@ function Onboarding() {
       {/* Progress + back/skip */}
       <header className="space-y-3 px-margin-mobile pt-[calc(1.5rem+var(--safe-top))]">
         <div className="flex items-center justify-between">
-          {step > 1 && step < TOTAL_STEPS ? (
+          {onboardingHasBack(step) ? (
             <button
               onClick={back}
               aria-label="Back"

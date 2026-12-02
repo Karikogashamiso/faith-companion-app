@@ -26,6 +26,7 @@ import { shareText } from "@/lib/native-share";
 import { getCachedChapter, putCachedChapter } from "@/lib/chapter-cache";
 import { isPickable, resolveVersionId, type BibleVersion } from "@/lib/bible-versions";
 import { pickableVersionsQuery } from "@/hooks/use-pickable-versions";
+import { useBackButton } from "@/hooks/use-back-button";
 
 // Highlight palette — stored as the color name in user_highlights.color.
 const HIGHLIGHT_COLORS = [
@@ -205,6 +206,11 @@ function Bible() {
       window.removeEventListener("keydown", onKey);
     };
   }, [versionMenuOpen]);
+
+  // Android back leaves parallel reading first, then closes the version menu (the newest
+  // wins); the sheets close on their own as dialogs.
+  useBackButton(() => setCompareId(null), compareId !== null);
+  useBackButton(() => setVersionMenuOpen(false), versionMenuOpen);
 
   useEffect(() => {
     void (async () => {
