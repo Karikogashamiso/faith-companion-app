@@ -42,6 +42,7 @@ export function AuthField({
   hint,
   invalid,
   placeholder,
+  inputClassName,
   ...input
 }: {
   id: string;
@@ -51,6 +52,7 @@ export function AuthField({
   hint?: string;
   invalid?: boolean;
   placeholder?: string;
+  inputClassName?: string;
 } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "id">) {
   const hintId = hint ? `${id}-hint` : undefined;
   return (
@@ -65,7 +67,7 @@ export function AuthField({
         placeholder={placeholder ?? label}
         aria-invalid={invalid || undefined}
         aria-describedby={hintId}
-        className={inputClass}
+        className={cn(inputClass, inputClassName)}
         {...input}
       />
       {hint && (

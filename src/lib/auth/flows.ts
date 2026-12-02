@@ -2,10 +2,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { authReturnUrl } from "./return-url";
 import {
   AUTH_MESSAGES,
+  emailCodeMessage,
   emailLinkMessage,
   newPasswordMessage,
   oauthCallbackMessage,
   providerUnavailableMessage,
+  resendCodeMessage,
   resetRequestMessage,
   signInMessage,
   signUpMessage,
@@ -100,8 +102,8 @@ export async function completeOAuthCallback(href: string): Promise<AuthResult> {
 
 /**
  * Creates an account. `signedIn` is false when the email must be confirmed
- * first. An email that already has an account gets the same answer as a new
- * one, so the screen cannot tell them apart.
+ * first, with the code the confirmation email carries. An email that already has
+ * an account gets the same answer as a new one, so the screen cannot tell them apart.
  */
 export async function signUpWithEmail(input: {
   email: string;
@@ -112,10 +114,7 @@ export async function signUpWithEmail(input: {
   const { data, error } = await supabase.auth.signUp({
     email: input.email,
     password: input.password,
-    options: {
-      emailRedirectTo: authReturnUrl("confirm"),
-      data: displayName ? { display_name: displayName } : undefined,
-    },
+    options: { data: displayName ? { display_name: displayName } : undefined },
   });
   if (error) {
     const message = signUpMessage(error);
@@ -135,16 +134,47 @@ export async function signInWithEmail(email: string, password: string): Promise<
   return ok;
 }
 
-/** Sends a reset link if the email has an account; answers the same either way. */
+/**
+ * Emails a reset code if the email has an account; answers the same either way.
+ * Asking again sends a new code.
+ */
 export async function requestPasswordReset(email: string): Promise<AuthResult> {
-  const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: authReturnUrl("confirm"),
-  });
+  const { error } = await supabase.auth.resetPasswordForEmail(email);
   if (error) {
     const message = resetRequestMessage(error);
     if (message === null) return ok;
     console.error("[auth] reset request failed", error);
     return fail(message);
+  }
+  return ok;
+}
+
+/** Sends a new confirmation code; answers the same whether or not it was sent. */
+export async function resendSignUpCode(email: string): Promise<AuthResult> {
+  const { error } = await supabase.auth.resend({ type: "signup", email });
+  if (error) {
+    const message = resendCodeMessage(error);
+    if (message === null) return ok;
+    console.error("[auth] code resend failed", error);
+    return fail(message);
+  }
+  return ok;
+}
+
+/**
+ * Checks a code from the confirmation ("email") or reset ("recovery") email. On
+ * success the user is signed in; after a reset code the session may set a new
+ * password without the old one.
+ */
+export async function verifyEmailCode(
+  email: string,
+  code: string,
+  type: "email" | "recovery",
+): Promise<AuthResult> {
+  const { data, error } = await supabase.auth.verifyOtp({ email, token: code, type });
+  if (error || !data.session) {
+    if (error?.code !== "otp_expired") console.error("[auth] code verification failed", error);
+    return fail(error ? emailCodeMessage(error) : AUTH_MESSAGES.codeInvalid);
   }
   return ok;
 }
@@ -201,7 +231,7 @@ export async function exchangeEmailLinkCode(code: string): Promise<AuthResult> {
   return ok;
 }
 
-/** Sets a new password in the session a reset link has just opened. */
+/** Sets a new password in the session a reset code or link has just opened. */
 export async function setRecoveredPassword(password: string): Promise<AuthResult> {
   const { error } = await supabase.auth.updateUser({ password });
   if (error) {

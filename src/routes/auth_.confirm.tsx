@@ -1,19 +1,18 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { AuthCard, AuthField, AuthMessage, AuthPrimaryButton } from "@/components/auth/auth-card";
+import { AuthCard, AuthMessage, AuthPrimaryButton } from "@/components/auth/auth-card";
+import { NewPasswordForm } from "@/components/auth/new-password-form";
 import { pathAfterSignIn } from "@/lib/auth/after-sign-in";
 import { appHandoffUrl } from "@/lib/auth/app-handoff";
 import {
   exchangeEmailLinkCode,
   parseEmailLink,
-  setRecoveredPassword,
   verifyEmailLink,
   type EmailLinkParams,
 } from "@/lib/auth/flows";
 import { AUTH_MESSAGES } from "@/lib/auth/messages";
 import { setAuthNotice } from "@/lib/auth/notice";
-import { PASSWORD_MIN_LENGTH } from "@/lib/auth/password";
 import { isNativePlatform } from "@/lib/native";
 
 export const Route = createFileRoute("/auth_/confirm")({
@@ -33,8 +32,6 @@ function AuthConfirmPage() {
   const navigate = useNavigate();
   const [step, setStep] = useState<Step>({ name: "loading" });
   const [busy, setBusy] = useState(false);
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const href = window.location.href;
@@ -81,44 +78,7 @@ function AuthConfirmPage() {
     }
   }
 
-  async function saveNewPassword(e: React.FormEvent) {
-    e.preventDefault();
-    setError(null);
-    setBusy(true);
-    const result = await setRecoveredPassword(password);
-    setBusy(false);
-    if (!result.ok) {
-      setError(result.message);
-      return;
-    }
-    toast.success(AUTH_MESSAGES.passwordUpdated);
-    navigate({ to: await pathAfterSignIn(), replace: true });
-  }
-
-  if (step.name === "new-password") {
-    return (
-      <AuthCard title="Set a new password" subtitle="Choose something memorable.">
-        <form onSubmit={saveNewPassword} className="space-y-3">
-          <AuthField
-            id="new-password"
-            label="New password"
-            type="password"
-            autoComplete="new-password"
-            required
-            minLength={PASSWORD_MIN_LENGTH}
-            value={password}
-            onChange={setPassword}
-            hint={`At least ${PASSWORD_MIN_LENGTH} characters.`}
-            invalid={Boolean(error)}
-          />
-          {error && <AuthMessage kind="error">{error}</AuthMessage>}
-          <AuthPrimaryButton busy={busy} busyLabel="Saving…">
-            Save new password
-          </AuthPrimaryButton>
-        </form>
-      </AuthCard>
-    );
-  }
+  if (step.name === "new-password") return <NewPasswordForm />;
 
   if (step.name === "ready") {
     const recovery = step.link.type === "recovery";

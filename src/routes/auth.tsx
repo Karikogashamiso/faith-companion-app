@@ -1,11 +1,15 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AuthCard, AuthField, AuthMessage, AuthPrimaryButton } from "@/components/auth/auth-card";
+import { EmailCodeForm } from "@/components/auth/email-code-form";
+import { NewPasswordForm } from "@/components/auth/new-password-form";
 import { ProviderButtons } from "@/components/auth/provider-buttons";
 import { pathAfterSignIn } from "@/lib/auth/after-sign-in";
 import {
   requestPasswordReset,
+  resendSignUpCode,
   signInWithEmail,
   signUpWithEmail,
   startOAuth,
@@ -39,14 +43,28 @@ type Mode = "signin" | "signup" | "forgot";
 const TITLES: Record<Mode, { h: string; sub: string }> = {
   signin: { h: "Welcome back", sub: "Continue your reading rhythm." },
   signup: { h: "Create your account", sub: "A quiet companion for daily Scripture." },
-  forgot: { h: "Reset your password", sub: "We'll email you a secure reset link." },
+  forgot: { h: "Reset your password", sub: "We'll email you a code to choose a new one." },
 };
 
 type Busy = "email" | OAuthProvider | null;
 
+/** After the form: the emailed code, then (after a reset code) the new password. */
+type Step =
+  | { name: "form" }
+  | {
+      name: "code";
+      purpose: "signup" | "recovery";
+      /** The form to go back to when the email needs changing. */
+      from: Mode;
+      sentAt: number | null;
+      notice?: string;
+    }
+  | { name: "new-password" };
+
 function AuthPage() {
   const navigate = useNavigate();
   const [mode, setMode] = useState<Mode>("signin");
+  const [step, setStep] = useState<Step>({ name: "form" });
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
@@ -87,12 +105,22 @@ function AuthPage() {
       setBusy(null);
       if (!result.ok) return setError(result.message);
       if (result.signedIn) return navigate({ to: await pathAfterSignIn() });
-      setNotice(AUTH_MESSAGES.signUpSent);
       setPassword("");
-      setMode("signin");
+      setStep({ name: "code", purpose: "signup", from: "signup", sentAt: Date.now() });
     } else {
       const result = await signInWithEmail(email, password);
       setBusy(null);
+      if (!result.ok && result.message === AUTH_MESSAGES.emailNotConfirmed) {
+        // Only the right password gets this answer: let the user confirm with a code.
+        setPassword("");
+        return setStep({
+          name: "code",
+          purpose: "signup",
+          from: "signin",
+          sentAt: null,
+          notice: result.message,
+        });
+      }
       if (!result.ok) return setError(result.message);
       navigate({ to: await pathAfterSignIn() });
     }
@@ -106,7 +134,13 @@ function AuthPage() {
     const result = await requestPasswordReset(email);
     setBusy(null);
     if (!result.ok) return setError(result.message);
-    setNotice(AUTH_MESSAGES.resetSent);
+    setStep({ name: "code", purpose: "recovery", from: "forgot", sentAt: Date.now() });
+  }
+
+  async function codeVerified(purpose: "signup" | "recovery") {
+    if (purpose === "recovery") return setStep({ name: "new-password" });
+    toast.success(AUTH_MESSAGES.emailConfirmed);
+    navigate({ to: await pathAfterSignIn(), replace: true });
   }
 
   async function handleOAuth(provider: OAuthProvider) {
@@ -125,6 +159,26 @@ function AuthPage() {
   }
 
   const isBusy = busy !== null;
+
+  if (step.name === "new-password") return <NewPasswordForm />;
+  if (step.name === "code") {
+    return (
+      <EmailCodeForm
+        email={email}
+        purpose={step.purpose}
+        sentAt={step.sentAt}
+        notice={step.notice}
+        onResend={() =>
+          step.purpose === "signup" ? resendSignUpCode(email) : requestPasswordReset(email)
+        }
+        onVerified={() => void codeVerified(step.purpose)}
+        onChangeEmail={() => {
+          setStep({ name: "form" });
+          switchMode(step.from);
+        }}
+      />
+    );
+  }
 
   return (
     <AuthCard title={TITLES[mode].h} subtitle={TITLES[mode].sub}>
@@ -164,7 +218,7 @@ function AuthPage() {
           />
           {error && <AuthMessage kind="error">{error}</AuthMessage>}
           <AuthPrimaryButton busy={busy === "email"} disabled={isBusy} busyLabel="Sending…">
-            Send reset link
+            Send code
           </AuthPrimaryButton>
         </form>
       ) : (
