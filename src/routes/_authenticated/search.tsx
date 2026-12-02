@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { callFunction } from "@/lib/api";
-import { usePickableVersions } from "@/hooks/use-pickable-versions";
+import { useDefaultVersionId, usePickableVersions } from "@/hooks/use-pickable-versions";
 import { addRecentSearch, clearRecentSearches, loadRecentSearches } from "@/lib/recent-searches";
 import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
@@ -34,10 +34,11 @@ const FALLBACK_NOTES = {
   limit: "You've used today's meaning searches, so these are keyword matches. It resets tomorrow.",
 } as const;
 
-async function keywordSearch(term: string): Promise<Hit[]> {
+async function keywordSearch(term: string, versionId: string): Promise<Hit[]> {
   const { data, error } = await supabase
     .from("verses")
     .select("id, book, chapter, verse, text, version_id")
+    .eq("version_id", versionId)
     .textSearch("text", term, { config: "english", type: "websearch" })
     .limit(50);
   if (error) {
@@ -46,6 +47,7 @@ async function keywordSearch(term: string): Promise<Hit[]> {
     const { data: d2, error: e2 } = await supabase
       .from("verses")
       .select("id, book, chapter, verse, text, version_id")
+      .eq("version_id", versionId)
       .ilike("text", `%${term}%`)
       .limit(50);
     if (e2) throw e2;
@@ -55,6 +57,8 @@ async function keywordSearch(term: string): Promise<Hit[]> {
 }
 
 function SearchPage() {
+  const { user } = Route.useRouteContext();
+  const defaultVersion = useDefaultVersionId(user.id);
   const [q, setQ] = useState("");
   const [submitted, setSubmitted] = useState("");
   const [mode, setMode] = useState<Mode>("keyword");
@@ -71,8 +75,9 @@ function SearchPage() {
   }
 
   const query = useQuery({
-    queryKey: ["verse-search", mode, submitted],
-    enabled: submitted.trim().length > 0,
+    queryKey: ["verse-search", mode, submitted, mode === "keyword" ? defaultVersion.data : null],
+    enabled:
+      submitted.trim().length > 0 && (mode === "meaning" || defaultVersion.data !== undefined),
     staleTime: 5 * 60 * 1000,
     queryFn: async (): Promise<{ hits: Hit[]; note: string | null }> => {
       const term = submitted.trim();
@@ -80,10 +85,15 @@ function SearchPage() {
         const r = await callFunction<MeaningResult>("search-verses", { query: term });
         return { hits: r.results ?? [], note: r.fallback ? FALLBACK_NOTES[r.fallback] : null };
       }
-      return { hits: await keywordSearch(term), note: null };
+      const versionId = defaultVersion.data;
+      if (!versionId) throw new Error("No translation to search");
+      return { hits: await keywordSearch(term, versionId), note: null };
     },
   });
   const hits = query.data?.hits ?? [];
+  const waitsForVersion = mode === "keyword" && submitted.trim().length > 0;
+  const loading = query.isFetching || (waitsForVersion && defaultVersion.isPending);
+  const failed = query.isError || (waitsForVersion && defaultVersion.isError);
   const { data: versions } = usePickableVersions();
   const abbreviationById = new Map((versions ?? []).map((v) => [v.id, v.abbreviation]));
 
@@ -137,12 +147,7 @@ function SearchPage() {
               className="h-12 w-full rounded-lg border border-divider-soft bg-card pl-10 pr-3 text-sm focus:border-primary focus:outline-none"
             />
           </div>
-          <Button
-            type="submit"
-            className="h-12"
-            loading={query.isFetching}
-            disabled={q.trim().length === 0}
-          >
+          <Button type="submit" className="h-12" loading={loading} disabled={q.trim().length === 0}>
             Search
           </Button>
         </form>
@@ -181,13 +186,13 @@ function SearchPage() {
           </p>
         )}
 
-        {query.isFetching ? (
+        {loading ? (
           <div className="space-y-2">
             {[0, 1, 2].map((i) => (
               <Skeleton key={i} className="h-20" />
             ))}
           </div>
-        ) : query.isError ? (
+        ) : failed ? (
           <Card className="text-center text-sm text-destructive">
             Search failed — please try again.
           </Card>
