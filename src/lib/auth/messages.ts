@@ -1,3 +1,4 @@
+import { EMAIL_CODE_LENGTH } from "./email-code";
 import { PASSWORD_MIN_LENGTH } from "./password";
 
 /**
@@ -22,15 +23,18 @@ export const AUTH_MESSAGES = {
   network: "We couldn't reach the server. Check your connection and try again.",
   tooManyRequests: "Too many attempts. Please wait a minute and try again.",
 
-  signUpSent:
-    "Check your inbox. If this email can be used for a new account, we've sent a link to confirm it. Already have an account? Sign in or reset your password.",
   signInFailed: "That email and password don't match. Try again, or reset your password.",
   emailNotConfirmed:
-    "Please confirm your email first: open the link we sent you. To get a new link, create your account again with the same email.",
-  resetSent:
-    "If there's an account for this email, we've sent a link to reset the password. It can take a minute to arrive.",
+    "Please confirm your email first: enter the code we sent you, or send a new one.",
   weakPassword: `Choose a stronger password: at least ${PASSWORD_MIN_LENGTH} characters.`,
   samePassword: "Choose a password you haven't used for this account.",
+
+  codeInvalid: "That code is wrong or has expired. Check the latest email, or send a new code.",
+  codeIncomplete: `Enter all ${EMAIL_CODE_LENGTH} digits of the code.`,
+  codeResent: "We've sent a new code. It can take a minute to arrive.",
+  signUpCodeHint:
+    "If this email can be used for a new account, a code is on its way. Already have an account? Go back and sign in.",
+  resetCodeHint: "If there's an account for this email, a code is on its way.",
 
   linkInvalid:
     "This link has expired or was already used. You can ask for a new one on the sign-in screen.",
@@ -46,6 +50,10 @@ export const AUTH_MESSAGES = {
   oauthExpired:
     "That sign-in took too long or was started in another browser. Please start again here.",
 } as const;
+
+export function providerComingSoonMessage(provider: OAuthProvider): string {
+  return `Signing in with ${PROVIDER_NAMES[provider]} is coming soon to the app. Please use your email for now.`;
+}
 
 export function providerUnavailableMessage(provider: OAuthProvider): string {
   return `Signing in with ${PROVIDER_NAMES[provider]} isn't available right now. Please use your email.`;
@@ -101,6 +109,24 @@ export function resetRequestMessage(error: AuthErrorLike): string | null {
   if (isNetworkError(error)) return AUTH_MESSAGES.network;
   if (isRateLimited(error)) return AUTH_MESSAGES.tooManyRequests;
   return AUTH_MESSAGES.generic;
+}
+
+/**
+ * A code from the confirmation or reset email. The Auth server answers a wrong code
+ * and an expired one the same way (`otp_expired`), so the message covers both.
+ */
+export function emailCodeMessage(error: AuthErrorLike): string {
+  if (isNetworkError(error)) return AUTH_MESSAGES.network;
+  if (isRateLimited(error)) return AUTH_MESSAGES.tooManyRequests;
+  return AUTH_MESSAGES.codeInvalid;
+}
+
+/**
+ * Sending a new code. `null` means "answer as if it worked": the per-email send
+ * limit only ever applies to an existing account.
+ */
+export function resendCodeMessage(error: AuthErrorLike): string | null {
+  return resetRequestMessage(error);
 }
 
 /** Opening a confirmation or reset link. */

@@ -1,11 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
 import { Button, Card, EmptyState, IconBadge, ScreenTitle, Skeleton } from "@/components/app/ui";
 import { ALL_DAYS, DAY_LETTERS, describeDays, formatTime } from "@/lib/reminders";
+import { isNativePlatform } from "@/lib/native";
+import {
+  ensureReminderPermission,
+  reminderPermission,
+  syncReminderNotifications,
+} from "@/lib/native-reminders";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/reminders")({
@@ -31,9 +37,35 @@ function Reminders() {
   const [time, setTime] = useState("07:30");
   const [label, setLabel] = useState("");
   const [days, setDays] = useState<number[]>(ALL_DAYS);
+  const native = isNativePlatform();
   const [perm, setPerm] = useState<NotificationPermission | "unsupported">(
-    typeof Notification === "undefined" ? "unsupported" : Notification.permission,
+    native || typeof Notification === "undefined" ? "unsupported" : Notification.permission,
   );
+  // In the apps the system asks when a reminder is turned on; this only shows a denial.
+  const [nativeDenied, setNativeDenied] = useState(false);
+
+  useEffect(() => {
+    if (!native) return;
+    void reminderPermission()
+      .then((p) => setNativeDenied(p === "denied"))
+      .catch((err) => console.error("[reminders] permission check failed", err));
+  }, [native]);
+
+  /** Before a reminder is turned on in the apps: ask for notifications once. */
+  async function allowNotifications() {
+    if (!native) return;
+    try {
+      const result = await ensureReminderPermission();
+      setNativeDenied(result === "denied");
+    } catch (err) {
+      console.error("[reminders] permission request failed", err);
+    }
+  }
+
+  function rescheduled() {
+    void syncReminderNotifications();
+    return qc.invalidateQueries({ queryKey: key });
+  }
 
   const q = useQuery({
     queryKey: key,
@@ -49,6 +81,7 @@ function Reminders() {
 
   const add = useMutation({
     mutationFn: async () => {
+      await allowNotifications();
       const tz =
         (typeof Intl !== "undefined" && Intl.DateTimeFormat().resolvedOptions().timeZone) || "UTC";
       const { error } = await (supabase as any).from("reminders").insert({
@@ -63,20 +96,21 @@ function Reminders() {
     },
     onSuccess: async () => {
       setLabel("");
-      await qc.invalidateQueries({ queryKey: key });
+      await rescheduled();
     },
     onError: (e) => toast.error("Couldn't add reminder", { description: (e as Error).message }),
   });
 
   const toggle = useMutation({
     mutationFn: async (r: Reminder) => {
+      if (!r.enabled) await allowNotifications();
       const { error } = await (supabase as any)
         .from("reminders")
         .update({ enabled: !r.enabled })
         .eq("id", r.id);
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: key }),
+    onSuccess: rescheduled,
     onError: (e) => toast.error("Couldn't update reminder", { description: (e as Error).message }),
   });
 
@@ -85,7 +119,7 @@ function Reminders() {
       const { error } = await (supabase as any).from("reminders").delete().eq("id", id);
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: key }),
+    onSuccess: rescheduled,
     onError: (e) => toast.error("Couldn't delete reminder", { description: (e as Error).message }),
   });
 
@@ -93,8 +127,8 @@ function Reminders() {
     if (typeof Notification === "undefined") return;
     try {
       setPerm(await Notification.requestPermission());
-    } catch {
-      /* denied */
+    } catch (err) {
+      console.error("[reminders] permission request failed", err);
     }
   }
 
@@ -124,6 +158,19 @@ function Reminders() {
             <Button size="sm" onClick={askPermission}>
               Enable
             </Button>
+          </Card>
+        )}
+
+        {nativeDenied && (
+          <Card tone="info" className="flex items-center gap-3">
+            <IconBadge name="notifications_off" tone="ink" />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold text-primary">Notifications are off</p>
+              <p className="text-xs text-on-surface-variant">
+                Turn on notifications for Candlelit Word in your device settings to get your
+                reminders.
+              </p>
+            </div>
           </Card>
         )}
 

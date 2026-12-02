@@ -21,9 +21,12 @@ import {
   type Density,
 } from "@/lib/reader-prefs";
 import { getStoredTheme, setTheme, type Theme } from "@/lib/theme";
+import { isNativePlatform } from "@/lib/native";
+import { shareText } from "@/lib/native-share";
 import { getCachedChapter, putCachedChapter } from "@/lib/chapter-cache";
 import { isPickable, resolveVersionId, type BibleVersion } from "@/lib/bible-versions";
 import { pickableVersionsQuery } from "@/hooks/use-pickable-versions";
+import { useBackButton } from "@/hooks/use-back-button";
 
 // Highlight palette — stored as the color name in user_highlights.color.
 const HIGHLIGHT_COLORS = [
@@ -203,6 +206,11 @@ function Bible() {
       window.removeEventListener("keydown", onKey);
     };
   }, [versionMenuOpen]);
+
+  // Android back leaves parallel reading first, then closes the version menu (the newest
+  // wins); the sheets close on their own as dialogs.
+  useBackButton(() => setCompareId(null), compareId !== null);
+  useBackButton(() => setVersionMenuOpen(false), versionMenuOpen);
 
   useEffect(() => {
     void (async () => {
@@ -594,7 +602,7 @@ function Bible() {
         {/* ── MAIN ─────────────────────────────────────────────────── */}
         <main className="flex-1 flex flex-col relative min-w-0">
           {/* Sticky top: book·chapter · translation · parallel · type · nav */}
-          <header className="h-14 md:h-16 border-b border-primary/10 px-4 md:px-6 flex items-center justify-between sticky top-16 bg-background/95 backdrop-blur-md z-20 gap-3">
+          <header className="h-14 md:h-16 border-b border-primary/10 px-4 md:px-6 flex items-center justify-between sticky top-[calc(4rem+var(--safe-top))] bg-background/95 backdrop-blur-md z-20 gap-3">
             <div className="flex items-center gap-2 md:gap-4 min-w-0">
               <button
                 type="button"
@@ -1094,18 +1102,37 @@ function Bible() {
               >
                 Share image
               </Button>
-              <Button
-                size="sm"
-                variant="secondary"
-                leftIcon="content_copy"
-                onClick={() => {
-                  void navigator.clipboard?.writeText(
-                    `${selected.text} — ${selected.book} ${selected.chapter}:${selected.verse}`,
-                  );
-                }}
-              >
-                Copy
-              </Button>
+              {isNativePlatform() ? (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  leftIcon="share"
+                  onClick={() => {
+                    const reference = `${selected.book} ${selected.chapter}:${selected.verse}`;
+                    shareText({ title: reference, text: `${selected.text} — ${reference}` }).catch(
+                      (err) => {
+                        console.error("[share] verse share failed", err);
+                        toast.error("Couldn't share this verse");
+                      },
+                    );
+                  }}
+                >
+                  Share
+                </Button>
+              ) : (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  leftIcon="content_copy"
+                  onClick={() => {
+                    void navigator.clipboard?.writeText(
+                      `${selected.text} — ${selected.book} ${selected.chapter}:${selected.verse}`,
+                    );
+                  }}
+                >
+                  Copy
+                </Button>
+              )}
               <Button
                 size="sm"
                 variant="ghost"
@@ -1438,7 +1465,7 @@ function BibleLibraryRail({
   userEmail: string;
 }) {
   return (
-    <aside className="hidden md:flex w-64 shrink-0 flex-col border-r border-primary/20 bg-surface-container sticky top-16 self-start h-[calc(100vh-9rem)]">
+    <aside className="hidden md:flex w-64 shrink-0 flex-col border-r border-primary/20 bg-surface-container sticky top-[calc(4rem+var(--safe-top))] self-start h-[calc(100vh-9rem)]">
       <div className="p-5 border-b border-primary/10">
         <div className="flex items-center gap-2 mb-4">
           <div className="w-2 h-2 rounded-full bg-primary shadow-[0_0_10px_var(--color-primary)]" />

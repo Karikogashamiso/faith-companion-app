@@ -2,8 +2,10 @@
 /**
  * Dependency-free brand asset generator (no canvas/sharp). Rasterizes the
  * Candlelit Word mark — a candle-gold open book on warm-midnight ink — and
- * encodes PNGs with node:zlib. Produces PWA icons, the Apple touch icon, and a
- * social/OG card.
+ * encodes PNGs with node:zlib. Produces PWA icons, the Apple touch icon, a
+ * social/OG card, and the sources of the iOS and Android icons and splash
+ * screens in assets/ (turned into the native files by @capacitor/assets, see
+ * docs/NATIVE_APP_SETUP.md).
  *
  *   node scripts/gen-icons.mjs
  */
@@ -156,6 +158,32 @@ function og() {
   return s;
 }
 
+// Native app sources (sizes @capacitor/assets expects). The adaptive-icon foreground
+// keeps the mark inside Android's 66% safe zone; the background is plain ink.
+function solid(size, color) {
+  const s = surface(size, size);
+  fillRect(s, 0, 0, size, size, color);
+  return s;
+}
+function iconForeground(size) {
+  const s = surface(size, size);
+  drawMark(s, size / 2, size * 0.5, size * 0.2);
+  fillRect(
+    s,
+    Math.round(size * 0.37),
+    Math.round(size * 0.635),
+    Math.round(size * 0.26),
+    Math.round(size * 0.014),
+    GOLD_DEEP,
+  );
+  return s;
+}
+function splash(size) {
+  const s = solid(size, NAVY);
+  drawMark(s, size / 2, size / 2, size * 0.09);
+  return s;
+}
+
 // ---- PNG encode (RGBA, 8-bit) ----
 const CRC = (() => {
   const t = new Uint32Array(256);
@@ -203,9 +231,9 @@ function encodePNG(s) {
   ]);
 }
 
-const out = (name, s) => {
-  writeFileSync(new URL(`../public/${name}`, import.meta.url), encodePNG(s));
-  console.log("wrote public/" + name);
+const out = (name, s, dir = "public") => {
+  writeFileSync(new URL(`../${dir}/${name}`, import.meta.url), encodePNG(s));
+  console.log(`wrote ${dir}/${name}`);
 };
 
 out("icon-192.png", icon(192));
@@ -214,3 +242,9 @@ out("icon-maskable-512.png", icon(512, { maskable: true }));
 out("apple-touch-icon.png", icon(180, { maskable: true }));
 out("og-image.png", og());
 console.log("done");
+
+out("icon-only.png", icon(1024, { maskable: true }), "assets");
+out("icon-foreground.png", iconForeground(1024), "assets");
+out("icon-background.png", solid(1024, NAVY), "assets");
+out("splash.png", splash(2732), "assets");
+out("splash-dark.png", splash(2732), "assets");

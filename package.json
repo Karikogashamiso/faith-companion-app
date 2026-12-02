@@ -6,13 +6,29 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
+    "build:native": "vite build --mode native",
     "preview": "vite preview",
     "serve:static": "bun scripts/serve-static.ts dist/client 4317",
+    "ios": "bun run build:native && cap sync ios && cap open ios",
+    "android": "bun run build:native && cap sync android && cap open android",
+    "ios:local": "bun run build:native && cap sync ios",
+    "android:local": "bun run build:native && cap sync android && adb reverse tcp:54321 tcp:54321",
     "test": "bun test",
     "lint": "eslint .",
     "format": "prettier --write ."
   },
   "dependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/browser": "^9.0.2",
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/ios": "^9.0.0",
+    "@capacitor/keyboard": "^9.0.0",
+    "@capacitor/local-notifications": "^9.0.0",
+    "@capacitor/share": "^9.0.2",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2",
     "@radix-ui/react-accordion": "^1.2.12",
     "@radix-ui/react-alert-dialog": "^1.1.15",
     "@radix-ui/react-aspect-ratio": "^1.1.8",
@@ -65,6 +81,7 @@
     "vite-tsconfig-paths": "^6.0.2"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.0.0",
     "@eslint/js": "^9.32.0",
     "@playwright/test": "1.65.1",
     "@types/node": "^22.16.5",

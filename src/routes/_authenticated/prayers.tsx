@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
+import { useBackButton } from "@/hooks/use-back-button";
 import {
   Button,
   Card,
@@ -34,6 +35,12 @@ function Prayers() {
   const [body, setBody] = useState("");
   const [answeringId, setAnsweringId] = useState<string | null>(null);
   const [answerNote, setAnswerNote] = useState("");
+
+  // Android back does what Cancel does on the answer being written.
+  useBackButton(() => {
+    setAnsweringId(null);
+    setAnswerNote("");
+  }, answeringId !== null);
   const key = ["personal-prayers", user.id];
 
   const q = useQuery({

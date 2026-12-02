@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useEntitlement } from "@/hooks/use-entitlement";
 import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
+import { useBackButton } from "@/hooks/use-back-button";
 
 type Candidate = { book: string; chapter: number; verse: number; text: string };
 type Message =
@@ -161,7 +162,7 @@ function StudyPage() {
 
   return (
     <AppShell title="Study">
-      <div className="flex h-[calc(100dvh-7rem)] flex-col gap-4 md:h-auto">
+      <div className="flex h-[calc(100dvh-7rem-var(--safe-top)-var(--safe-bottom))] flex-col gap-4 md:h-auto">
         {/* Header */}
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1">
@@ -361,6 +362,9 @@ function FlagAnswer({ logId }: { logId: string }) {
   const [reason, setReason] = useState("");
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
+
+  // Android back does what Cancel does.
+  useBackButton(() => setOpen(false), open && !done);
 
   async function submit() {
     setSending(true);

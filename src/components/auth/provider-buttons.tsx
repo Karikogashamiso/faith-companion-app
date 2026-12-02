@@ -34,29 +34,32 @@ const frame =
 
 export function ProviderButtons({
   mode,
+  providers,
   busy,
   disabled,
   onSelect,
 }: {
   mode: ProviderButtonsMode;
+  /** Which buttons to show, in this order (see src/lib/auth/providers.ts). */
+  providers: OAuthProvider[];
   busy: OAuthProvider | null;
   disabled?: boolean;
   onSelect: (provider: OAuthProvider) => void;
 }) {
   return (
     <div className="space-y-2">
-      <GoogleButton
-        title={`${VERB[mode]} with ${PROVIDER_NAMES.google}`}
-        busy={busy === "google"}
-        disabled={disabled}
-        onClick={() => onSelect("google")}
-      />
-      <AppleButton
-        title={`${VERB[mode]} with ${PROVIDER_NAMES.apple}`}
-        busy={busy === "apple"}
-        disabled={disabled}
-        onClick={() => onSelect("apple")}
-      />
+      {providers.map((provider) => {
+        const Button = provider === "google" ? GoogleButton : AppleButton;
+        return (
+          <Button
+            key={provider}
+            title={`${VERB[mode]} with ${PROVIDER_NAMES[provider]}`}
+            busy={busy === provider}
+            disabled={disabled}
+            onClick={() => onSelect(provider)}
+          />
+        );
+      })}
       {busy && (
         <p className="text-center text-xs text-on-surface-variant" role="status">
           Opening {PROVIDER_NAMES[busy]}…

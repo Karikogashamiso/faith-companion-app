@@ -45,7 +45,7 @@ export function Sheet({
       <div
         onClick={(e) => e.stopPropagation()}
         className={cn(
-          "w-full max-w-md rounded-t-2xl border border-divider-soft bg-card p-6 shadow-lg sm:rounded-2xl",
+          "w-full max-w-md rounded-t-2xl border border-divider-soft bg-card p-6 pb-[calc(1.5rem+var(--safe-bottom))] shadow-lg sm:rounded-2xl sm:pb-6",
           className,
         )}
       >

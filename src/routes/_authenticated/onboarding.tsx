@@ -7,7 +7,13 @@ import type { Database } from "@/integrations/supabase/types";
 import { Icon } from "@/components/app/icon";
 import { isNativePlatform } from "@/lib/native";
 import { getLocalizedPricing, TRIAL_DAYS } from "@/lib/pricing";
-import { ONBOARDING_STEPS, onboardingResumeStep } from "@/lib/onboarding";
+import {
+  ONBOARDING_STEPS,
+  onboardingBackButtonGoesBack,
+  onboardingHasBack,
+  onboardingResumeStep,
+} from "@/lib/onboarding";
+import { useBackButton } from "@/hooks/use-back-button";
 
 type Tradition = Database["public"]["Enums"]["tradition"];
 type Variant = "A" | "B";
@@ -212,6 +218,11 @@ function Onboarding() {
   function back() {
     setStep((s) => Math.max(1, s - 1));
   }
+  // Android back goes to the screen before, also from the offer, which has no arrow; on
+  // the first screen it leaves the app. Ignored while the end of onboarding is saved.
+  useBackButton(() => {
+    if (!saving) back();
+  }, onboardingBackButtonGoesBack(step));
   async function finish(toCompanion: boolean) {
     setSaving(true);
     try {
@@ -239,9 +250,9 @@ function Onboarding() {
   return (
     <div className="flex min-h-screen flex-col bg-scripture-cream">
       {/* Progress + back/skip */}
-      <header className="space-y-3 px-margin-mobile pt-6">
+      <header className="space-y-3 px-margin-mobile pt-[calc(1.5rem+var(--safe-top))]">
         <div className="flex items-center justify-between">
-          {step > 1 && step < TOTAL_STEPS ? (
+          {onboardingHasBack(step) ? (
             <button
               onClick={back}
               aria-label="Back"
@@ -274,7 +285,7 @@ function Onboarding() {
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col px-margin-mobile pb-10 pt-8">
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col px-margin-mobile pb-[calc(2.5rem+var(--safe-bottom))] pt-8">
         {step === 1 && (
           <Screen1
             variant={variantScreen1}

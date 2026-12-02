@@ -1,11 +1,14 @@
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { Button, Sheet } from "./ui";
+import { isNativePlatform } from "@/lib/native";
+import { shareImage } from "@/lib/native-share";
 
 /**
  * Renders a shareable square verse image on a canvas using the brand palette
  * and serif type — beautiful, on-brand, and free social marketing. Offers
- * native share (Web Share API) with a download fallback.
+ * native share (Web Share API) with a download fallback; the iOS and Android apps
+ * use the system share sheet, which also offers saving the image.
  */
 export function VerseImageSheet({
   open,
@@ -105,9 +108,20 @@ export function VerseImageSheet({
     a.click();
   }
 
+  const native = isNativePlatform();
+
   function share() {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    if (native) {
+      shareImage({ dataUrl: canvas.toDataURL("image/png"), fileName, title: reference }).catch(
+        (err) => {
+          console.error("[share] verse image share failed", err);
+          toast.error("Couldn't share this verse");
+        },
+      );
+      return;
+    }
     canvas.toBlob(async (blob) => {
       if (!blob) return;
       const file = new File([blob], fileName, { type: "image/png" });
@@ -133,10 +147,12 @@ export function VerseImageSheet({
           aria-label={`Verse image for ${reference}`}
           className="aspect-square w-full rounded-xl shadow-md"
         />
-        <div className="grid grid-cols-2 gap-gutter">
-          <Button variant="secondary" leftIcon="download" onClick={download}>
-            Save image
-          </Button>
+        <div className={native ? "grid" : "grid grid-cols-2 gap-gutter"}>
+          {!native && (
+            <Button variant="secondary" leftIcon="download" onClick={download}>
+              Save image
+            </Button>
+          )}
           <Button leftIcon="ios_share" onClick={share}>
             Share
           </Button>

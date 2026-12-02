@@ -12,8 +12,9 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/sonner";
+import { NativeShell } from "@/components/app/native-shell";
 import { themeInitScript } from "@/lib/theme";
-import { isNativePlatform } from "@/lib/native";
+import { isNativeBuild, isNativePlatform } from "@/lib/native";
 
 function NotFoundComponent() {
   return (
@@ -78,7 +79,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+      {
+        name: "viewport",
+        // The apps do not zoom: iOS would zoom into every focused field under 16px.
+        content: isNativeBuild()
+          ? "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+          : "width=device-width, initial-scale=1, viewport-fit=cover",
+      },
       { name: "theme-color", content: "#171307" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
@@ -152,8 +159,9 @@ function RootComponent() {
 
   // Register the service worker (offline support for the app shell and static assets).
   useEffect(() => {
-    // Not inside the Capacitor shell: Android's https://localhost would accept it.
-    if (!isNativePlatform() && typeof navigator !== "undefined" && "serviceWorker" in navigator) {
+    // Web only: the apps carry their files, and Android's https://localhost would accept it.
+    const web = !isNativeBuild() && !isNativePlatform();
+    if (web && typeof navigator !== "undefined" && "serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch((err) => {
         console.error("[sw] registration failed", err);
       });
@@ -164,7 +172,12 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
-      <Toaster position="top-center" />
+      <NativeShell />
+      <Toaster
+        position="top-center"
+        offset={{ top: "calc(var(--safe-top) + 24px)" }}
+        mobileOffset={{ top: "calc(var(--safe-top) + 16px)" }}
+      />
     </QueryClientProvider>
   );
 }

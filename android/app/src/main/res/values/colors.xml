@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The dark page colour, same as the splash. Shows behind the system bars when the
+         WebView is too old for Capacitor to draw the page under them (WebView < 140). -->
+    <color name="app_window_background">#171307</color>
+</resources>
