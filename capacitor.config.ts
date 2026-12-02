@@ -23,6 +23,8 @@ const config: CapacitorConfig = {
     },
     SystemBars: {
       initialViewportFitValueHint: "cover",
+      // Light bar icons from the start: the splash and most themes are dark.
+      style: "DARK",
     },
     LocalNotifications: {
       smallIcon: "ic_stat_notify",

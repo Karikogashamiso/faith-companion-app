@@ -2,7 +2,7 @@ import { useRouter, type AnyRouter } from "@tanstack/react-router";
 import type { PluginListenerHandle } from "@capacitor/core";
 import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { isNativePlatform } from "@/lib/native";
+import { isNativePlatform, nativePlatform, pageUnderStatusBar } from "@/lib/native";
 import { backButtonAction } from "@/lib/native-back";
 import { appPathFromUrl, externalUrl } from "@/lib/native-links";
 import { clearReminderNotifications, syncReminderNotifications } from "@/lib/native-reminders";
@@ -65,20 +65,30 @@ export function NativeShell() {
         console.error("[native] first screen not ready; hiding the splash anyway");
         void hideSplash();
       }, SPLASH_FALLBACK_MS);
-      void routerSettled(router).then(() => {
-        clearTimeout(fallback);
-        requestAnimationFrame(() => void hideSplash());
-      });
-
-      // Only the candlelit theme has a light page; the others are dark.
+      // Only the candlelit theme has a light page; the others are dark, and so are the
+      // bars on Android when the page does not reach under them.
       const { StatusBar, Style } = await import("@capacitor/status-bar");
+      const { SystemBars, SystemBarsStyle, SystemBarType } = await import("@capacitor/core");
       const applyStatusBar = () => {
-        const light = document.documentElement.classList.contains("theme-candlelit");
+        const light =
+          document.documentElement.classList.contains("theme-candlelit") && pageUnderStatusBar();
         StatusBar.setStyle({ style: light ? Style.Light : Style.Dark }).catch((err) =>
           console.error("[native] status bar style failed", err),
         );
+        if (nativePlatform() !== "android") return;
+        SystemBars.setStyle({
+          style: light ? SystemBarsStyle.Light : SystemBarsStyle.Dark,
+          bar: SystemBarType.NavigationBar,
+        }).catch((err) => console.error("[native] navigation bar style failed", err));
       };
       applyStatusBar();
+
+      void routerSettled(router).then(() => {
+        clearTimeout(fallback);
+        // The bar insets have reached the page by now.
+        applyStatusBar();
+        requestAnimationFrame(() => void hideSplash());
+      });
       const themeObserver = new MutationObserver(applyStatusBar);
       themeObserver.observe(document.documentElement, { attributeFilter: ["class"] });
       if (disposed) themeObserver.disconnect();
