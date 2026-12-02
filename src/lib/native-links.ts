@@ -13,7 +13,8 @@ export function appPathFromUrl(href: string): string | null {
   let url: URL;
   try {
     url = new URL(href);
-  } catch {
+  } catch (err) {
+    console.error("[native] could not read the link the app was opened with", err);
     return null;
   }
   if (url.protocol !== `${APP_URL_SCHEME}:`) return null;
@@ -32,7 +33,8 @@ export function externalUrl(href: string, appOrigin: string): string | null {
   let url: URL;
   try {
     url = new URL(href, appOrigin);
-  } catch {
+  } catch (err) {
+    console.error("[native] could not read a link's address", err);
     return null;
   }
   if (url.protocol !== "https:" && url.protocol !== "http:") return null;
