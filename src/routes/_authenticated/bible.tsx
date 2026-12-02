@@ -643,7 +643,7 @@ function Bible() {
                           }`}
                         >
                           <span className="flex items-center gap-2">
-                            <span className="font-bold tracking-wider w-10 shrink-0">
+                            <span className="font-bold tracking-wider w-14 shrink-0">
                               {v.abbreviation}
                             </span>
                             <span className="text-on-surface-variant">{v.name}</span>
