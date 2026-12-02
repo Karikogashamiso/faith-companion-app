@@ -121,16 +121,52 @@ async function post(config: AiConfig, path: string, body: unknown, timeoutMs: nu
   }
 }
 
+export type ChatUsage = {
+  promptTokens: number | null;
+  completionTokens: number | null;
+  /** Hidden reasoning tokens, counted inside `completionTokens`. */
+  reasoningTokens: number | null;
+};
+
+/** Token counts from a chat completion response; null when the provider did not report one. */
+export function parseChatUsage(json: unknown): ChatUsage {
+  const usage = (
+    json as {
+      usage?: {
+        prompt_tokens?: unknown;
+        completion_tokens?: unknown;
+        completion_tokens_details?: { reasoning_tokens?: unknown } | null;
+      } | null;
+    }
+  )?.usage;
+  const count = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+  return {
+    promptTokens: count(usage?.prompt_tokens),
+    completionTokens: count(usage?.completion_tokens),
+    reasoningTokens: count(usage?.completion_tokens_details?.reasoning_tokens),
+  };
+}
+
 /** Pull the answer out of a chat completion response. */
 export function parseChatResponse(json: unknown): Omit<ChatResult, "model"> {
   const choice = (
     json as { choices?: { message?: { content?: unknown }; finish_reason?: unknown }[] }
   )?.choices?.[0];
   const text = choice?.message?.content;
+  const finish = choice?.finish_reason;
   if (typeof text !== "string" || !text.trim()) {
+    if (finish === "length") {
+      const { completionTokens, reasoningTokens } = parseChatUsage(json);
+      throw unavailable(
+        new Error(
+          "Provider chat response has no text: the output token cap was used up before any " +
+            `answer (finish_reason length, completionTokens ${completionTokens}, ` +
+            `reasoningTokens ${reasoningTokens})`,
+        ),
+      );
+    }
     throw unavailable(new Error("Provider chat response has no text"));
   }
-  const finish = choice?.finish_reason;
   return { text, finishReason: typeof finish === "string" ? finish : null };
 }
 
@@ -187,14 +223,12 @@ export async function chat(opts: {
     opts.timeoutMs ?? CHAT_TIMEOUT_MS,
   );
   const result = parseChatResponse(json);
-  const usage = (json as { usage?: Record<string, unknown> }).usage ?? {};
   console.log(
     JSON.stringify({
       ai: "chat",
       feature: opts.feature,
       model: config.chatModel,
-      promptTokens: usage.prompt_tokens ?? null,
-      completionTokens: usage.completion_tokens ?? null,
+      ...parseChatUsage(json),
       finishReason: result.finishReason,
     }),
   );

@@ -17,7 +17,8 @@
  *   Requests without an output token cap, or with a `reasoning_effort` outside the
  *   OpenAI list, are refused with 400.
  *   A last user message containing "standin-fail" gets a 500, "standin-busy" a 429,
- *   "standin-slow" an answer after 40 s.
+ *   "standin-slow" an answer after 40 s, "standin-empty" no text with
+ *   finish_reason "length" (a reasoning model that used up the cap).
  * - GET /__stats: request counters; POST /__reset clears them.
  *
  * Not part of the app bundle or the deployed functions.
@@ -159,6 +160,22 @@ const server = Bun.serve({
       }
       if (last.includes("standin-busy")) return json({ error: { message: "slow down" } }, 429);
       if (last.includes("standin-slow")) await Bun.sleep(SLOW_MS);
+      if (last.includes("standin-empty")) {
+        return json({
+          id: `standin-${stats.chat}`,
+          object: "chat.completion",
+          model: body.model,
+          choices: [
+            { index: 0, message: { role: "assistant", content: "" }, finish_reason: "length" },
+          ],
+          usage: {
+            prompt_tokens: 100,
+            completion_tokens: cap,
+            total_tokens: 100 + cap,
+            completion_tokens_details: { reasoning_tokens: cap },
+          },
+        });
+      }
       const text = chatAnswer(messages);
       return json({
         id: `standin-${stats.chat}`,
@@ -171,6 +188,7 @@ const server = Bun.serve({
           prompt_tokens: 100,
           completion_tokens: Math.ceil(text.length / 4),
           total_tokens: 0,
+          completion_tokens_details: { reasoning_tokens: 0 },
         },
       });
     }

@@ -44,7 +44,9 @@ provider errors are logged on the server and reach the client only as `ai_unavai
 `AI_REASONING_EFFORT` is for reasoning models only (for example `minimal` with
 `gpt-5-mini`): their hidden reasoning counts against the output cap, and without a low
 effort it can use up the whole cap and leave no answer. When it is set, every chat call
-sends it as `reasoning_effort`; when it is empty, the field is not sent.
+sends it as `reasoning_effort`; when it is empty, the field is not sent. Each chat call
+logs `promptTokens`, `completionTokens`, `reasoningTokens` and `finishReason`; an empty
+answer with `finish_reason` `length` is logged as a used-up output cap.
 
 Without a provider account, run the local stand-in and point `.env.local` at it (the
 commented block in `.env.example`):

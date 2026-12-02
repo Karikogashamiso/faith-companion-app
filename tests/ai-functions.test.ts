@@ -3,6 +3,7 @@ import {
   chatRequestBody,
   EMBEDDING_DIMENSIONS,
   parseChatResponse,
+  parseChatUsage,
   parseEmbeddingResponse,
   readAiConfig,
   REASONING_EFFORTS,
@@ -23,6 +24,67 @@ describe("parseChatResponse", () => {
       expect(() => parseChatResponse(bad)).toThrow(
         expect.objectContaining({ code: "ai_unavailable" }),
       );
+    }
+  });
+
+  it("names a used-up output cap as the cause when there is no text", () => {
+    const run = () =>
+      parseChatResponse({
+        choices: [{ message: { content: "" }, finish_reason: "length" }],
+        usage: { completion_tokens: 900, completion_tokens_details: { reasoning_tokens: 900 } },
+      });
+    expect(run).toThrow(expect.objectContaining({ code: "ai_unavailable" }));
+    let cause: unknown;
+    try {
+      run();
+    } catch (err) {
+      cause = (err as Error).cause;
+    }
+    expect(String(cause)).toContain("output token cap was used up");
+    expect(String(cause)).toContain("reasoningTokens 900");
+  });
+
+  it("keeps the plain cause when there is no text for another reason", () => {
+    let cause: unknown;
+    try {
+      parseChatResponse({ choices: [{ message: { content: null }, finish_reason: "stop" }] });
+    } catch (err) {
+      cause = (err as Error).cause;
+    }
+    expect(String(cause)).toBe("Error: Provider chat response has no text");
+  });
+});
+
+describe("parseChatUsage", () => {
+  it("reads prompt, completion and reasoning tokens", () => {
+    expect(
+      parseChatUsage({
+        usage: {
+          prompt_tokens: 120,
+          completion_tokens: 400,
+          completion_tokens_details: { reasoning_tokens: 256 },
+        },
+      }),
+    ).toEqual({ promptTokens: 120, completionTokens: 400, reasoningTokens: 256 });
+  });
+
+  it("gives null for counts the provider did not report", () => {
+    expect(parseChatUsage({ usage: { prompt_tokens: 10, completion_tokens: 5 } })).toEqual({
+      promptTokens: 10,
+      completionTokens: 5,
+      reasoningTokens: null,
+    });
+    for (const json of [
+      {},
+      { usage: null },
+      null,
+      { usage: { completion_tokens_details: null } },
+    ]) {
+      expect(parseChatUsage(json)).toEqual({
+        promptTokens: null,
+        completionTokens: null,
+        reasoningTokens: null,
+      });
     }
   });
 });
