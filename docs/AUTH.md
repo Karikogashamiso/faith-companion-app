@@ -24,12 +24,16 @@ returns to. On the web it is the site's own origin. The native build must set
 `VITE_AUTH_RETURN_BASE` to an address the app can open (a universal / app link on the
 site's domain, or a custom scheme); that address must be on the redirect allow list.
 
-Email links open the return address the app asked for (`{{ .RedirectTo }}` in
-`supabase/templates`): `<site>/auth/confirm` on the web, `candlelitword://app/auth/confirm`
-in the iOS and Android apps, which open it through their own scheme
-(`src/lib/native-links.ts`). They carry a token hash, which works in any browser or
-device; the browser that asked for the email is not needed. A return address that is not
-on the allow list falls back to the Site URL, without the `/auth/confirm` path.
+Email links always open `<Site URL>/auth/confirm` (`supabase/templates`) and carry the
+return address that was asked for as `redirect_to`. They cannot point at the app's scheme:
+the Auth server renders templates with Go's `html/template`, which turns any link that is
+not http(s) or mailto into `#ZgotmplZ`. When `redirect_to` is the app's
+`candlelitword://app/auth/confirm`, the website's confirm page does not use the link: it
+shows an "Open in the app" button that passes only the token hash and type to that fixed
+address (`src/lib/auth/app-handoff.ts`), and the app opens it through its own scheme
+(`src/lib/native-links.ts`). Links carry a token hash, which works in any browser or
+device; the browser that asked for the email is not needed. Universal / app links on the
+site's domain would let the email open the app directly, without the button.
 
 ## Google and Apple buttons
 
@@ -95,3 +99,9 @@ Apple Developer account. The callback URL to register with both is
 confirmation on; mail lands in Mailpit at http://127.0.0.1:54324. Google and Apple are
 off there; to try their redirect, set `enabled = true` and export the
 `SUPABASE_AUTH_EXTERNAL_*` variables named there before `supabase start`.
+
+The email templates reach the Auth server through the local Kong container, which mounts
+each file. An editor that saves a template as a new file leaves Kong with the old, now
+missing one, and Auth falls back to its built-in emails (its log says
+`templatemailer_template_body_http_error`); `docker restart` of the Kong container picks
+the files up again.
