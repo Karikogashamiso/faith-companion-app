@@ -15,8 +15,8 @@ import {
 } from "@/lib/onboarding";
 import { useBackButton } from "@/hooks/use-back-button";
 import { setUpDailyReminder } from "@/lib/native-reminders";
+import { OFFERED_TRADITIONS, TRADITION_LABELS, type Tradition } from "@/lib/traditions";
 
-type Tradition = Database["public"]["Enums"]["tradition"];
 type Variant = "A" | "B";
 
 // ---------------------------------------------------------------------------
@@ -29,19 +29,6 @@ const GOALS = [
   { value: "habit", label: "Build a consistent habit", icon: "calendar_month" },
   { value: "reconnect", label: "Reconnect with God", icon: "favorite" },
 ] as const;
-
-const TRADITIONS: { value: Tradition; label: string }[] = [
-  { value: "catholic", label: "Catholic" },
-  { value: "orthodox", label: "Orthodox" },
-  { value: "anglican", label: "Anglican / Episcopal" },
-  { value: "lutheran", label: "Lutheran" },
-  { value: "reformed", label: "Reformed" },
-  { value: "baptist", label: "Baptist" },
-  { value: "methodist", label: "Methodist" },
-  { value: "pentecostal", label: "Pentecostal" },
-  { value: "non_denominational", label: "Non-denominational" },
-  { value: "unspecified", label: "Just exploring" },
-];
 
 const STAGES = [
   { value: "new", label: "New to faith" },
@@ -334,13 +321,9 @@ function Onboarding() {
             }}
           >
             <div className="grid grid-cols-2 gap-2">
-              {TRADITIONS.map((t) => (
-                <Card
-                  key={t.value}
-                  selected={tradition === t.value}
-                  onClick={() => setTradition(t.value)}
-                >
-                  <span className="text-sm">{t.label}</span>
+              {OFFERED_TRADITIONS.map((t) => (
+                <Card key={t} selected={tradition === t} onClick={() => setTradition(t)}>
+                  <span className="text-sm">{TRADITION_LABELS[t]}</span>
                 </Card>
               ))}
             </div>
@@ -488,11 +471,7 @@ function Onboarding() {
               />
               <SummaryRow
                 label="Tradition"
-                value={
-                  tradition
-                    ? (TRADITIONS.find((t) => t.value === tradition)?.label ?? tradition)
-                    : "Not set"
-                }
+                value={tradition ? TRADITION_LABELS[tradition] : "Not set"}
               />
               <SummaryRow label="Daily time" value={`${dailyMinutes} min @ ${reminderTime}`} />
               <ReminderButton userId={user.id} time={reminderTime} />

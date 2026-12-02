@@ -4,7 +4,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { apiErrorMessage, callFunction } from "@/lib/api";
 import { signOut } from "@/lib/sign-out";
-import type { Database } from "@/integrations/supabase/types";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
@@ -15,8 +14,7 @@ import { storeLinks } from "@/lib/store-subscriptions";
 import { resolveVersionId, type BibleVersion } from "@/lib/bible-versions";
 import { pickableVersionsQuery } from "@/hooks/use-pickable-versions";
 import { useBackButton } from "@/hooks/use-back-button";
-
-type Tradition = Database["public"]["Enums"]["tradition"];
+import { SETTINGS_TRADITIONS, TRADITION_LABELS, type Tradition } from "@/lib/traditions";
 
 const THEME_OPTIONS: { value: Theme; label: string; icon: string }[] = [
   { value: "light", label: "Light", icon: "light_mode" },
@@ -56,20 +54,6 @@ function AppearanceToggle() {
     </div>
   );
 }
-
-const TRADITION_LABELS: Record<Tradition, string> = {
-  unspecified: "Prefer not to say",
-  non_denominational: "Non-denominational / Just exploring",
-  catholic: "Catholic",
-  orthodox: "Orthodox",
-  anglican: "Anglican / Episcopal",
-  lutheran: "Lutheran",
-  methodist: "Methodist / Wesleyan",
-  baptist: "Baptist",
-  reformed: "Reformed / Presbyterian",
-  pentecostal: "Pentecostal / Charismatic",
-  other: "Other",
-};
 
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({ meta: [{ title: "Settings · Candlelit Word" }] }),
@@ -253,7 +237,7 @@ function Settings() {
             <option value="" disabled>
               Choose…
             </option>
-            {(Object.keys(TRADITION_LABELS) as Tradition[]).map((t) => (
+            {SETTINGS_TRADITIONS.map((t) => (
               <option key={t} value={t}>
                 {TRADITION_LABELS[t]}
               </option>
@@ -321,7 +305,7 @@ function Settings() {
                 }`}
               >
                 <span
-                  className={`absolute top-0.5 h-5 w-5 rounded-full bg-card shadow transition-transform ${
+                  className={`absolute left-0 top-0.5 h-5 w-5 rounded-full bg-card shadow transition-transform ${
                     profile.ai_enabled ? "translate-x-5" : "translate-x-0.5"
                   }`}
                 />
