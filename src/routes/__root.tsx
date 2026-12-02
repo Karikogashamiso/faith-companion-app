@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/sonner";
+import { NativeShell } from "@/components/app/native-shell";
 import { themeInitScript } from "@/lib/theme";
 import { isNativeBuild, isNativePlatform } from "@/lib/native";
 
@@ -165,6 +166,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
+      <NativeShell />
       <Toaster position="top-center" />
     </QueryClientProvider>
   );

@@ -3,5 +3,5 @@
     <string name="app_name">Candlelit Word</string>
     <string name="title_activity_main">Candlelit Word</string>
     <string name="package_name">com.candlelitwordbible.app</string>
-    <string name="custom_url_scheme">com.candlelitwordbible.app</string>
+    <string name="custom_url_scheme">candlelitword</string>
 </resources>
