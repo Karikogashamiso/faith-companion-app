@@ -12,6 +12,8 @@ import { Button, Card, IconBadge } from "@/components/app/ui";
 import { getStoredTheme, setTheme, type Theme } from "@/lib/theme";
 import { fetchEntitlement } from "@/hooks/use-entitlement";
 import { storeLinks } from "@/lib/store-subscriptions";
+import { resolveVersionId, type BibleVersion } from "@/lib/bible-versions";
+import { pickableVersionsQuery } from "@/hooks/use-pickable-versions";
 
 type Tradition = Database["public"]["Enums"]["tradition"];
 
@@ -82,14 +84,12 @@ type Profile = {
   notification_time: string | null;
 };
 
-type Version = { id: string; name: string; abbreviation: string };
-
 function Settings() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { user } = Route.useRouteContext();
   const [profile, setProfile] = useState<Profile | null>(null);
-  const [versions, setVersions] = useState<Version[]>([]);
+  const [versions, setVersions] = useState<BibleVersion[]>([]);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [loadError, setLoadError] = useState(false);
@@ -103,17 +103,17 @@ function Settings() {
 
   async function load() {
     try {
-      const [{ data: prof, error: profErr }, { data: vers }] = await Promise.all([
+      const [{ data: prof, error: profErr }, vers] = await Promise.all([
         supabase
           .from("profiles")
           .select("id,display_name,tradition,ai_enabled,default_version_id,notification_time")
           .eq("id", user.id)
           .maybeSingle(),
-        supabase.from("bible_versions").select("id,name,abbreviation").order("abbreviation"),
+        queryClient.fetchQuery(pickableVersionsQuery),
       ]);
       if (profErr) throw profErr;
       if (prof) setProfile(prof as unknown as Profile);
-      if (vers) setVersions(vers);
+      setVersions(vers);
       setLoadError(false);
     } catch {
       setLoadError(true);
@@ -258,7 +258,7 @@ function Settings() {
 
         <Field label="Translation">
           <select
-            value={profile.default_version_id ?? ""}
+            value={resolveVersionId(profile.default_version_id, versions) ?? ""}
             onChange={(e) => update({ default_version_id: e.target.value })}
             className="h-11 w-full rounded-lg border border-divider-soft bg-card px-3 text-sm focus:border-primary focus:outline-none"
           >
