@@ -115,7 +115,7 @@ export function EmailCodeForm({
           value={code}
           onChange={change}
           invalid={Boolean(error)}
-          inputClassName="text-center text-lg tracking-[0.4em]"
+          inputClassName="text-center text-lg tracking-[0.4em] placeholder:tracking-normal"
         />
         {error && <AuthMessage kind="error">{error}</AuthMessage>}
         <AuthPrimaryButton busy={busy === "verify"} disabled={busy !== null} busyLabel="Checking…">
