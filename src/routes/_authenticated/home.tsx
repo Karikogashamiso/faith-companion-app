@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { ApiError, callFunction } from "@/lib/api";
@@ -14,6 +15,8 @@ import { DAILY_XP, PLAN_DAY_XP, dailyAchievementCodes, levelFromXp } from "@/lib
 import { currentSeason } from "@/lib/seasons";
 import { getReadingPosition, type ReadingPosition } from "@/lib/reading-position";
 import { planDay1StartedKey, planDay1ViewedKey } from "@/lib/plan-day-progress";
+import { resolveVersionId } from "@/lib/bible-versions";
+import { pickableVersionsQuery } from "@/hooks/use-pickable-versions";
 
 export const Route = createFileRoute("/_authenticated/home")({
   head: () => ({ meta: [{ title: "Today · Candlelit Word" }] }),
@@ -31,6 +34,7 @@ type PlanDay = {
 
 function Home() {
   const { user } = Route.useRouteContext();
+  const queryClient = useQueryClient();
   const [verse, setVerse] = useState<Verse | null>(null);
   const [shareVerse, setShareVerse] = useState<Verse | null>(null);
   const [planDay, setPlanDay] = useState<PlanDay | null>(null);
@@ -207,11 +211,11 @@ function Home() {
     setWelcomeCompleted(Boolean(wp.completed_at));
     setWelcomeStep(typeof wp.step === "number" ? wp.step : null);
 
-    let versionId = prof?.default_version_id;
-    if (!versionId) {
-      const { data: v } = await supabase.from("bible_versions").select("id").limit(1).maybeSingle();
-      versionId = v?.id ?? null;
-    }
+    const versions = await queryClient.fetchQuery(pickableVersionsQuery).catch((err) => {
+      console.error("[home] translations failed", err);
+      return [];
+    });
+    const versionId = resolveVersionId(prof?.default_version_id, versions);
 
     if (versionId) {
       const { data: vot } = await supabase.rpc("verse_of_the_day", {
