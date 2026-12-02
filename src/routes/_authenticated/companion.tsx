@@ -9,7 +9,7 @@ import { getLocalizedPricing, PLAN_IDS, type PlanId, TRIAL_DAYS } from "@/lib/pr
 import { APP_STORE_PAGES } from "@/lib/app-store-pages";
 import { storeLinks } from "@/lib/store-subscriptions";
 import { isNativePlatform } from "@/lib/native";
-import { configureIap, purchasePlan, restoreNative } from "@/lib/native-iap";
+import { canBuyInApp, configureIap, purchasePlan, restoreNative } from "@/lib/native-iap";
 import { AI_DAILY_LIMITS } from "../../../supabase/functions/_shared/ai-limits.ts";
 
 // Open whatever the AI setting is: subscription state, plans and restore are not AI features.
@@ -33,7 +33,8 @@ function CompanionPaywall() {
   const isCompanion = entitlement?.isCompanion ?? false;
 
   // Purchases happen only in the native shell, through the store.
-  const canPurchase = isNativePlatform();
+  const canPurchase = canBuyInApp();
+  const inApp = isNativePlatform();
   const [busyPlan, setBusyPlan] = useState<PlanId | null>(null);
   const [restoring, setRestoring] = useState(false);
 
@@ -175,7 +176,8 @@ function CompanionPaywall() {
             <p className="text-center text-xs text-on-surface-variant">
               Shown in your local currency. The store shows the final price.
             </p>
-            {!canPurchase && <GetTheApp />}
+            {!inApp && <GetTheApp />}
+            {inApp && !canPurchase && <ComingSoon />}
           </>
         )}
 
@@ -237,6 +239,24 @@ function SubscriberCard({ entitlement }: { entitlement: Entitlement }) {
           </a>
         ))}
       </div>
+    </section>
+  );
+}
+
+/** Shown in the apps until store purchases are switched on. */
+function ComingSoon() {
+  return (
+    <section
+      role="note"
+      className="space-y-2 rounded-xl border border-wood-warm/40 bg-card p-5 text-sm"
+    >
+      <p className="flex items-center gap-2 font-semibold text-primary">
+        <Icon name="schedule" className="text-base" />
+        Subscriptions are coming soon
+      </p>
+      <p className="text-on-surface-variant">
+        Companion can't be bought in the app yet. Everything that's free stays free.
+      </p>
     </section>
   );
 }

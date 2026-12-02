@@ -10,16 +10,28 @@
  */
 import { isNativePlatform, nativePlatform } from "./native";
 
+/**
+ * Off until the RevenueCat plugin is installed and its store products exist: the
+ * shell then never tries to load it, and the paywall says subscriptions are coming.
+ */
+export const STORE_PURCHASES_READY = false;
+
+/** Whether this runtime can buy through the store now. */
+export function canBuyInApp(): boolean {
+  return STORE_PURCHASES_READY && isNativePlatform();
+}
+
 // Dynamic, non-statically-analyzable specifier so bundlers never try to resolve
 // the native-only package at web build time.
 const RC_PACKAGE = "@revenuecat/purchases-capacitor";
 
 async function loadPurchases(): Promise<any | null> {
-  if (!isNativePlatform()) return null;
+  if (!canBuyInApp()) return null;
   try {
     const mod: any = await import(/* @vite-ignore */ RC_PACKAGE);
     return mod.Purchases ?? null;
-  } catch {
+  } catch (err) {
+    console.error("[iap] RevenueCat plugin unavailable", err);
     return null;
   }
 }
