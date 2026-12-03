@@ -5,7 +5,8 @@ static bundle and calls them through `callFunction` in `src/lib/api.ts`.
 
 | Function             | Access         | Does                                                                                                          |
 | -------------------- | -------------- | ------------------------------------------------------------------------------------------------------------- |
-| `delete-account`     | signed-in user | Deletes the caller's own account; their rows go by `ON DELETE CASCADE`. Takes no input.                       |
+| `delete-account`     | signed-in user | Revokes the caller's Sign in with Apple tokens, then deletes the account; rows go by `ON DELETE CASCADE`.     |
+| `apple-token`        | signed-in user | After a Sign in with Apple: exchanges the one-time code and stores the refresh token for the revocation.      |
 | `ask-study`          | signed-in user | Study assistant: retrieval, answer, reference guardrail, log. History is kept per conversation on the server. |
 | `flag-answer`        | signed-in user | Reports one of the caller's own answers, by log id.                                                           |
 | `daily-devotional`   | signed-in user | Reflection on the verse of the day, generated once per user per day.                                          |
@@ -116,6 +117,26 @@ Sandbox purchases get their own `SANDBOX/...` rows, so a sandbox expiry never to
 production purchase. When the switch goes back off, rows granted meanwhile stay until
 their (short, sandbox) expiry; to end them at once run
 `update public.entitlement_grants set active = false where environment = 'SANDBOX';`.
+
+## Sign in with Apple token revocation
+
+Apple requires apps that offer Sign in with Apple to revoke the user's tokens when the
+account is deleted (<https://developer.apple.com/support/offering-account-deletion-in-your-app/>).
+
+- After a Sign in with Apple the app sends the one-time `authorizationCode` to
+  `apple-token`. The function signs a client secret (ES256 JWT from `APPLE_TEAM_ID`,
+  `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`, `sub` = `APPLE_CLIENT_ID`), exchanges the code at
+  Apple's `/auth/token`, checks that the returned token's `sub` is one of the caller's own
+  Apple identities, and stores the refresh token in `public.apple_sign_in_tokens`
+  (service role only, one row per user, replaced on every Apple sign-in).
+- `delete-account` revokes that token at Apple's `/auth/revoke` first and then deletes
+  the user; the row goes with the user by `ON DELETE CASCADE`.
+- The deletion never waits on Apple: a missing token, missing secrets, Apple refusing or
+  not answering within 5 s are logged (`appleRevocation` in the function log) and the
+  account is deleted anyway, because the person asked for it. They can still remove the
+  app under Sign in with Apple in their Apple ID settings.
+- Locally, `bun scripts/apple-standin.ts` answers both endpoints on port 4331; point
+  `APPLE_API_BASE_URL` at it (see `.env.example`).
 
 ## Deploy
 
