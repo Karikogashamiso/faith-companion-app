@@ -2,6 +2,7 @@ import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ApiError, apiErrorMessage, callFunction } from "@/lib/api";
+import { AI_OFF_NOTICE, isAiOn } from "@/lib/ai-consent";
 import { supabase } from "@/integrations/supabase/client";
 import { useEntitlement } from "@/hooks/use-entitlement";
 import { AppShell } from "@/components/app/app-shell";
@@ -37,7 +38,7 @@ const QUIET_ERRORS = new Set(["ai_limit_reached", "ai_unavailable", "ai_disabled
 
 export const Route = createFileRoute("/_authenticated/study")({
   head: () => ({ meta: [{ title: "Study · Candlelit Word" }] }),
-  beforeLoad: async () => {
+  beforeLoad: async ({ preload }) => {
     const { data: userData } = await supabase.auth.getUser();
     if (!userData.user) return;
     const { data: profile } = await supabase
@@ -45,7 +46,9 @@ export const Route = createFileRoute("/_authenticated/study")({
       .select("ai_enabled")
       .eq("id", userData.user.id)
       .maybeSingle();
-    if (profile && profile.ai_enabled === false) {
+    if (!isAiOn(profile?.ai_enabled)) {
+      // AI is off until the person turns it on: say where, rather than land on Settings silently.
+      if (!preload) toast(AI_OFF_NOTICE);
       throw redirect({ to: "/settings" });
     }
   },
