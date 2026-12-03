@@ -65,7 +65,8 @@ function socialLogin(): Promise<SocialLoginPlugin> {
     await SocialLogin.initialize({ google, apple });
     return SocialLogin;
   })();
-  plugin.catch(() => {
+  plugin.catch((err) => {
+    console.error("[auth] sign-in plugin failed to start", err);
     plugin = undefined;
   });
   return plugin;
