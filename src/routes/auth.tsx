@@ -20,6 +20,7 @@ import { signInNatively, signInProviders } from "@/lib/auth/native-sign-in";
 import { isNativePlatform, nativePlatform } from "@/lib/native";
 import { takeAuthNotice } from "@/lib/auth/notice";
 import { PASSWORD_MIN_LENGTH } from "@/lib/auth/password";
+import { SITE_PAGES } from "@/lib/site-pages";
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
@@ -295,6 +296,30 @@ function AuthPage() {
             {mode === "signin" ? "Sign in" : "Create account"}
           </AuthPrimaryButton>
         </form>
+      )}
+
+      {mode === "signup" && (
+        <p className="text-center text-xs text-on-surface-variant">
+          By creating an account, you agree to our{" "}
+          <a
+            href={SITE_PAGES.terms.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2 hover:text-primary"
+          >
+            {SITE_PAGES.terms.label}
+          </a>{" "}
+          and{" "}
+          <a
+            href={SITE_PAGES.privacy.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2 hover:text-primary"
+          >
+            {SITE_PAGES.privacy.label}
+          </a>
+          .
+        </p>
       )}
 
       {mode === "forgot" ? (
