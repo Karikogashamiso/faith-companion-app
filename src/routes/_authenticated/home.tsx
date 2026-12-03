@@ -17,6 +17,7 @@ import { getReadingPosition, type ReadingPosition } from "@/lib/reading-position
 import { planDay1StartedKey, planDay1ViewedKey } from "@/lib/plan-day-progress";
 import { resolveVersionId } from "@/lib/bible-versions";
 import { offersWelcomeSetUp } from "@/lib/onboarding";
+import { FEATURES } from "@/lib/features";
 import { pickableVersionsQuery } from "@/hooks/use-pickable-versions";
 
 export const Route = createFileRoute("/_authenticated/home")({
@@ -857,7 +858,9 @@ function Home() {
                 : []),
               { to: "/plans" as const, icon: "calendar_month", label: "Plans" },
               { to: "/memorize" as const, icon: "neurology", label: "Memorize" },
-              { to: "/listen" as const, icon: "headphones", label: "Listen" },
+              ...(FEATURES.listen
+                ? [{ to: "/listen" as const, icon: "headphones", label: "Listen" }]
+                : []),
               { to: "/prayers" as const, icon: "front_hand", label: "Prayers" },
               { to: "/wall" as const, icon: "public", label: "Prayer Wall" },
               { to: "/groups" as const, icon: "groups", label: "Groups" },

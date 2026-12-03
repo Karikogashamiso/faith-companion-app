@@ -7,6 +7,7 @@ import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
 import { getLocalizedPricing, PLAN_IDS, type PlanId, TRIAL_DAYS } from "@/lib/pricing";
 import { APP_STORE_PAGES } from "@/lib/app-store-pages";
+import { FEATURES } from "@/lib/features";
 import { storeLinks } from "@/lib/store-subscriptions";
 import { isNativePlatform } from "@/lib/native";
 import { canBuyInApp, configureIap, purchasePlan, restoreNative } from "@/lib/native-iap";
@@ -140,7 +141,7 @@ function CompanionPaywall() {
             accent="primary"
             items={[
               `${AI_DAILY_LIMITS.ask.companion} AI study questions a day`,
-              "Full audio library — guided prayer, Scripture & sleep",
+              ...(FEATURES.listen ? ["Full audio library — guided prayer, Scripture & sleep"] : []),
               "Multiple reading plans & saved study notes",
               "Group leader tools: larger groups, plan scheduling, exports",
               "Early access to new translations as licensing allows",
