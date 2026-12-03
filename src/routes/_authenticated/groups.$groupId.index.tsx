@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
+import { ContentActions } from "@/components/app/content-actions";
 import { Avatar, Button, Card, Chip, EmptyState, Textarea } from "@/components/app/ui";
 
 export const Route = createFileRoute("/_authenticated/groups/$groupId/")({
@@ -227,7 +228,7 @@ function GroupHome() {
 
           {requests.length === 0 ? (
             <Card className="text-center text-sm text-on-surface-variant">
-              No requests yet. Be the first to share.
+              No prayer requests here right now. Share what's on your heart.
             </Card>
           ) : (
             <ul className="space-y-3">
@@ -241,11 +242,21 @@ function GroupHome() {
                           <Avatar name={author?.display_name ?? "M"} className="h-7 w-7" />
                           {author?.display_name ?? "Member"} · {timeAgo(r.created_at)}
                         </span>
-                        {r.status === "answered" && (
-                          <Chip tone="accent" icon="check">
-                            Answered
-                          </Chip>
-                        )}
+                        <span className="flex items-center gap-1">
+                          {r.status === "answered" && (
+                            <Chip tone="accent" icon="check">
+                              Answered
+                            </Chip>
+                          )}
+                          {r.author_id !== me && (
+                            <ContentActions
+                              kind="group_request"
+                              itemId={r.id}
+                              onHidden={() => void load()}
+                              className="-my-2 -mr-2"
+                            />
+                          )}
+                        </span>
                       </div>
                       <p className="mt-3 whitespace-pre-wrap text-on-surface">{r.body}</p>
                       {r.testimony && (

@@ -1,9 +1,10 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
+import { ContentActions } from "@/components/app/content-actions";
 import { EmptyState } from "@/components/app/ui";
 
 export const Route = createFileRoute("/_authenticated/groups/$groupId/requests/$requestId")({
@@ -31,6 +32,7 @@ type Response = {
 
 function RequestDetail() {
   const { groupId, requestId } = Route.useParams();
+  const navigate = useNavigate();
   const [me, setMe] = useState<string | null>(null);
   const [req, setReq] = useState<Req | null>(null);
   const [responses, setResponses] = useState<Response[]>([]);
@@ -158,7 +160,17 @@ function RequestDetail() {
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-secondary-container text-xs font-bold text-on-secondary-container">
               {(profiles[req.author_id] ?? "M").charAt(0).toUpperCase()}
             </span>
-            {profiles[req.author_id] ?? "Member"} · {new Date(req.created_at).toLocaleString()}
+            <span className="min-w-0 flex-1">
+              {profiles[req.author_id] ?? "Member"} · {new Date(req.created_at).toLocaleString()}
+            </span>
+            {!isAuthor && (
+              <ContentActions
+                kind="group_request"
+                itemId={req.id}
+                onHidden={() => void navigate({ to: "/groups/$groupId", params: { groupId } })}
+                className="-my-2 -mr-2"
+              />
+            )}
           </div>
           <p className="whitespace-pre-wrap font-serif text-lg leading-relaxed text-on-surface">
             {req.body}
@@ -240,11 +252,19 @@ function RequestDetail() {
           <ul className="space-y-2">
             {responses.map((r) => (
               <li key={r.id} className="rounded-xl border border-divider-soft bg-card p-4 text-sm">
-                <div className="flex items-center justify-between text-xs text-on-surface-variant">
-                  <span className="font-medium text-on-surface">
+                <div className="flex items-center justify-between gap-2 text-xs text-on-surface-variant">
+                  <span className="min-w-0 flex-1 font-medium text-on-surface">
                     {profiles[r.responder_id] ?? "Member"}
                   </span>
                   <span>{new Date(r.created_at).toLocaleDateString()}</span>
+                  {r.note && r.responder_id !== me && (
+                    <ContentActions
+                      kind="group_response"
+                      itemId={r.id}
+                      onHidden={() => void load()}
+                      className="-my-2 -mr-2"
+                    />
+                  )}
                 </div>
                 {r.prayed && (
                   <p className="mt-1 flex items-center gap-1 font-semibold text-primary">

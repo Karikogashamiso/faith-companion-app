@@ -15,6 +15,7 @@ import { SETTINGS_SITE_PAGES } from "@/lib/site-pages";
 import { resolveVersionId, type BibleVersion } from "@/lib/bible-versions";
 import { pickableVersionsQuery } from "@/hooks/use-pickable-versions";
 import { useBackButton } from "@/hooks/use-back-button";
+import { AdminSettingsRow } from "@/components/app/admin-settings-row";
 import { SETTINGS_TRADITIONS, TRADITION_LABELS, type Tradition } from "@/lib/traditions";
 
 const THEME_OPTIONS: { value: Theme; label: string; icon: string }[] = [
@@ -281,6 +282,16 @@ function Settings() {
             <Icon name="chevron_right" className="text-on-surface-variant" />
           </Link>
         </section>
+
+        <Link
+          to="/blocked-users"
+          className="flex items-center gap-3 rounded-xl border border-divider-soft bg-card p-4 transition-colors hover:border-wood-warm"
+        >
+          <Icon name="person_off" className="text-wood-warm" />
+          <div className="min-w-0 flex-1 text-sm font-semibold text-primary">Blocked users</div>
+          <Icon name="chevron_right" className="text-on-surface-variant" />
+        </Link>
+        <AdminSettingsRow userId={user.id} />
 
         <section className="space-y-3">
           <h2 className="text-xs font-semibold uppercase tracking-widest text-wood-warm">
