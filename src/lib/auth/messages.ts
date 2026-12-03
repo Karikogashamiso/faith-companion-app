@@ -152,6 +152,21 @@ export function newPasswordMessage(error: AuthErrorLike): string {
   return AUTH_MESSAGES.generic;
 }
 
+/**
+ * Onboarding's note on the other ways in. Signing in with Google or Apple later reaches
+ * this same account only through Supabase's automatic linking by email, so the note says
+ * so. `offered` are the buttons of this platform and build, `linked` the providers the
+ * account already has (`app_metadata.providers`); `null` when there is nothing to add.
+ */
+export function laterSignInHint(
+  offered: readonly OAuthProvider[],
+  linked: readonly string[],
+): string | null {
+  const names = offered.filter((p) => !linked.includes(p)).map((p) => PROVIDER_NAMES[p]);
+  if (!names.length) return null;
+  return `Next time you can also sign in with ${names.join(" or ")}, if it uses this same email.`;
+}
+
 /** The error code the sign-in plugin gives when the person closes the system sheet. */
 export const NATIVE_SIGN_IN_CANCELLED = "USER_CANCELLED";
 

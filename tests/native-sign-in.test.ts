@@ -3,6 +3,7 @@ import { describe, expect, it } from "bun:test";
 import { appleNameMetadata } from "../src/lib/auth/apple-name";
 import {
   AUTH_MESSAGES,
+  laterSignInHint,
   NATIVE_SIGN_IN_CANCELLED,
   nativeSignInMessage,
 } from "../src/lib/auth/messages";
@@ -43,6 +44,28 @@ describe("nativeSignInMessage", () => {
       AUTH_MESSAGES.network,
     );
     expect(nativeSignInMessage({ status: 429 })).toBe(AUTH_MESSAGES.tooManyRequests);
+  });
+});
+
+describe("laterSignInHint", () => {
+  it("names only this platform's providers", () => {
+    expect(laterSignInHint(["apple", "google"], ["email"])).toBe(
+      "Next time you can also sign in with Apple or Google, if it uses this same email.",
+    );
+    expect(laterSignInHint(["google"], ["email"])).toBe(
+      "Next time you can also sign in with Google, if it uses this same email.",
+    );
+  });
+
+  it("leaves out providers the account already has", () => {
+    expect(laterSignInHint(["apple", "google"], ["apple"])).toBe(
+      "Next time you can also sign in with Google, if it uses this same email.",
+    );
+  });
+
+  it("says nothing when there is nothing to offer", () => {
+    expect(laterSignInHint([], ["email"])).toBeNull();
+    expect(laterSignInHint(["google"], ["google"])).toBeNull();
   });
 });
 
