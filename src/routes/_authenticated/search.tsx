@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { callFunction } from "@/lib/api";
 import { useDefaultVersionId, usePickableVersions } from "@/hooks/use-pickable-versions";
+import { meaningSearchNote, type MeaningFallback } from "@/lib/meaning-search";
 import { addRecentSearch, clearRecentSearches, loadRecentSearches } from "@/lib/recent-searches";
 import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
@@ -26,13 +27,8 @@ type Mode = "keyword" | "meaning";
 type MeaningResult = {
   results: Hit[];
   mode: Mode;
-  fallback: "unavailable" | "limit" | null;
+  fallback: MeaningFallback;
 };
-
-const FALLBACK_NOTES = {
-  unavailable: "Meaning search isn't available right now, so these are keyword matches.",
-  limit: "You've used today's meaning searches, so these are keyword matches. It resets tomorrow.",
-} as const;
 
 async function keywordSearch(term: string, versionId: string): Promise<Hit[]> {
   const { data, error } = await supabase
@@ -83,7 +79,7 @@ function SearchPage() {
       const term = submitted.trim();
       if (mode === "meaning") {
         const r = await callFunction<MeaningResult>("search-verses", { query: term });
-        return { hits: r.results ?? [], note: r.fallback ? FALLBACK_NOTES[r.fallback] : null };
+        return { hits: r.results ?? [], note: meaningSearchNote(r.fallback) };
       }
       const versionId = defaultVersion.data;
       if (!versionId) throw new Error("No translation to search");

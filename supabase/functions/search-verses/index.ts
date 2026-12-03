@@ -10,8 +10,8 @@ import { userClient } from "../_shared/supabase.ts";
 
 const Input = z.object({ query: z.string().trim().min(2).max(300) }).strict();
 
-// Meaning search: embed the query and run the hybrid retrieval. Without a provider or
-// over the daily cap it still answers, from keyword matching, and says so.
+// Meaning search: embed the query and run the hybrid retrieval. With AI off, without a
+// provider or over the daily cap it still answers, from keyword matching, and says so.
 Deno.serve(
   defineFunction(
     { name: "search-verses", access: "user", input: Input },
@@ -19,6 +19,7 @@ Deno.serve(
       const db = userClient(user.token);
       const versionId = await versionIdByAbbreviation(db);
       const { embedding, fallback } = await meteredQueryEmbedding(
+        db,
         user.id,
         input.query,
         "search-verses",

@@ -5,6 +5,7 @@ import { track, assignVariant } from "@/lib/analytics";
 import { ApiError, apiErrorMessage, callFunction, QUIET_AI_ERRORS } from "@/lib/api";
 import type { Database } from "@/integrations/supabase/types";
 import { Icon } from "@/components/app/icon";
+import { AI_ON_MEANS, aiEnabledPatch, canLeaveAiStep, type AiChoice } from "@/lib/ai-consent";
 import { isNativePlatform, nativePlatform } from "@/lib/native";
 import { laterSignInHint } from "@/lib/auth/messages";
 import { signInProviders } from "@/lib/auth/native-sign-in";
@@ -96,7 +97,8 @@ function Onboarding() {
   const [struggles, setStruggles] = useState<string[]>([]);
   const [dailyMinutes, setDailyMinutes] = useState(5);
   const [reminderTime, setReminderTime] = useState("07:30");
-  const [aiEnabled, setAiEnabled] = useState(true);
+  // Nothing is pre-selected: AI stays off unless the person picks Yes on the AI screen.
+  const [aiChoice, setAiChoice] = useState<AiChoice>(null);
   const [joinCode, setJoinCode] = useState("");
   const [saving, setSaving] = useState(false);
   const [variantScreen1, setVariantScreen1] = useState<Variant>("A");
@@ -119,12 +121,11 @@ function Onboarding() {
     async function loadSaved() {
       const { data: prof } = await supabase
         .from("profiles")
-        .select("display_name, tradition, ai_enabled, daily_minutes, reminder_time")
+        .select("display_name, tradition, daily_minutes, reminder_time")
         .eq("id", user.id)
         .maybeSingle();
       if (prof?.display_name) setName(prof.display_name);
       if (prof?.tradition) setTradition(prof.tradition);
-      if (prof?.ai_enabled === false) setAiEnabled(false);
       if (prof?.daily_minutes) setDailyMinutes(prof.daily_minutes);
       if (prof?.reminder_time) setReminderTime(String(prof.reminder_time).slice(0, 5));
 
@@ -181,7 +182,7 @@ function Onboarding() {
   // Persist on every step transition (best-effort, fire-and-forget).
   async function persist() {
     const profilePatch: Database["public"]["Tables"]["profiles"]["Update"] = {
-      ai_enabled: aiEnabled,
+      ...aiEnabledPatch(aiChoice),
       daily_minutes: dailyMinutes,
       reminder_time: reminderTime + ":00",
     };
@@ -202,6 +203,13 @@ function Onboarding() {
       },
       { onConflict: "user_id" },
     );
+  }
+
+  // Saved before the screen changes: its study question needs AI on in the profile.
+  async function chooseAi(on: boolean) {
+    const { error } = await supabase.from("profiles").update(aiEnabledPatch(on)).eq("id", user.id);
+    if (error) console.error("[onboarding] saving the AI choice failed", error);
+    setAiChoice(on);
   }
 
   async function next() {
@@ -429,8 +437,8 @@ function Onboarding() {
         {step === 7 && (
           <AhaScreen
             struggles={struggles}
-            aiEnabled={aiEnabled}
-            onDeclineAi={() => setAiEnabled(false)}
+            aiChoice={aiChoice}
+            onChooseAi={chooseAi}
             onContinue={next}
           />
         )}
@@ -516,13 +524,13 @@ function Onboarding() {
 // ---------------------------------------------------------------------------
 function AhaScreen({
   struggles,
-  aiEnabled,
-  onDeclineAi,
+  aiChoice,
+  onChooseAi,
   onContinue,
 }: {
   struggles: string[];
-  aiEnabled: boolean;
-  onDeclineAi: () => void;
+  aiChoice: AiChoice;
+  onChooseAi: (on: boolean) => Promise<void>;
   onContinue: () => void;
 }) {
   const firstQuestion = useMemo(() => {
@@ -555,6 +563,31 @@ function AhaScreen({
     }
   }
 
+  if (aiChoice === null) {
+    return (
+      <Pane
+        title="Would you like AI study help?"
+        subtitle="Optional. Scripture, reading plans, search, and prayer all work without it."
+        primary={{ label: "Continue", onClick: onContinue, disabled: !canLeaveAiStep(aiChoice) }}
+      >
+        <div className="space-y-3">
+          <Card selected={false} onClick={() => void onChooseAi(true)}>
+            <p className="font-semibold text-primary">Yes, turn on AI study</p>
+            <p className="mt-1 text-sm text-on-surface-variant">
+              Ask questions and get answers that quote only verses we retrieve. {AI_ON_MEANS}
+            </p>
+          </Card>
+          <Card selected={false} onClick={() => void onChooseAi(false)}>
+            <p className="font-semibold text-primary">No, keep it Scripture-only</p>
+            <p className="mt-1 text-sm text-on-surface-variant">
+              No AI answers. You can turn AI on at any time in Settings.
+            </p>
+          </Card>
+        </div>
+      </Pane>
+    );
+  }
+
   return (
     <Pane
       title="Try it now."
@@ -569,12 +602,13 @@ function AhaScreen({
           <p className="mt-1 font-medium text-primary">{firstQuestion}</p>
         </div>
 
-        {!aiEnabled ? (
+        {!aiChoice ? (
           <div className="rounded-xl border border-divider-soft bg-card p-4 text-sm">
             <p className="font-semibold text-primary">AI is off — that's fine.</p>
             <p className="mt-1 text-on-surface-variant">
               We'll guide you with a curated devotional path instead. Scripture, reading plans,
-              search, and prayer all work without the AI.
+              search, and prayer all work without the AI. You can turn it on at any time in
+              Settings.
             </p>
           </div>
         ) : !result ? (
@@ -608,12 +642,14 @@ function AhaScreen({
 
         {err && <p className="text-xs text-destructive">{err}</p>}
 
-        <button
-          onClick={onDeclineAi}
-          className="block text-xs text-on-surface-variant underline-offset-2 hover:text-primary hover:underline"
-        >
-          I'd rather not use AI
-        </button>
+        {aiChoice && (
+          <button
+            onClick={() => void onChooseAi(false)}
+            className="block text-xs text-on-surface-variant underline-offset-2 hover:text-primary hover:underline"
+          >
+            I'd rather not use AI
+          </button>
+        )}
       </div>
     </Pane>
   );

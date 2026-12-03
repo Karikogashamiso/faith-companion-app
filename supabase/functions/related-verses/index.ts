@@ -21,7 +21,8 @@ const Input = z
   .strict();
 
 // "Verses like this": hybrid retrieval around one verse, without the verse itself. A
-// verse that already has an embedding needs no provider call and is not counted.
+// verse that already has an embedding needs no provider call and is not counted; one
+// without is embedded only for a user with AI on, otherwise keywords.
 Deno.serve(
   defineFunction(
     { name: "related-verses", access: "user", input: Input },
@@ -42,6 +43,7 @@ Deno.serve(
       let fallback: FallbackReason = null;
       if (!embedding) {
         ({ embedding, fallback } = await meteredQueryEmbedding(
+          db,
           user.id,
           source.text,
           "related-verses",

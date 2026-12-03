@@ -18,6 +18,7 @@ import { planDay1StartedKey, planDay1ViewedKey } from "@/lib/plan-day-progress";
 import { resolveVersionId } from "@/lib/bible-versions";
 import { offersWelcomeSetUp } from "@/lib/onboarding";
 import { FEATURES } from "@/lib/features";
+import { isAiOn } from "@/lib/ai-consent";
 import { pickableVersionsQuery } from "@/hooks/use-pickable-versions";
 
 export const Route = createFileRoute("/_authenticated/home")({
@@ -52,7 +53,7 @@ function Home() {
   const [xp, setXp] = useState(0);
   const season = currentSeason();
   const [resume, setResume] = useState<ReadingPosition | null>(null);
-  const [aiEnabled, setAiEnabled] = useState(true);
+  const [aiEnabled, setAiEnabled] = useState(false);
   const [welcomeStep, setWelcomeStep] = useState<number | null>(null);
   const [welcomeCompleted, setWelcomeCompleted] = useState<boolean>(false);
   const [offerWelcome, setOfferWelcome] = useState(false);
@@ -214,7 +215,7 @@ function Home() {
     ]);
     if (onboardingError) console.error("[home] reading onboarding answers failed", onboardingError);
 
-    setAiEnabled((prof?.ai_enabled as boolean | undefined) ?? true);
+    setAiEnabled(isAiOn(prof?.ai_enabled));
     const wp = (prof?.welcome_progress ?? {}) as {
       step?: number;
       completed_at?: string | null;

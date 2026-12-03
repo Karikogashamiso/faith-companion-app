@@ -5,6 +5,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { AppShell, SectionHeading } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
 import { useBackButton } from "@/hooks/use-back-button";
+import {
+  AI_ON_MEANS,
+  aiEnabledPatch,
+  canLeaveAiStep,
+  savedAiChoice,
+  type AiChoice,
+} from "@/lib/ai-consent";
 import { cn } from "@/lib/utils";
 import {
   OFFERED_TRADITIONS,
@@ -19,7 +26,7 @@ import {
  * this one is focused on the essentials the app actually needs to feel
  * personal on day one:
  *   1. Pick a tradition   → saved to profiles.tradition
- *   2. Confirm AI setting → saved to profiles.ai_enabled
+ *   2. Choose AI or not   → saved to profiles.ai_enabled (nothing chosen: unchanged)
  *   3. Start a reading plan → row in user_plan_progress (day 0 marker)
  */
 
@@ -58,7 +65,8 @@ type Plan = { id: string; title: string; description: string | null; day_count: 
 type WelcomeProgress = {
   step?: number;
   tradition?: Tradition;
-  ai_enabled?: boolean;
+  /** The answer on the AI step; absent until the person picks Yes or No. */
+  ai_choice?: boolean | null;
   plan_id?: string | null;
   completed_at?: string | null;
 };
@@ -71,7 +79,7 @@ function WelcomeWizard() {
   const [hydrated, setHydrated] = useState(false);
 
   const [tradition, setTradition] = useState<Tradition>("unspecified");
-  const [aiEnabled, setAiEnabled] = useState(true);
+  const [aiChoice, setAiChoice] = useState<AiChoice>(null);
   const [plans, setPlans] = useState<Plan[]>([]);
   const [planId, setPlanId] = useState<string | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
@@ -86,11 +94,10 @@ function WelcomeWizard() {
 
       const { data: prof } = await supabase
         .from("profiles")
-        .select("tradition, ai_enabled, welcome_progress")
+        .select("tradition, welcome_progress")
         .eq("id", auth.user.id)
         .maybeSingle();
       if (prof?.tradition) setTradition(prof.tradition);
-      if (typeof prof?.ai_enabled === "boolean") setAiEnabled(prof.ai_enabled);
       const progress = ((prof as unknown as { welcome_progress?: WelcomeProgress } | null)
         ?.welcome_progress ?? {}) as WelcomeProgress;
       // If the user already finished the wizard, don't drag them back through it.
@@ -99,7 +106,7 @@ function WelcomeWizard() {
         return;
       }
       if (progress.tradition) setTradition(progress.tradition);
-      if (typeof progress.ai_enabled === "boolean") setAiEnabled(progress.ai_enabled);
+      setAiChoice(savedAiChoice(progress));
       if (progress.plan_id) setPlanId(progress.plan_id);
       // URL ?step overrides the saved position (used by "Continue onboarding").
       if (typeof stepFromUrl === "number") {
@@ -128,18 +135,21 @@ function WelcomeWizard() {
     const progress: WelcomeProgress = {
       step,
       tradition,
-      ai_enabled: aiEnabled,
+      ai_choice: aiChoice,
       plan_id: planId,
     };
     void supabase
       .from("profiles")
       .update({ welcome_progress: progress as never })
       .eq("id", userId);
-  }, [hydrated, userId, step, tradition, aiEnabled, planId]);
+  }, [hydrated, userId, step, tradition, aiChoice, planId]);
 
   async function saveProfile() {
     if (!userId) return;
-    await supabase.from("profiles").update({ tradition, ai_enabled: aiEnabled }).eq("id", userId);
+    await supabase
+      .from("profiles")
+      .update({ tradition, ...aiEnabledPatch(aiChoice) })
+      .eq("id", userId);
   }
 
   async function startPlanAndFinish() {
@@ -164,7 +174,7 @@ function WelcomeWizard() {
           welcome_progress: {
             step: 2,
             tradition,
-            ai_enabled: aiEnabled,
+            ai_choice: aiChoice,
             plan_id: planId,
             completed_at: new Date().toISOString(),
           } as never,
@@ -180,7 +190,7 @@ function WelcomeWizard() {
   }
 
   async function skipToApp() {
-    // Still persist tradition + AI choice — they're a one-tap decision either way.
+    // Persist the tradition and the AI answer if there is one; no answer leaves AI as it is.
     await saveProfile();
     if (userId) {
       await supabase
@@ -189,7 +199,7 @@ function WelcomeWizard() {
           welcome_progress: {
             step,
             tradition,
-            ai_enabled: aiEnabled,
+            ai_choice: aiChoice,
             plan_id: planId,
             completed_at: new Date().toISOString(),
           } as never,
@@ -217,8 +227,8 @@ function WelcomeWizard() {
         )}
         {step === 1 && (
           <AiStep
-            value={aiEnabled}
-            onChange={setAiEnabled}
+            value={aiChoice}
+            onChange={setAiChoice}
             onBack={() => setStep(0)}
             onNext={() => setStep(2)}
           />
@@ -383,11 +393,12 @@ function AiStep({
   onBack,
   onNext,
 }: {
-  value: boolean;
+  value: AiChoice;
   onChange: (v: boolean) => void;
   onBack: () => void;
   onNext: () => void;
 }) {
+  // Nothing is pre-selected: AI stays off unless the person picks Yes.
   return (
     <section className="stagger-in space-y-6">
       <StepHeader
@@ -402,7 +413,7 @@ function AiStep({
           onClick={() => onChange(true)}
           icon="auto_awesome"
           title="Yes, turn on AI study"
-          blurb="Ask any question and get a citation-locked answer. 5 free sessions a day."
+          blurb={`Ask any question and get a citation-locked answer, 5 free sessions a day. ${AI_ON_MEANS}`}
         />
         <ChoiceCard
           selected={value === false}
@@ -419,15 +430,17 @@ function AiStep({
           <div className="text-sm text-on-surface-variant">
             <p className="font-semibold text-primary">Your privacy</p>
             <p>
-              Your questions and answers are saved to your account, and each question is sent with
-              the conversation so far to our AI provider to write the answer. You can turn AI off at
-              any time in Settings.
+              AI stays off unless you choose Yes. You can turn it on or off at any time in Settings.
             </p>
           </div>
         </div>
       </div>
 
-      <StepFooter onBack={onBack} primary={{ label: "Continue", onClick: onNext }} />
+      <StepFooter
+        onBack={onBack}
+        primary={{ label: "Continue", onClick: onNext }}
+        primaryDisabled={!canLeaveAiStep(value)}
+      />
     </section>
   );
 }
