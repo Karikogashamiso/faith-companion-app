@@ -11,8 +11,8 @@ static bundle and calls them through `callFunction` in `src/lib/api.ts`.
 | `flag-answer`        | signed-in user | Reports one of the caller's own answers, by log id.                                                           |
 | `daily-devotional`   | signed-in user | Reflection on the verse of the day, generated once per user per day.                                          |
 | `explain-chapter`    | signed-in user | Short summary of a chapter, cached for everyone.                                                              |
-| `search-verses`      | signed-in user | Meaning search (hybrid retrieval); keyword matches without a provider or over the cap.                        |
-| `related-verses`     | signed-in user | Verses like a given verse; uses its stored embedding when there is one.                                       |
+| `search-verses`      | signed-in user | Meaning search (hybrid retrieval); keyword matches with AI off, without a provider or over the cap.           |
+| `related-verses`     | signed-in user | Verses like a given verse; uses its stored embedding when there is one, else keywords with AI off.            |
 | `embed-verses`       | admin          | Embeds the next batch of verses without an embedding; driven by `scripts/embed-verses.ts`.                    |
 | `revenuecat-webhook` | RevenueCat     | Store subscription events; records the store's grant in `entitlement_grants`. See "RevenueCat webhook".       |
 
@@ -64,6 +64,11 @@ output cap. It is a development tool only: not bundled and not deployed.
 output token caps and the study history length live in `_shared/ai-limits.ts` (the web
 app imports the same file). Over the cap a function answers `429 ai_limit_reached`;
 meaning search and related verses fall back to keyword matching instead.
+
+**AI off.** `profiles.ai_enabled` is false until the person turns AI on. While it is
+off nothing about that user goes to the provider: `ask-study`, `daily-devotional` and
+`explain-chapter` answer `403 ai_disabled`, and meaning search and related verses
+(`meteredQueryEmbedding` in `_shared/retrieval.ts`) use keyword matching.
 
 ## RevenueCat webhook
 

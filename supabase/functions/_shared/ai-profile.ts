@@ -4,8 +4,22 @@ import { ApiError } from "./errors.ts";
 export type AiProfile = { tradition: string; defaultVersionId: string | null };
 
 /**
- * The caller's AI settings, read under RLS. Refuses with `ai_disabled` when the user
- * turned AI off. A user without a profile row gets the defaults.
+ * Whether the caller turned AI on, read under RLS. AI is off until the person turns it
+ * on, so anything but a stored true (no profile row included) is off.
+ */
+export async function isAiEnabled(db: SupabaseClient, userId: string): Promise<boolean> {
+  const { data, error } = await db
+    .from("profiles")
+    .select("ai_enabled")
+    .eq("id", userId)
+    .maybeSingle();
+  if (error) throw new ApiError("internal", { cause: error });
+  return data?.ai_enabled === true;
+}
+
+/**
+ * The caller's AI settings, read under RLS. Refuses with `ai_disabled` unless the user
+ * turned AI on.
  */
 export async function requireAiEnabled(db: SupabaseClient, userId: string): Promise<AiProfile> {
   const { data, error } = await db
@@ -14,8 +28,8 @@ export async function requireAiEnabled(db: SupabaseClient, userId: string): Prom
     .eq("id", userId)
     .maybeSingle();
   if (error) throw new ApiError("internal", { cause: error });
-  if (data && data.ai_enabled === false) {
-    throw new ApiError("ai_disabled", { cause: new Error("AI turned off in profile") });
+  if (data?.ai_enabled !== true) {
+    throw new ApiError("ai_disabled", { cause: new Error("AI not turned on in profile") });
   }
   return {
     tradition: (data?.tradition as string | undefined) ?? "unspecified",
