@@ -52,6 +52,13 @@ function Admin() {
           <Icon name="library_music" className="text-lg" />
           Manage audio library
         </Link>
+        <Link
+          to="/admin/reports"
+          className="inline-flex items-center gap-2 rounded-lg border border-divider-soft bg-card px-4 py-2 text-sm font-semibold text-primary transition-colors hover:border-primary"
+        >
+          <Icon name="flag" className="text-lg" />
+          Review reports
+        </Link>
       </div>
     </AppShell>
   );

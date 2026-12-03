@@ -1495,6 +1495,29 @@ export type Database = {
     };
     Functions: {
       add_xp: { Args: { _amount: number }; Returns: number };
+      admin_list_reports: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          author_name: string;
+          body: string;
+          first_reported_at: string;
+          hidden_for_everyone: boolean;
+          item_id: string;
+          kind: Database["public"]["Enums"]["reportable_kind"];
+          last_reported_at: string;
+          report_count: number;
+          reports: Json;
+          shown_where: string;
+        }[];
+      };
+      admin_resolve_reports: {
+        Args: {
+          _item_id: string;
+          _kind: Database["public"]["Enums"]["reportable_kind"];
+          _resolution: Database["public"]["Enums"]["report_resolution"];
+        };
+        Returns: number;
+      };
       apply_revenuecat_event: {
         Args: {
           _action: string;
