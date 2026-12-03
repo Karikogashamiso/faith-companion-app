@@ -11,6 +11,7 @@ import { Button, Card, IconBadge } from "@/components/app/ui";
 import { getStoredTheme, setTheme, type Theme } from "@/lib/theme";
 import { fetchEntitlement } from "@/hooks/use-entitlement";
 import { storeLinks } from "@/lib/store-subscriptions";
+import { SETTINGS_SITE_PAGES } from "@/lib/site-pages";
 import { resolveVersionId, type BibleVersion } from "@/lib/bible-versions";
 import { pickableVersionsQuery } from "@/hooks/use-pickable-versions";
 import { useBackButton } from "@/hooks/use-back-button";
@@ -317,6 +318,30 @@ function Settings() {
         <Field label="Appearance">
           <AppearanceToggle />
         </Field>
+
+        <section className="space-y-2">
+          <h2 className="text-xs font-semibold uppercase tracking-widest text-wood-warm">
+            Help & legal
+          </h2>
+          <ul className="divide-y divide-divider-soft overflow-hidden rounded-xl border border-divider-soft bg-card">
+            {SETTINGS_SITE_PAGES.map((page) => (
+              <li key={page.url}>
+                <a
+                  href={page.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-3 p-4 transition-colors hover:bg-surface-container-low"
+                >
+                  <Icon name={page.icon} className="text-wood-warm" />
+                  <span className="min-w-0 flex-1 text-sm font-semibold text-primary">
+                    {page.label}
+                  </span>
+                  <Icon name="open_in_new" className="text-base text-on-surface-variant" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         <section className="space-y-2 border-t border-divider-soft pt-6">
           <Button variant="secondary" block leftIcon="logout" onClick={handleSignOut}>

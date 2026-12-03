@@ -5,8 +5,9 @@ mobile app will schedule them as local notifications on the device.
 
 ## Audio library (premium content — the main paywalled asset)
 
-The Listen tab ships with a seeded catalog but no audio files. Fill it from the
-app:
+The Listen tab ships with a seeded catalog but no audio files. It is switched off
+(`FEATURES.listen` in `src/lib/features.ts`) until the files are in; the admin page
+below still works. Fill it from the app:
 
 1. Grant yourself the **admin** role: insert a row into `public.user_roles`
    (`user_id` = your auth id, `role` = `'admin'`).

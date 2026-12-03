@@ -409,7 +409,7 @@ function AiStep({
           onClick={() => onChange(false)}
           icon="menu_book"
           title="No, keep it Scripture-only"
-          blurb="Skip AI entirely. Reading, plans, search, and prayer stay fully available."
+          blurb="No AI answers. Reading, plans, search, and prayer stay fully available."
         />
       </div>
 
@@ -419,8 +419,9 @@ function AiStep({
           <div className="text-sm text-on-surface-variant">
             <p className="font-semibold text-primary">Your privacy</p>
             <p>
-              Questions are used only to generate your answer. You can turn AI off at any time from
-              Settings.
+              Your questions and answers are saved to your account, and each question is sent with
+              the conversation so far to our AI provider to write the answer. You can turn AI off at
+              any time in Settings.
             </p>
           </div>
         </div>

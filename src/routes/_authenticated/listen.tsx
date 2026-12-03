@@ -1,9 +1,10 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useEntitlement } from "@/hooks/use-entitlement";
+import { FEATURES } from "@/lib/features";
 import { saveTrack, deleteTrack, getOfflineUrl, savedTrackIds } from "@/lib/audio-offline";
 import { resolveAudioUrl, type AudioMedia } from "@/lib/audio-source";
 import { AppShell } from "@/components/app/app-shell";
@@ -12,6 +13,9 @@ import { Card, EmptyState, IconBadge, ScreenTitle, Skeleton } from "@/components
 
 export const Route = createFileRoute("/_authenticated/listen")({
   head: () => ({ meta: [{ title: "Listen · Candlelit Word" }] }),
+  beforeLoad: () => {
+    if (!FEATURES.listen) throw redirect({ to: "/home", replace: true });
+  },
   component: Listen,
 });
 
