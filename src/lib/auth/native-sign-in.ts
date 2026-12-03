@@ -1,5 +1,6 @@
 import type { SocialLoginPlugin } from "@capgo/capacitor-social-login";
 import { supabase } from "@/integrations/supabase/client";
+import { callFunction } from "@/lib/api";
 import { nativePlatform } from "@/lib/native";
 import {
   AUTH_MESSAGES,
@@ -61,7 +62,9 @@ function socialLogin(): Promise<SocialLoginPlugin> {
             skipAuthOnlyAuthorizationAfterSignIn: true,
           };
     // On iOS Sign in with Apple is the system's own sheet: no client id or return address.
-    const apple = platform === "ios" ? { redirectUrl: "" } : undefined;
+    // The authorization code is returned for the server's token revocation (apple-token).
+    const apple =
+      platform === "ios" ? { redirectUrl: "", useProperTokenExchange: true } : undefined;
     await SocialLogin.initialize({ google, apple });
     return SocialLogin;
   })();
@@ -72,7 +75,11 @@ function socialLogin(): Promise<SocialLoginPlugin> {
   return plugin;
 }
 
-type SheetResult = { idToken: string; appleName: AppleName | null };
+type SheetResult = {
+  idToken: string;
+  appleName: AppleName | null;
+  appleAuthorizationCode: string | null;
+};
 
 async function openSheet(provider: OAuthProvider, nonce: string): Promise<SheetResult> {
   const login = await socialLogin();
@@ -80,13 +87,14 @@ async function openSheet(provider: OAuthProvider, nonce: string): Promise<SheetR
     const { result } = await login.login({ provider: "google", options: { nonce } });
     const idToken = "idToken" in result ? result.idToken : null;
     if (!idToken) throw new Error("Google sign-in returned no ID token");
-    return { idToken, appleName: null };
+    return { idToken, appleName: null, appleAuthorizationCode: null };
   }
   const { result } = await login.login({ provider: "apple", options: { nonce } });
   if (!result.idToken) throw new Error("Apple sign-in returned no identity token");
   return {
     idToken: result.idToken,
     appleName: { givenName: result.profile.givenName, familyName: result.profile.familyName },
+    appleAuthorizationCode: result.authorizationCode || null,
   };
 }
 
@@ -116,6 +124,19 @@ async function saveAppleName(name: AppleName): Promise<void> {
     console.error("[auth] saving the Apple name to the profile failed", profileError);
 }
 
+/**
+ * Hands Apple's one-time code to the server, which keeps a refresh token so that deleting
+ * the account can revoke the Sign in with Apple authorization. Sign-in does not depend on
+ * it; a failure is logged.
+ */
+async function storeAppleToken(authorizationCode: string): Promise<void> {
+  try {
+    await callFunction("apple-token", { authorizationCode });
+  } catch (err) {
+    console.error("[auth] storing the Apple token for revocation failed", err);
+  }
+}
+
 export async function signInNatively(provider: OAuthProvider): Promise<NativeSignInResult> {
   const nonce = await createSignInNonce();
   let sheet: SheetResult;
@@ -138,5 +159,6 @@ export async function signInNatively(provider: OAuthProvider): Promise<NativeSig
   }
 
   if (sheet.appleName) await saveAppleName(sheet.appleName);
+  if (sheet.appleAuthorizationCode) await storeAppleToken(sheet.appleAuthorizationCode);
   return { ok: true };
 }
