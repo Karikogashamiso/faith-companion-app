@@ -494,6 +494,68 @@ export type Database = {
         };
         Relationships: [];
       };
+      content_removals: {
+        Row: {
+          item_id: string;
+          kind: Database["public"]["Enums"]["reportable_kind"];
+          removed_at: string;
+          removed_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          item_id: string;
+          kind: Database["public"]["Enums"]["reportable_kind"];
+          removed_at?: string;
+          removed_by?: string | null;
+        };
+        Update: {
+          item_id?: string;
+          kind?: Database["public"]["Enums"]["reportable_kind"];
+          removed_at?: string;
+          removed_by?: string | null;
+        };
+        Relationships: [];
+      };
+      content_reports: {
+        Row: {
+          created_at: string;
+          id: string;
+          item_id: string;
+          kind: Database["public"]["Enums"]["reportable_kind"];
+          note: string | null;
+          reason: Database["public"]["Enums"]["report_reason"];
+          reporter_id: string;
+          resolution: Database["public"]["Enums"]["report_resolution"] | null;
+          resolved_at: string | null;
+          resolved_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          item_id: string;
+          kind: Database["public"]["Enums"]["reportable_kind"];
+          note?: string | null;
+          reason: Database["public"]["Enums"]["report_reason"];
+          reporter_id: string;
+          resolution?: Database["public"]["Enums"]["report_resolution"] | null;
+          resolved_at?: string | null;
+          resolved_by?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          item_id?: string;
+          kind?: Database["public"]["Enums"]["reportable_kind"];
+          note?: string | null;
+          reason?: Database["public"]["Enums"]["report_reason"];
+          reporter_id?: string;
+          resolution?: Database["public"]["Enums"]["report_resolution"] | null;
+          resolved_at?: string | null;
+          resolved_by?: string | null;
+        };
+        Relationships: [];
+      };
       daily_activity: {
         Row: {
           activity_date: string;
@@ -1208,6 +1270,34 @@ export type Database = {
           },
         ];
       };
+      user_blocks: {
+        Row: {
+          blocked_id: string;
+          blocker_id: string;
+          created_at: string;
+          id: string;
+          shown_name: string;
+          shown_where: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          blocked_id: string;
+          blocker_id: string;
+          created_at?: string;
+          id?: string;
+          shown_name: string;
+          shown_where: string;
+        };
+        Update: {
+          blocked_id?: string;
+          blocker_id?: string;
+          created_at?: string;
+          id?: string;
+          shown_name?: string;
+          shown_where?: string;
+        };
+        Relationships: [];
+      };
       user_highlights: {
         Row: {
           color: string;
@@ -1436,17 +1526,13 @@ export type Database = {
           chapters: number;
         }[];
       };
-      challenge_participant_count: {
-        Args: { _challenge_id: string };
-        Returns: number;
+      block_author: {
+        Args: { _item_id: string; _kind: Database["public"]["Enums"]["reportable_kind"] };
+        Returns: undefined;
       };
+      challenge_participant_count: { Args: { _challenge_id: string }; Returns: number };
       consume_ai_quota: {
-        Args: {
-          _companion_limit: number;
-          _free_limit: number;
-          _kind: string;
-          _user_id: string;
-        };
+        Args: { _companion_limit: number; _free_limit: number; _kind: string; _user_id: string };
         Returns: {
           allowed: boolean;
           companion: boolean;
@@ -1466,6 +1552,15 @@ export type Database = {
       };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       join_group_by_code: { Args: { _code: string }; Returns: string };
+      list_my_blocks: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          created_at: string;
+          id: string;
+          shown_name: string;
+          shown_where: string;
+        }[];
+      };
       match_verses: {
         Args: {
           match_count?: number;
@@ -1482,11 +1577,19 @@ export type Database = {
           verse: number;
         }[];
       };
-      post_global_prayer: {
-        Args: { _anonymous?: boolean; _body: string };
-        Returns: string;
-      };
+      my_wall_post_ids: { Args: Record<PropertyKey, never>; Returns: string[] };
+      post_global_prayer: { Args: { _anonymous?: boolean; _body: string }; Returns: string };
       pray_for_global: { Args: { _prayer_id: string }; Returns: number };
+      report_content: {
+        Args: {
+          _item_id: string;
+          _kind: Database["public"]["Enums"]["reportable_kind"];
+          _note?: string;
+          _reason: Database["public"]["Enums"]["report_reason"];
+        };
+        Returns: undefined;
+      };
+      unblock: { Args: { _block_id: string }; Returns: undefined };
       unlock_achievement: { Args: { _code: string }; Returns: boolean };
       verse_of_the_day: {
         Args: { p_date?: string; p_version_id: string };
@@ -1513,6 +1616,9 @@ export type Database = {
       app_role: "admin" | "moderator" | "user";
       group_role: "owner" | "member";
       prayer_status: "open" | "answered" | "archived";
+      report_reason: "spam" | "harassment" | "sexual_or_violent" | "other";
+      report_resolution: "removed" | "kept";
+      reportable_kind: "wall_post" | "group_request" | "group_response";
       tradition:
         | "catholic"
         | "orthodox"
@@ -1546,9 +1652,7 @@ export type Tables<
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
     : never = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
       DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
       Row: infer R;
@@ -1572,9 +1676,7 @@ export type TablesInsert<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
       Insert: infer I;
     }
@@ -1597,9 +1699,7 @@ export type TablesUpdate<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
       Update: infer U;
     }
@@ -1622,9 +1722,7 @@ export type Enums<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
     : never = never,
-> = DefaultSchemaEnumNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
   : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
     ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
@@ -1639,9 +1737,7 @@ export type CompositeTypes<
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
     : never = never,
-> = PublicCompositeTypeNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
   : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
     ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
@@ -1654,6 +1750,9 @@ export const Constants = {
       app_role: ["admin", "moderator", "user"],
       group_role: ["owner", "member"],
       prayer_status: ["open", "answered", "archived"],
+      report_reason: ["spam", "harassment", "sexual_or_violent", "other"],
+      report_resolution: ["removed", "kept"],
+      reportable_kind: ["wall_post", "group_request", "group_response"],
       tradition: [
         "catholic",
         "orthodox",
