@@ -41,3 +41,10 @@ dist-ssr
 /test-results/
 /playwright-report/
 /playwright/.cache/
+
+# Written by the native build from VITE_GOOGLE_IOS_CLIENT_ID (ios/App/App/GoogleSignIn.xcconfig)
+ios/App/App/GoogleSignIn.generated.xcconfig
+
+# Android signing keys
+*.jks
+*.keystore

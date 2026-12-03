@@ -57,10 +57,11 @@ the site's domain will open it when they exist.
 ## Google and Apple buttons
 
 `src/components/auth/provider-buttons.tsx`; which buttons show is decided in
-`src/lib/auth/providers.ts`: Google everywhere, Apple on iOS only. In the iOS and
-Android apps the buttons do not start the web OAuth redirect: they say native sign-in
-is coming soon, until the system Google and Apple sign-in sheets are wired in. Both are white, 44px high, full width, 12px
-corner radius; titles "Sign in with ..." on the sign-in screen and "Sign up with ..." on the
+`src/lib/auth/providers.ts`: on iOS Apple first, then Google; on Android Google only. A
+build without the Google client id its platform needs shows no Google button and logs
+why. In the apps the buttons open the system sheets (see "Native Google and Apple
+sign-in" below); on the web they start the OAuth redirect. Both are white, 44px high,
+full width, 12px corner radius; titles "Sign in with ..." on the sign-in screen and "Sign up with ..." on the
 create-account screen.
 
 - Apple: title in the system font at 19px (Apple: "the title's font size would be 43% of the
@@ -76,6 +77,33 @@ create-account screen.
   (Google) and Apple's button is "no smaller than other sign-in buttons" (Apple); Apple offers
   logo sizes "so you can match logo sizes in all the sign-up buttons you display".
 
+## Native Google and Apple sign-in
+
+`src/lib/auth/native-sign-in.ts`, with `@capgo/capacitor-social-login`. The system sheet
+returns an ID token and `supabase.auth.signInWithIdToken` opens the session; then the app
+goes on as after an email sign-in (`pathAfterSignIn`). Every attempt has a new random
+nonce (`src/lib/auth/nonce.ts`): Google and Apple get its SHA-256 (lowercase hex) and put
+it into the token, Supabase gets the raw value, hashes it and compares, so "Skip nonce
+check" stays off. Closing the sheet shows nothing; a failure shows one message from
+`messages.ts`.
+
+- Apple sends the name only on the first authorization and never in the token. The app
+  saves it as `full_name`, `given_name`, `family_name` in the user metadata and as the
+  profile name if the profile has none. With "Hide My Email" the account gets Apple's
+  relay address; the profile then starts without a name and onboarding asks for it.
+- Accounts with the same verified email are linked by Supabase automatically, so a person
+  who signed up with email and later taps Google or Apple with that address reaches the
+  same account. With a relay address Apple sign-in creates a separate account.
+- Build environment (`.env.example`): `VITE_GOOGLE_WEB_CLIENT_ID` (Android, and the server
+  client id on iOS) and `VITE_GOOGLE_IOS_CLIENT_ID`. `bun run build:native` writes the
+  reversed iOS client id to `ios/App/App/GoogleSignIn.generated.xcconfig`, which
+  `GoogleSignIn.xcconfig` includes and `Info.plist` registers as a URL scheme.
+- iOS target: the Sign in with Apple entitlement is in `ios/App/App/App.entitlements`; the
+  signing team is chosen in Xcode and not committed.
+- `capacitor.config.ts` builds only the Google and Apple providers into the apps; the
+  plugin's sync hook rewrites its own native package files, so run `cap sync` after every
+  `bun install` (the `ios` / `android` scripts do).
+
 ## Hosted project settings
 
 Authentication > URL Configuration
@@ -83,7 +111,7 @@ Authentication > URL Configuration
 - Site URL: the production web origin, e.g. `https://app.example.com`
 - Redirect URLs: `https://app.example.com/auth/callback` and `https://app.example.com/auth/confirm`.
   The apps need no `candlelitword://` entry: emails carry codes, and native Google and
-  Apple sign-in will use `signInWithIdToken`, which has no return address.
+  Apple sign-in use `signInWithIdToken`, which has no return address.
 
 Authentication > Sign In / Providers > Email
 
@@ -115,9 +143,13 @@ waits for.
 Authentication > Emails > SMTP: a custom SMTP server. The built-in one sends 2 emails
 an hour and only to project members.
 
-Google and Apple: Client IDs and secrets from the client's Google Cloud project and
-Apple Developer account. The callback URL to register with both is
-`https://<project-ref>.supabase.co/auth/v1/callback`.
+Authentication > Sign In / Providers > Apple (the apps): Client IDs
+`com.candlelitwordbible.app`, no OAuth secret (native only).
+
+Authentication > Sign In / Providers > Google (the apps): Client IDs = the Web client
+id first, then the iOS client id, comma-separated; the Android clients are not listed
+(their tokens carry the Web client id). "Skip nonce check" off. The client secret of the
+Web client is needed only for the web redirect.
 
 ## Local
 

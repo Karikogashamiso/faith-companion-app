@@ -26,6 +26,12 @@ const config: CapacitorConfig = {
       // Light bar icons from the start: the splash and most themes are dark.
       style: "DARK",
     },
+    // Only the providers the apps offer go into the native builds (the plugin's sync hook
+    // leaves the others' SDKs out). Apple is used on iOS only; Android has no Apple button.
+    SocialLogin: {
+      providers: { google: true, apple: true, facebook: false, twitter: false },
+      logLevel: 1,
+    },
     LocalNotifications: {
       smallIcon: "ic_stat_notify",
       iconColor: "#C9A84C",

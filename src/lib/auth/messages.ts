@@ -51,10 +51,6 @@ export const AUTH_MESSAGES = {
     "That sign-in took too long or was started in another browser. Please start again here.",
 } as const;
 
-export function providerComingSoonMessage(provider: OAuthProvider): string {
-  return `Signing in with ${PROVIDER_NAMES[provider]} is coming soon to the app. Please use your email for now.`;
-}
-
 export function providerUnavailableMessage(provider: OAuthProvider): string {
   return `Signing in with ${PROVIDER_NAMES[provider]} isn't available right now. Please use your email.`;
 }
@@ -154,6 +150,35 @@ export function newPasswordMessage(error: AuthErrorLike): string {
     return AUTH_MESSAGES.recoveryExpired;
   }
   return AUTH_MESSAGES.generic;
+}
+
+/**
+ * Onboarding's note on the other ways in. Signing in with Google or Apple later reaches
+ * this same account only through Supabase's automatic linking by email, so the note says
+ * so. `offered` are the buttons of this platform and build, `linked` the providers the
+ * account already has (`app_metadata.providers`); `null` when there is nothing to add.
+ */
+export function laterSignInHint(
+  offered: readonly OAuthProvider[],
+  linked: readonly string[],
+): string | null {
+  const names = offered.filter((p) => !linked.includes(p)).map((p) => PROVIDER_NAMES[p]);
+  if (!names.length) return null;
+  return `Next time you can also sign in with ${names.join(" or ")}, if it uses this same email.`;
+}
+
+/** The error code the sign-in plugin gives when the person closes the system sheet. */
+export const NATIVE_SIGN_IN_CANCELLED = "USER_CANCELLED";
+
+/**
+ * A failed sign-in with the system Google or Apple sheet, or the token exchange after it.
+ * `null` when the person closed the sheet: that is not an error and shows nothing.
+ */
+export function nativeSignInMessage(error: AuthErrorLike): string | null {
+  if (error.code === NATIVE_SIGN_IN_CANCELLED) return null;
+  if (isNetworkError(error)) return AUTH_MESSAGES.network;
+  if (isRateLimited(error)) return AUTH_MESSAGES.tooManyRequests;
+  return AUTH_MESSAGES.oauthFailed;
 }
 
 /**

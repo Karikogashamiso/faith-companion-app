@@ -97,7 +97,21 @@ Sandbox purchases grant nothing on a project unless the function secret
 sandbox purchase and confirm a `SANDBOX/...` row appears in `entitlement_grants` and
 the app shows Companion; turn it off again before release.
 
-## 6. Reminders (later)
+## 6. Google and Apple sign-in
+
+The apps sign in with the system Google and Apple sheets (`docs/AUTH.md`, "Native Google
+and Apple sign-in"). Before a build that offers Google:
+
+- set `VITE_GOOGLE_WEB_CLIENT_ID` and `VITE_GOOGLE_IOS_CLIENT_ID` in `.env.native.local`
+  or the build environment, then `bun run build:native && npx cap sync` (the build writes
+  the iOS URL scheme into `ios/App/App/GoogleSignIn.generated.xcconfig`);
+- Google Cloud: a Web, an iOS (bundle id `com.candlelitwordbible.app`) and one Android
+  client per signing certificate (package `com.candlelitwordbible.app`, SHA-1 of the
+  debug, upload and Play App Signing certificates);
+- Xcode: choose the signing team and keep the Sign in with Apple capability
+  (`App/App.entitlements`); the App ID needs Sign in with Apple enabled.
+
+## 7. Reminders (later)
 
 Reminders will be delivered as local notifications scheduled on the device from the
 `reminders` table (for example with `@capacitor/local-notifications`); nothing is
@@ -105,7 +119,7 @@ pushed from a server.
 While the app is open, `src/components/app/reminder-scheduler.tsx` shows due reminders
 as in-app notifications.
 
-## 7. Store submission checklist
+## 8. Store submission checklist
 
 - App icons & splash (`npx @capacitor/assets generate`).
 - Privacy policy URL + data-safety / privacy-nutrition labels (you collect

@@ -15,9 +15,9 @@ import {
   signUpWithEmail,
   startOAuth,
 } from "@/lib/auth/flows";
-import { AUTH_MESSAGES, providerComingSoonMessage, type OAuthProvider } from "@/lib/auth/messages";
-import { canStartWebOAuth, providersFor } from "@/lib/auth/providers";
-import { nativePlatform } from "@/lib/native";
+import { AUTH_MESSAGES, type OAuthProvider } from "@/lib/auth/messages";
+import { signInNatively, signInProviders } from "@/lib/auth/native-sign-in";
+import { isNativePlatform, nativePlatform } from "@/lib/native";
 import { takeAuthNotice } from "@/lib/auth/notice";
 import { PASSWORD_MIN_LENGTH } from "@/lib/auth/password";
 
@@ -156,11 +156,17 @@ function AuthPage() {
   async function handleOAuth(provider: OAuthProvider) {
     setError(null);
     setNotice(null);
-    if (!canStartWebOAuth(nativePlatform())) {
-      setNotice(providerComingSoonMessage(provider));
+    setBusy(provider);
+    if (isNativePlatform()) {
+      const result = await signInNatively(provider);
+      setBusy(null);
+      if (!result.ok) {
+        if (result.message !== null) setError(result.message);
+        return;
+      }
+      navigate({ to: await pathAfterSignIn(), replace: true });
       return;
     }
-    setBusy(provider);
     const result = await startOAuth(provider);
     if (!result.ok) {
       setError(result.message);
@@ -169,6 +175,7 @@ function AuthPage() {
   }
 
   const isBusy = busy !== null;
+  const [providers] = useState(() => signInProviders(nativePlatform()));
 
   if (step.name === "new-password") {
     return (
@@ -201,11 +208,11 @@ function AuthPage() {
 
   return (
     <AuthCard title={TITLES[mode].h} subtitle={TITLES[mode].sub}>
-      {mode !== "forgot" && (
+      {mode !== "forgot" && providers.length > 0 && (
         <>
           <ProviderButtons
             mode={mode === "signup" ? "signup" : "signin"}
-            providers={providersFor(nativePlatform())}
+            providers={providers}
             busy={busy === "google" || busy === "apple" ? busy : null}
             disabled={isBusy}
             onSelect={handleOAuth}

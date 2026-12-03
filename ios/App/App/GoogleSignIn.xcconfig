@@ -1,0 +1,7 @@
+// Google sign-in on iOS returns to the app through the reversed iOS client id, which
+// Info.plist registers as GOOGLE_IOS_URL_SCHEME. Do not edit the value here:
+// `bun run build:native` writes it to GoogleSignIn.generated.xcconfig (git-ignored) from
+// VITE_GOOGLE_IOS_CLIENT_ID. Empty while no iOS client id is configured; the app then
+// shows no Google button.
+GOOGLE_IOS_URL_SCHEME =
+#include? "GoogleSignIn.generated.xcconfig"

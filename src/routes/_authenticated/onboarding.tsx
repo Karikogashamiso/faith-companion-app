@@ -5,7 +5,9 @@ import { track, assignVariant } from "@/lib/analytics";
 import { ApiError, apiErrorMessage, callFunction, QUIET_AI_ERRORS } from "@/lib/api";
 import type { Database } from "@/integrations/supabase/types";
 import { Icon } from "@/components/app/icon";
-import { isNativePlatform } from "@/lib/native";
+import { isNativePlatform, nativePlatform } from "@/lib/native";
+import { laterSignInHint } from "@/lib/auth/messages";
+import { signInProviders } from "@/lib/auth/native-sign-in";
 import { getLocalizedPricing, TRIAL_DAYS } from "@/lib/pricing";
 import {
   ONBOARDING_STEPS,
@@ -80,6 +82,9 @@ const TOTAL_STEPS = ONBOARDING_STEPS;
 function Onboarding() {
   const navigate = useNavigate();
   const { user } = Route.useRouteContext();
+  const [signInHint] = useState(() =>
+    laterSignInHint(signInProviders(nativePlatform()), user.app_metadata?.providers ?? []),
+  );
 
   const [step, setStep] = useState(1);
   // The saved answers decide the first screen; nothing is shown until they are read.
@@ -278,6 +283,7 @@ function Onboarding() {
           <Screen1
             variant={variantScreen1}
             name={name}
+            signInHint={signInHint}
             onContinue={() => {
               void track("screen1_cta_clicked", { variant_screen1: variantScreen1 });
               void next();
@@ -626,10 +632,12 @@ function AhaScreen({
 function Screen1({
   variant,
   name,
+  signInHint,
   onContinue,
 }: {
   variant: Variant;
   name: string;
+  signInHint: string | null;
   onContinue: () => void;
 }) {
   const greeting = name ? `, ${name}` : "";
@@ -653,9 +661,7 @@ function Screen1({
       subtitle={copy.subtitle}
       primary={{ label: copy.cta, onClick: onContinue }}
     >
-      <p className="pt-4 text-xs text-muted-foreground">
-        You can sign in with Apple or Google later — no rush.
-      </p>
+      {signInHint && <p className="pt-4 text-xs text-muted-foreground">{signInHint}</p>}
     </Pane>
   );
 }
