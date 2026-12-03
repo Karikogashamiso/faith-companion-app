@@ -186,8 +186,8 @@ function CompanionPaywall() {
           <p>
             <strong className="text-primary">Honest terms.</strong> Both plans start with a{" "}
             {TRIAL_DAYS}-day free trial; cancel anytime from your store account and you keep access
-            through the period you paid for. We never sell or share your reading, prayer, or AI
-            history.
+            through the period you paid for. We never sell your reading, prayer, or AI history, and
+            never use it for advertising.
           </p>
           {canPurchase && (
             <button
