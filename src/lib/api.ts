@@ -7,6 +7,7 @@ export { ApiError, apiErrorMessage, QUIET_AI_ERRORS } from "./api-error";
 /** Edge Functions the app calls (supabase/functions/<name>). */
 export type FunctionName =
   | "delete-account"
+  | "apple-token"
   | "ask-study"
   | "flag-answer"
   | "daily-devotional"
