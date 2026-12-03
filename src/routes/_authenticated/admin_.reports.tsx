@@ -1,8 +1,9 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/app/app-shell";
+import { BackLink } from "@/components/app/back-link";
 import { Icon } from "@/components/app/icon";
 import { Button, Card, Chip, EmptyState, ScreenTitle, Skeleton } from "@/components/app/ui";
 import {
@@ -12,6 +13,7 @@ import {
   type ReportableKind,
   type ReportResolution,
 } from "@/lib/moderation";
+import { useIsAdmin } from "@/hooks/use-is-admin";
 
 export const Route = createFileRoute("/_authenticated/admin_/reports")({
   head: () => ({ meta: [{ title: "Reports · Candlelit Word" }] }),
@@ -29,14 +31,7 @@ function ReportsAdmin() {
   const qc = useQueryClient();
   const key = ["admin-reports"];
 
-  const isAdmin = useQuery({
-    queryKey: ["is-admin", user.id],
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc("is_admin");
-      if (error) throw error;
-      return Boolean(data);
-    },
-  });
+  const isAdmin = useIsAdmin(user.id);
 
   const items = useQuery({
     queryKey: key,
@@ -94,13 +89,7 @@ function ReportsAdmin() {
   return (
     <AppShell title="Reports">
       <div className="space-y-stack-md">
-        <Link
-          to="/admin"
-          className="inline-flex items-center gap-1 text-sm text-on-surface-variant hover:text-primary"
-        >
-          <Icon name="arrow_back" className="text-base" />
-          Admin
-        </Link>
+        <BackLink to="/admin" label="Admin" />
         <ScreenTitle
           title="Reported content"
           subtitle="Items with open reports, most reported first. Remove hides an item for everyone; Keep closes its reports."

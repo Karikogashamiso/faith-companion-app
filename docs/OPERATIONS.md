@@ -40,8 +40,9 @@ else, and block its author. All of it is enforced in the database
   requests and notes. The blocked person is not told. Settings → Blocked users lists the
   blocks (with the name shown on the item, so an anonymous author stays anonymous).
 
-**Reviewing reports.** An admin opens **/admin → Review reports** (`/admin/reports`): items
-with open reports, most reported first. **Remove** hides the item for everyone except
+**Reviewing reports.** In the app, an admin opens **Settings → Admin → Review reports**
+(`/admin/reports`); the Admin row appears in Settings only for accounts with the admin role.
+The list shows items with open reports, most reported first. **Remove** hides the item for everyone except
 admins (the row is kept for the record); **Keep** closes its reports and shows it again,
 except to the people who reported it or blocked its author. Every decision is stored on
 the report rows (`resolution`, `resolved_by`, `resolved_at`) and removals in
