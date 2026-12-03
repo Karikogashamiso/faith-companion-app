@@ -208,7 +208,7 @@ function AuthPage() {
 
   return (
     <AuthCard title={TITLES[mode].h} subtitle={TITLES[mode].sub}>
-      {mode !== "forgot" && (
+      {mode !== "forgot" && providers.length > 0 && (
         <>
           <ProviderButtons
             mode={mode === "signup" ? "signup" : "signin"}
