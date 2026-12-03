@@ -282,6 +282,15 @@ function Settings() {
           </Link>
         </section>
 
+        <Link
+          to="/blocked-users"
+          className="flex items-center gap-3 rounded-xl border border-divider-soft bg-card p-4 transition-colors hover:border-wood-warm"
+        >
+          <Icon name="person_off" className="text-wood-warm" />
+          <div className="min-w-0 flex-1 text-sm font-semibold text-primary">Blocked users</div>
+          <Icon name="chevron_right" className="text-on-surface-variant" />
+        </Link>
+
         <section className="space-y-3">
           <h2 className="text-xs font-semibold uppercase tracking-widest text-wood-warm">
             AI Study Helper

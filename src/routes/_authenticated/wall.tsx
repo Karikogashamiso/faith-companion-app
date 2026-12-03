@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
+import { ContentActions } from "@/components/app/content-actions";
 import { Avatar, Button, Card, EmptyState, Skeleton, Textarea } from "@/components/app/ui";
 
 export const Route = createFileRoute("/_authenticated/wall")({
@@ -49,9 +50,13 @@ function Wall() {
         .from("global_prayer_prayed")
         .select("prayer_id")
         .eq("user_id", user.id);
+      // Authors are hidden from the client; the server says which posts are the user's own.
+      const { data: own, error: ownError } = await supabase.rpc("my_wall_post_ids");
+      if (ownError) console.error("[wall] own posts failed", ownError);
       return {
         prayers: (data ?? []) as unknown as Prayer[],
         prayed: new Set(((mine ?? []) as any[]).map((m: any) => m.prayer_id as string)),
+        own: new Set<string>(own ?? []),
       };
     },
   });
@@ -152,12 +157,21 @@ function Wall() {
                       <div className="w-10 h-10 rounded-full border border-primary/30 p-0.5">
                         <Avatar name={p.author_name} className="h-full w-full rounded-full" />
                       </div>
-                      <div>
+                      <div className="min-w-0 flex-1">
                         <p className="font-semibold text-on-surface">{p.author_name}</p>
                         <p className="text-xs text-on-surface-variant uppercase tracking-wider">
                           {timeAgo(p.created_at)}
                         </p>
                       </div>
+                      {!feed.data!.own.has(p.id) && (
+                        <ContentActions
+                          kind="wall_post"
+                          itemId={p.id}
+                          onHidden={() =>
+                            void qc.invalidateQueries({ queryKey: ["global-wall", user.id] })
+                          }
+                        />
+                      )}
                     </div>
                     <p className="whitespace-pre-wrap text-on-surface mb-4">{p.body}</p>
                     <div className="flex items-center justify-between pt-4 border-t border-outline-variant/30">
@@ -187,8 +201,8 @@ function Wall() {
         ) : (
           <EmptyState
             icon="volunteer_activism"
-            title="No prayers yet"
-            description="Be the first to share what's on your heart."
+            title="The wall is quiet"
+            description="Share what's on your heart, and others will pray with you."
           />
         )}
       </div>

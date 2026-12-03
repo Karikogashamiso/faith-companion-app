@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedBibleRouteImport } from './routes/_authenticated/bible'
+import { Route as AuthenticatedBlockedUsersRouteImport } from './routes/_authenticated/blocked-users'
 import { Route as AuthenticatedChallengesRouteImport } from './routes/_authenticated/challenges'
 import { Route as AuthenticatedCompanionRouteImport } from './routes/_authenticated/companion'
 import { Route as AuthenticatedFeelingsRouteImport } from './routes/_authenticated/feelings'
@@ -63,6 +64,12 @@ const AuthenticatedBibleRoute = AuthenticatedBibleRouteImport.update({
   path: '/bible',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedBlockedUsersRoute =
+  AuthenticatedBlockedUsersRouteImport.update({
+    id: '/blocked-users',
+    path: '/blocked-users',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedChallengesRoute = AuthenticatedChallengesRouteImport.update({
   id: '/challenges',
   path: '/challenges',
@@ -193,6 +200,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/bible': typeof AuthenticatedBibleRoute
+  '/blocked-users': typeof AuthenticatedBlockedUsersRoute
   '/challenges': typeof AuthenticatedChallengesRouteWithChildren
   '/companion': typeof AuthenticatedCompanionRoute
   '/feelings': typeof AuthenticatedFeelingsRoute
@@ -223,6 +231,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/bible': typeof AuthenticatedBibleRoute
+  '/blocked-users': typeof AuthenticatedBlockedUsersRoute
   '/challenges': typeof AuthenticatedChallengesRouteWithChildren
   '/companion': typeof AuthenticatedCompanionRoute
   '/feelings': typeof AuthenticatedFeelingsRoute
@@ -255,6 +264,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/bible': typeof AuthenticatedBibleRoute
+  '/_authenticated/blocked-users': typeof AuthenticatedBlockedUsersRoute
   '/_authenticated/challenges': typeof AuthenticatedChallengesRouteWithChildren
   '/_authenticated/companion': typeof AuthenticatedCompanionRoute
   '/_authenticated/feelings': typeof AuthenticatedFeelingsRoute
@@ -287,6 +297,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/admin'
     | '/bible'
+    | '/blocked-users'
     | '/challenges'
     | '/companion'
     | '/feelings'
@@ -317,6 +328,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/admin'
     | '/bible'
+    | '/blocked-users'
     | '/challenges'
     | '/companion'
     | '/feelings'
@@ -348,6 +360,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/_authenticated/admin'
     | '/_authenticated/bible'
+    | '/_authenticated/blocked-users'
     | '/_authenticated/challenges'
     | '/_authenticated/companion'
     | '/_authenticated/feelings'
@@ -417,6 +430,13 @@ declare module '@tanstack/react-router' {
       path: '/bible'
       fullPath: '/bible'
       preLoaderRoute: typeof AuthenticatedBibleRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/blocked-users': {
+      id: '/_authenticated/blocked-users'
+      path: '/blocked-users'
+      fullPath: '/blocked-users'
+      preLoaderRoute: typeof AuthenticatedBlockedUsersRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/challenges': {
@@ -618,6 +638,7 @@ const AuthenticatedChallengesRouteWithChildren =
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
   AuthenticatedBibleRoute: typeof AuthenticatedBibleRoute
+  AuthenticatedBlockedUsersRoute: typeof AuthenticatedBlockedUsersRoute
   AuthenticatedChallengesRoute: typeof AuthenticatedChallengesRouteWithChildren
   AuthenticatedCompanionRoute: typeof AuthenticatedCompanionRoute
   AuthenticatedFeelingsRoute: typeof AuthenticatedFeelingsRoute
@@ -643,6 +664,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRouteWithChildren,
   AuthenticatedBibleRoute: AuthenticatedBibleRoute,
+  AuthenticatedBlockedUsersRoute: AuthenticatedBlockedUsersRoute,
   AuthenticatedChallengesRoute: AuthenticatedChallengesRouteWithChildren,
   AuthenticatedCompanionRoute: AuthenticatedCompanionRoute,
   AuthenticatedFeelingsRoute: AuthenticatedFeelingsRoute,
