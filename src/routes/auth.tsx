@@ -298,9 +298,10 @@ function AuthPage() {
         </form>
       )}
 
-      {mode === "signup" && (
+      {/* Also on sign in: a first Apple or Google sign-in from there creates an account. */}
+      {mode !== "forgot" && (
         <p className="text-center text-xs text-on-surface-variant">
-          By creating an account, you agree to our{" "}
+          By continuing, you agree to our{" "}
           <a
             href={SITE_PAGES.terms.url}
             target="_blank"
