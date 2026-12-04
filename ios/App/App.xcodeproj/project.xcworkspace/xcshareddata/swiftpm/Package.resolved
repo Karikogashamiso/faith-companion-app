@@ -1,5 +1,5 @@
 {
-  "originHash" : "0716faab499ab0b096f7acb4480f4db562c233be6602d4255a278f1bcfb4ee36",
+  "originHash" : "86af89e94a8900f5a0a42e44c95a6a31dab82cf03f4ddcc50691079cefc9d14c",
   "pins" : [
     {
       "identity" : "app-check",
@@ -71,6 +71,24 @@
       "state" : {
         "revision" : "549c18ad9d9bb70d05df37cc3f6f7aa7f5d0ee52",
         "version" : "2.0.1"
+      }
+    },
+    {
+      "identity" : "purchases-hybrid-common",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/RevenueCat/purchases-hybrid-common.git",
+      "state" : {
+        "revision" : "fff485e09dce800de183bcd922979ec3ce66dc64",
+        "version" : "21.3.0"
+      }
+    },
+    {
+      "identity" : "purchases-ios-spm",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/RevenueCat/purchases-ios-spm",
+      "state" : {
+        "revision" : "f526476bcdbcb460a1948ccf25de8755406e357c",
+        "version" : "5.106.0"
       }
     }
   ],

@@ -141,13 +141,13 @@ function GroupHome() {
 
   if (!loaded)
     return (
-      <AppShell title="Group">
+      <AppShell title="Group" backTo={{ to: "/groups" }}>
         <p className="text-sm text-on-surface-variant">Loading…</p>
       </AppShell>
     );
   if (!group)
     return (
-      <AppShell title="Group">
+      <AppShell title="Group" backTo={{ to: "/groups" }}>
         <EmptyState
           icon="group_off"
           title="Group not available"
@@ -169,16 +169,9 @@ function GroupHome() {
   );
 
   return (
-    <AppShell title={group.name}>
+    <AppShell title={group.name} backTo={{ to: "/groups" }}>
       <div className="space-y-stack-lg">
         <header className="space-y-2">
-          <Link
-            to="/groups"
-            className="inline-flex items-center gap-1 text-sm text-on-surface-variant hover:text-primary"
-          >
-            <Icon name="arrow_back" className="text-base" />
-            All groups
-          </Link>
           <h1 className="font-serif text-3xl text-primary">{group.name}</h1>
           <p className="flex flex-wrap items-center gap-1 text-sm text-on-surface-variant">
             <Icon name="group" className="text-base text-wood-warm" />

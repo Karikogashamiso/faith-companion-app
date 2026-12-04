@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/sonner";
 import { NativeShell } from "@/components/app/native-shell";
+import { useScrollReturn } from "@/hooks/use-scroll-return";
 import { themeInitScript } from "@/lib/theme";
 import { isNativeBuild, isNativePlatform } from "@/lib/native";
 
@@ -142,6 +143,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useScrollReturn();
 
   // Register the service worker (offline support for the app shell and static assets).
   useEffect(() => {

@@ -25,6 +25,22 @@ export async function fetchEntitlement(): Promise<Entitlement> {
   };
 }
 
+/**
+ * Wait until the access is Companion: a store purchase reaches the database through a
+ * webhook, a moment after the store confirms it. False when it has not arrived in time.
+ */
+export async function waitForCompanion(tries = 10, delayMs = 2000): Promise<boolean> {
+  for (let i = 0; i < tries; i++) {
+    try {
+      if ((await fetchEntitlement()).isCompanion) return true;
+    } catch (err) {
+      console.error("[entitlement] check failed", err);
+    }
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+  }
+  return false;
+}
+
 export function useEntitlement() {
   const [entitlement, setEntitlement] = useState<Entitlement | null>(null);
   const [aiUsedToday, setAiUsedToday] = useState<number>(0);

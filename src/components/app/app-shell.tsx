@@ -1,4 +1,4 @@
-import { Link, useLocation } from "@tanstack/react-router";
+import { Link, type LinkProps, useLocation, useRouter } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Icon } from "./icon";
 import { ReminderScheduler } from "./reminder-scheduler";
@@ -18,6 +18,13 @@ const NAV: NavItem[] = [
   { to: "/wall", label: "Community", icon: "groups" },
 ];
 
+export type BackTarget = Pick<LinkProps, "to" | "params">;
+
+function isTabScreen(pathname: string): boolean {
+  const path = pathname.replace(/\/+$/, "");
+  return NAV.some((item) => item.to === path);
+}
+
 /**
  * The standard authenticated chrome: a glassy top app bar and a bottom
  * navigation rail in the Sanctuary / Candlelit Word style. Content is
@@ -29,12 +36,16 @@ export function AppShell({
   title,
   contentClassName,
   maxWidth = "max-w-[720px]",
+  backTo = { to: "/home" },
 }: {
   children: ReactNode;
   title?: string;
   contentClassName?: string;
   maxWidth?: string;
+  /** Where the back arrow goes when there is no history, as on a screen opened directly. */
+  backTo?: BackTarget;
 }) {
+  const { pathname } = useLocation();
   return (
     <div className="relative min-h-screen bg-background text-on-surface">
       {/* Fixed candle-vignette wash — warm gold breath above the fold. */}
@@ -48,16 +59,20 @@ export function AppShell({
         Skip to content
       </a>
 
-      {/* Top app bar: menu · serif wordmark · avatar */}
+      {/* Top app bar: settings on the tabs, back elsewhere · serif wordmark · avatar */}
       <header className="fixed top-0 z-50 w-full bg-background/80 pl-[var(--safe-left)] pr-[var(--safe-right)] pt-[var(--safe-top)] shadow-sm backdrop-blur-md">
         <div className="mx-auto flex h-16 w-full max-w-[1100px] items-center justify-between px-5 md:px-16">
-          <Link
-            to="/settings"
-            aria-label="Settings"
-            className="text-primary transition-opacity hover:opacity-80"
-          >
-            <Icon name="settings" />
-          </Link>
+          {isTabScreen(pathname) ? (
+            <Link
+              to="/settings"
+              aria-label="Settings"
+              className="text-primary transition-opacity hover:opacity-80"
+            >
+              <Icon name="settings" />
+            </Link>
+          ) : (
+            <BackArrow target={backTo} />
+          )}
 
           <h1 className="font-serif text-2xl font-bold text-primary">
             {title ?? "Candlelit Word"}
@@ -95,6 +110,25 @@ export function AppShell({
 
       <BottomNav />
     </div>
+  );
+}
+
+/** Steps back through the app's history; opened directly, goes to `target`. */
+function BackArrow({ target }: { target: BackTarget }) {
+  const router = useRouter();
+  return (
+    <Link
+      {...target}
+      aria-label="Back"
+      onClick={(e) => {
+        if (!router.history.canGoBack()) return;
+        e.preventDefault();
+        router.history.back();
+      }}
+      className="text-primary transition-opacity hover:opacity-80"
+    >
+      <Icon name="arrow_back" />
+    </Link>
   );
 }
 

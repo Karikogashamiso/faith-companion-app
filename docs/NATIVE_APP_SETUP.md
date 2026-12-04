@@ -2,10 +2,9 @@
 
 This ships the **existing web app** as native iOS/Android apps via **Capacitor**
 — no UI rewrite. The same screens run inside a native shell that adds in-app
-purchases (RevenueCat) and, later, local reminder notifications. The web build is unaffected: the native
-bridge (`src/lib/native.ts`, `src/lib/native-iap.ts`) loads the RevenueCat
-plugin only at runtime inside the shell, so `bun install` / the web build never
-depend on any Capacitor package.
+purchases (RevenueCat) and, later, local reminder notifications. The native bridge
+(`src/lib/native.ts`, `src/lib/native-iap.ts`) loads the RevenueCat plugin only at
+runtime inside the shell; in a browser it is never loaded.
 
 > **Why Capacitor, not Expo/React Native?** The app is already a complete web
 > app. Capacitor wraps it as-is; Expo would mean rebuilding every screen in
@@ -13,12 +12,22 @@ depend on any Capacitor package.
 
 ## How billing works
 
-Companion is sold only in the App Store and Google Play. In the native shell the
-subscription screen (`companion.tsx`) buys through RevenueCat (required by the stores)
-and offers "Restore purchases"; the `revenuecat-webhook` Edge Function records the
+Companion is sold only in the App Store and Google Play. In the native shell one
+purchase block (`src/components/app/companion-purchase.tsx`), shown on the subscription
+screen (`companion.tsx`) and on the last onboarding step, buys through RevenueCat
+(required by the stores), states the renewal terms, links the Terms of Service and the
+Privacy Policy, and offers "Restore purchases"; the `revenuecat-webhook` Edge Function records the
 store's grant. In a browser nothing can be bought: the screen says Companion is bought
 in the mobile app, and links the store pages listed in `src/lib/app-store-pages.ts`
 once the apps are published.
+
+An app build sells only when it carries its platform's RevenueCat key (`VITE_RC_IOS_KEY`,
+`VITE_RC_ANDROID_KEY`); without it the screen says subscriptions are coming. Where the
+app sells, the prices and the free trial on the subscription screen and on the last
+onboarding step come from the store's own products (`src/lib/store-plans.ts`), not from
+the display table in `src/lib/pricing.ts`, and the trial is not offered to a person the
+App Store will not give it to again. After a purchase the screen waits for the webhook's
+grant before it shows Companion. Signing out unbinds the store SDK from the user.
 
 Access is decided by `public.entitlement_grants`: each source (store, gift, promo,
 manual) keeps its own rows and the app is a subscriber while any of them is active, so
@@ -63,13 +72,15 @@ npx cap sync
 ## 4. Configure RevenueCat
 
 1. In RevenueCat, create an app for iOS and one for Android.
-2. Create two auto-renewing subscriptions in App Store Connect / Play Console with
-   identifiers that match the plan ids the app requests (`PLAN_IDS` in
-   `src/lib/pricing.ts`): `companion_monthly` and `companion_yearly`, each with a
-   7-day free trial as its introductory offer (`TRIAL_DAYS`). No other plans are sold.
-3. Put the products in a RevenueCat **Offering** marked _current_.
-4. Set the **public SDK keys** as env vars (safe in the client):
-   - `VITE_RC_IOS_KEY`, `VITE_RC_ANDROID_KEY`
+2. Create two auto-renewing subscriptions in App Store Connect / Play Console:
+   `companion_monthly` and `companion_yearly` (`PLAN_IDS` in `src/lib/pricing.ts`), each
+   with a 7-day free trial as its introductory offer. No other plans are sold.
+3. Put the products in a RevenueCat **Offering** marked _current_, as its **Monthly**
+   and **Annual** packages. The app finds a plan by the package type, and for a custom
+   package by the product identifier.
+4. Set the **public SDK keys** in `.env.native.local` or the build environment (safe in
+   the client): `VITE_RC_IOS_KEY`, `VITE_RC_ANDROID_KEY`. A platform without its key
+   does not sell.
 5. Create the entitlement **`companion`** and attach the monthly and yearly
    products to it. The webhook grants access from the event's `entitlement_ids`,
    so a product added later only needs to be attached to this entitlement.
