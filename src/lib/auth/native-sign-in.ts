@@ -137,7 +137,10 @@ async function storeAppleToken(authorizationCode: string): Promise<void> {
   }
 }
 
-export async function signInNatively(provider: OAuthProvider): Promise<NativeSignInResult> {
+export async function signInNatively(
+  provider: OAuthProvider,
+  onSheetClosed?: () => void,
+): Promise<NativeSignInResult> {
   const nonce = await createSignInNonce();
   let sheet: SheetResult;
   try {
@@ -148,6 +151,7 @@ export async function signInNatively(provider: OAuthProvider): Promise<NativeSig
     return { ok: false, message };
   }
 
+  onSheetClosed?.();
   const { error } = await supabase.auth.signInWithIdToken({
     provider,
     token: sheet.idToken,

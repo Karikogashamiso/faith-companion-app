@@ -71,6 +71,8 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [busy, setBusy] = useState<Busy>(null);
+  // True once the system sheet has closed and the session is being created.
+  const [signingIn, setSigningIn] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -158,10 +160,12 @@ function AuthPage() {
     setError(null);
     setNotice(null);
     setBusy(provider);
+    setSigningIn(false);
     if (isNativePlatform()) {
-      const result = await signInNatively(provider);
-      setBusy(null);
+      const result = await signInNatively(provider, () => setSigningIn(true));
       if (!result.ok) {
+        setBusy(null);
+        setSigningIn(false);
         if (result.message !== null) setError(result.message);
         return;
       }
@@ -215,6 +219,7 @@ function AuthPage() {
             mode={mode === "signup" ? "signup" : "signin"}
             providers={providers}
             busy={busy === "google" || busy === "apple" ? busy : null}
+            signingIn={signingIn}
             disabled={isBusy}
             onSelect={handleOAuth}
           />
