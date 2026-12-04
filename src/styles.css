@@ -1,6 +1,14 @@
 @import "tailwindcss";
 @source "../src";
 @import "tw-animate-css";
+@import "@fontsource/ibm-plex-sans/300.css";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/400-italic.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/libre-baskerville/400.css";
+@import "@fontsource/libre-baskerville/400-italic.css";
+@import "@fontsource/libre-baskerville/700.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -622,7 +630,16 @@
   color: #8a5a12;
 }
 
-/* Google Material Symbols (outlined) — iconography. */
+/* Google Material Symbols (outlined) — iconography. The font ships with the app:
+   icon names must never show as text while a download is pending or offline. */
+@font-face {
+  font-family: "Material Symbols Outlined";
+  font-style: normal;
+  font-weight: 100 700;
+  font-display: block;
+  src: url("@fontsource-variable/material-symbols-outlined/files/material-symbols-outlined-latin-full-normal.woff2")
+    format("woff2");
+}
 .material-symbols-outlined {
   font-family: "Material Symbols Outlined";
 
