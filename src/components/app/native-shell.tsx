@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { isNativePlatform, nativePlatform, pageUnderStatusBar } from "@/lib/native";
 import { backButtonAction, runScreenBack } from "@/lib/native-back";
-import { appPathFromUrl, externalUrl } from "@/lib/native-links";
+import { appPathFromUrl, externalUrl, opensInSystem } from "@/lib/native-links";
 import { clearReminderNotifications, syncReminderNotifications } from "@/lib/native-reminders";
 import { isReminderPath } from "@/lib/reminder-notifications";
 
@@ -43,7 +43,8 @@ function closeOpenDialog(): boolean {
  * screen is ready, the status bar following the theme, inputs kept above the keyboard,
  * links that open the app, the Android back button, the session refresh while the app
  * is in front, reminders kept scheduled as local notifications (a tap opens their
- * screen), and links to other sites, which open in the in-app browser.
+ * screen), and links to other sites, which open in the in-app browser, except the stores'
+ * subscription pages, which open in the store's own app.
  * Renders nothing, and does nothing in a browser.
  */
 export function NativeShell() {
@@ -164,6 +165,11 @@ export function NativeShell() {
     })().catch((err) => console.error("[native] shell setup failed", err));
 
     const openExternal = (url: string) => {
+      if (opensInSystem(url)) {
+        // Capacitor cancels a navigation off the app's origin and gives the URL to the system.
+        window.location.assign(url);
+        return;
+      }
       void import("@capacitor/browser")
         .then(({ Browser }) => Browser.open({ url }))
         .catch((err) => console.error("[native] in-app browser failed", err));
