@@ -5,7 +5,8 @@ import { AppShell } from "@/components/app/app-shell";
 import { CompanionPurchase } from "@/components/app/companion-purchase";
 import { FeatureList } from "@/components/app/feature-list";
 import { Icon } from "@/components/app/icon";
-import { alwaysFree, companionBenefits } from "@/lib/companion-offer";
+import { alwaysFree, companionBenefits, subscriptionLine } from "@/lib/companion-offer";
+import { rememberStoreVisit } from "@/lib/store-return";
 import { storeLinks } from "@/lib/store-subscriptions";
 
 // Open whatever the AI setting is: subscription state, plans and restore are not AI features.
@@ -91,24 +92,13 @@ function CompanionPaywall() {
 
 function SubscriberCard({ entitlement }: { entitlement: Entitlement }) {
   const links = storeLinks(entitlement.storeSubscriptions);
-  const upcoming = (iso: string | null) =>
-    iso && Date.parse(iso) > Date.now()
-      ? new Date(iso).toLocaleDateString("en-US", { dateStyle: "long" })
-      : null;
-  const trialEnds = upcoming(entitlement.trial_ends_at);
-  const periodEnds = upcoming(entitlement.expires_at);
+  const line = subscriptionLine(entitlement);
   return (
     <section className="flex items-start gap-3 rounded-xl border border-divider-soft bg-crisis-blue p-5 text-primary">
       <Icon name="verified" filled className="mt-0.5" />
       <div className="space-y-1">
         <p className="font-semibold">You're on Companion.</p>
-        {entitlement.tier === "companion_gift" ? (
-          <p className="text-sm text-on-surface-variant">Companion was given to you as a gift.</p>
-        ) : trialEnds ? (
-          <p className="text-sm text-on-surface-variant">Your free trial runs until {trialEnds}.</p>
-        ) : periodEnds ? (
-          <p className="text-sm text-on-surface-variant">Current period ends {periodEnds}.</p>
-        ) : null}
+        {line && <p className="text-sm text-on-surface-variant">{line}</p>}
         <p className="text-sm text-on-surface-variant">
           Thanks for supporting the work. Your subscription is managed in the store you subscribed
           in.
@@ -119,6 +109,7 @@ function SubscriberCard({ entitlement }: { entitlement: Entitlement }) {
             href={l.url}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => rememberStoreVisit(entitlement)}
             className="block font-semibold text-primary hover:underline"
           >
             Manage subscription in {l.label}
