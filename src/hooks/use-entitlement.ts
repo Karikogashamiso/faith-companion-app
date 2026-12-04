@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { onAppForeground, reloadOnReturn } from "@/lib/app-foreground";
 import { AI_DAILY_LIMITS } from "../../supabase/functions/_shared/ai-limits.ts";
 
 export type Entitlement = {
@@ -9,6 +10,8 @@ export type Entitlement = {
   isCompanion: boolean;
   /** Stores (APP_STORE, PLAY_STORE, ...) with a subscription that gives access now. */
   storeSubscriptions: string[];
+  /** Whether the access renews on its end date; null when that does not apply or is not known. */
+  willRenew: boolean | null;
 };
 
 /** The caller's access, computed on the server from every source (`get_my_entitlement`). */
@@ -22,6 +25,8 @@ export async function fetchEntitlement(): Promise<Entitlement> {
     expires_at: row?.expires_at ?? null,
     isCompanion: row?.is_companion ?? false,
     storeSubscriptions: row?.store_subscriptions ?? [],
+    // Absent until the database has the column.
+    willRenew: typeof row?.will_renew === "boolean" ? row.will_renew : null,
   };
 }
 
@@ -44,31 +49,51 @@ export async function waitForCompanion(tries = 10, delayMs = 2000): Promise<bool
 export function useEntitlement() {
   const [entitlement, setEntitlement] = useState<Entitlement | null>(null);
   const [aiUsedToday, setAiUsedToday] = useState<number>(0);
+  const latestLoad = useRef(0);
+  const lastLoadAt = useRef<number | null>(null);
+  const loading = useRef(false);
 
   useEffect(() => {
     void load();
+    // A cancel, an expiry or a purchase elsewhere happens while the app is in the background.
+    return onAppForeground(() => {
+      if (reloadOnReturn(lastLoadAt.current, loading.current)) void load();
+    });
   }, []);
 
   async function load() {
-    const { data: u } = await supabase.auth.getUser();
-    if (!u.user) return;
-
+    // Only the newest load is shown, so an older answer cannot overwrite a newer one.
+    const run = ++latestLoad.current;
+    lastLoadAt.current = Date.now();
+    loading.current = true;
     try {
-      setEntitlement(await fetchEntitlement());
-    } catch (err) {
-      console.error("[entitlement] load failed", err);
-    }
+      const { data: u, error: userError } = await supabase.auth.getUser();
+      if (userError) console.error("[entitlement] user check failed", userError);
+      if (!u.user) return;
 
-    // The server counts study questions per UTC day.
-    const today = new Date().toISOString().slice(0, 10);
-    const { data: usage } = await supabase
-      .from("ai_usage")
-      .select("count")
-      .eq("user_id", u.user.id)
-      .eq("usage_date", today)
-      .eq("kind", "ask")
-      .maybeSingle();
-    setAiUsedToday((usage?.count as number | undefined) ?? 0);
+      try {
+        const next = await fetchEntitlement();
+        if (run === latestLoad.current) setEntitlement(next);
+      } catch (err) {
+        console.error("[entitlement] load failed", err);
+      }
+
+      // The server counts study questions per UTC day.
+      const today = new Date().toISOString().slice(0, 10);
+      const { data: usage, error: usageError } = await supabase
+        .from("ai_usage")
+        .select("count")
+        .eq("user_id", u.user.id)
+        .eq("usage_date", today)
+        .eq("kind", "ask")
+        .maybeSingle();
+      if (usageError) console.error("[entitlement] study usage load failed", usageError);
+      else if (run === latestLoad.current) {
+        setAiUsedToday((usage?.count as number | undefined) ?? 0);
+      }
+    } finally {
+      if (run === latestLoad.current) loading.current = false;
+    }
   }
 
   const aiDailyLimit = entitlement?.isCompanion

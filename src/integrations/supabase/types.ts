@@ -1571,6 +1571,7 @@ export type Database = {
           store_subscriptions: string[];
           tier: string;
           trial_ends_at: string;
+          will_renew: boolean;
         }[];
       };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
