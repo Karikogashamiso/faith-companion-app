@@ -1,5 +1,6 @@
 import { APP_URL_SCHEME } from "./app-scheme";
 import { AUTH_RETURN_PATHS } from "./auth/return-url";
+import { APP_STORE_SUBSCRIPTIONS_URL, PLAY_SUBSCRIPTIONS_URL } from "./store-subscriptions";
 
 /** In-app paths an outside link may open: the auth return addresses only. */
 const LINKABLE_PATHS = new Set<string>(Object.values(AUTH_RETURN_PATHS));
@@ -39,4 +40,27 @@ export function externalUrl(href: string, appOrigin: string): string | null {
   }
   if (url.protocol !== "https:" && url.protocol !== "http:") return null;
   return url.origin === appOrigin ? null : url.toString();
+}
+
+function pageOf(url: URL): string {
+  return `${url.origin}${url.pathname.replace(/\/+$/, "")}`;
+}
+
+const SYSTEM_PAGES = new Set(
+  [APP_STORE_SUBSCRIPTIONS_URL, PLAY_SUBSCRIPTIONS_URL].map((page) => pageOf(new URL(page))),
+);
+
+/**
+ * Whether an external URL is for the system rather than the in-app browser: the stores'
+ * subscription pages, which their own apps open signed in, whatever the query.
+ */
+export function opensInSystem(href: string): boolean {
+  let url: URL;
+  try {
+    url = new URL(href);
+  } catch (err) {
+    console.error("[native] could not read a link's address", err);
+    return false;
+  }
+  return SYSTEM_PAGES.has(pageOf(url));
 }

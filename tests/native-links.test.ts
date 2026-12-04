@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import { appPathFromUrl, externalUrl } from "../src/lib/native-links";
+import { appPathFromUrl, externalUrl, opensInSystem } from "../src/lib/native-links";
+import { playSubscriptionUrl } from "../src/lib/store-subscriptions";
 import { buildAuthReturnUrl } from "../src/lib/auth/return-url";
 import { NATIVE_AUTH_RETURN_BASE } from "../src/lib/app-scheme";
 
@@ -48,5 +49,26 @@ describe("externalUrl", () => {
     expect(externalUrl("mailto:help@example.com", ios)).toBeNull();
     expect(externalUrl("tel:+100", android)).toBeNull();
     expect(externalUrl("javascript:alert(1)", android)).toBeNull();
+  });
+});
+
+describe("opensInSystem", () => {
+  it("sends the stores' subscription pages to the system", () => {
+    expect(opensInSystem("https://apps.apple.com/account/subscriptions")).toBe(true);
+    expect(opensInSystem("https://play.google.com/store/account/subscriptions")).toBe(true);
+    expect(opensInSystem("https://play.google.com/store/account/subscriptions/")).toBe(true);
+    expect(opensInSystem(playSubscriptionUrl("companion:monthly"))).toBe(true);
+  });
+
+  it("leaves every other link to the in-app browser", () => {
+    expect(opensInSystem("https://apps.apple.com/app/id123")).toBe(false);
+    expect(opensInSystem("https://play.google.com/store/apps/details?id=x")).toBe(false);
+    expect(opensInSystem("https://play.google.com/store/account/subscriptions/x")).toBe(false);
+    expect(opensInSystem("http://play.google.com/store/account/subscriptions")).toBe(false);
+    expect(opensInSystem("https://play.google.com.evil.example/store/account/subscriptions")).toBe(
+      false,
+    );
+    expect(opensInSystem("https://example.com/account/subscriptions")).toBe(false);
+    expect(opensInSystem("not a url")).toBe(false);
   });
 });

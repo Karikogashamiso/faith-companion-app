@@ -4,6 +4,9 @@
  */
 export const APP_URL_SCHEME = "candlelitword";
 
+/** The Android package and iOS bundle id (`appId` in capacitor.config.ts). */
+export const APP_ID = "com.candlelitwordbible.app";
+
 /** `VITE_AUTH_RETURN_BASE` of the native build (`vite build --mode native`). */
 export const NATIVE_AUTH_RETURN_BASE = `${APP_URL_SCHEME}://app`;
 
