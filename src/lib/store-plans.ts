@@ -1,4 +1,5 @@
 import type { PurchasesPackage, PurchasesStoreProduct } from "@revenuecat/purchases-capacitor";
+import { priceInTemplate } from "./price-text";
 import { type LocalPricing, PLAN_IDS, type PlanId, TRIAL_DAYS } from "./pricing";
 
 /** One plan as the store sells it to this person: the paywall shows these, not its own table. */
@@ -6,8 +7,8 @@ export type StorePlan = {
   id: PlanId;
   price: string;
   amount: number;
-  /** The same price per month, formatted by the store. */
-  perMonth: string | null;
+  /** The same price per month, as a number. */
+  perMonthAmount: number | null;
   /** Days of the free trial this person would get, or null without one. */
   trialDays: number | null;
 };
@@ -58,7 +59,7 @@ export function storePlans(
       id,
       price: product.priceString,
       amount: product.price,
-      perMonth: product.pricePerMonthString,
+      perMonthAmount: product.pricePerMonth,
       trialDays: noTrial.has(product.identifier) ? null : trialDaysOf(product),
     });
   }
@@ -107,9 +108,21 @@ export function paywallPrices(plans: StorePlans, table: LocalPricing): PaywallPr
   return {
     monthly: plans.monthly.price,
     yearly: plans.yearly.price,
-    yearlyPerMonth: plans.yearly.perMonth,
+    yearlyPerMonth: priceInTemplate(
+      plans.yearly.price,
+      plans.yearly.amount,
+      plans.yearly.perMonthAmount,
+    ),
     yearlySavingsPct: yearlySavingsPct(plans.monthly, plans.yearly),
     monthlyTrialDays: plans.monthly.trialDays,
     yearlyTrialDays: plans.yearly.trialDays,
   };
+}
+
+/** The note under the yearly price: its cost per month and the saving, each kept whole. */
+export function yearlyNote(prices: PaywallPrices): string[] {
+  return [
+    prices.yearlyPerMonth && `${prices.yearlyPerMonth}/mo`,
+    prices.yearlySavingsPct && `save ${prices.yearlySavingsPct}%`,
+  ].filter((part): part is string => Boolean(part));
 }

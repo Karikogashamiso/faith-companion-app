@@ -6,6 +6,7 @@ import {
   planOfPackage,
   storePlans,
   trialDaysOf,
+  yearlyNote,
   yearlySavingsPct,
 } from "../src/lib/store-plans";
 
@@ -18,7 +19,7 @@ function pkg(packageType: string, product: Partial<Product>): PurchasesPackage {
       identifier: "x",
       price: 0,
       priceString: "",
-      pricePerMonthString: null,
+      pricePerMonth: null,
       introPrice: null,
       defaultOption: null,
       ...product,
@@ -39,14 +40,14 @@ const monthly = pkg("MONTHLY", {
   identifier: "companion_monthly",
   price: 4.99,
   priceString: "$4.99",
-  pricePerMonthString: "$4.99",
+  pricePerMonth: 4.99,
   introPrice: weekFree,
 });
 const yearly = pkg("ANNUAL", {
   identifier: "companion_yearly",
   price: 39.99,
   priceString: "$39.99",
-  pricePerMonthString: "$3.33",
+  pricePerMonth: 3.3325,
   introPrice: weekFree,
 });
 
@@ -97,8 +98,14 @@ describe("trialDaysOf", () => {
 describe("storePlans", () => {
   it("takes the price and the trial from the store's products", () => {
     expect(storePlans([monthly, yearly])).toEqual([
-      { id: PLAN_IDS.monthly, price: "$4.99", amount: 4.99, perMonth: "$4.99", trialDays: 7 },
-      { id: PLAN_IDS.yearly, price: "$39.99", amount: 39.99, perMonth: "$3.33", trialDays: 7 },
+      { id: PLAN_IDS.monthly, price: "$4.99", amount: 4.99, perMonthAmount: 4.99, trialDays: 7 },
+      {
+        id: PLAN_IDS.yearly,
+        price: "$39.99",
+        amount: 39.99,
+        perMonthAmount: 3.3325,
+        trialDays: 7,
+      },
     ]);
   });
   it("shows no trial for a product whose trial the store will not give again", () => {
@@ -125,7 +132,7 @@ describe("paywallPrices", () => {
   it("shows the store's prices where the app sells", () => {
     const [m, y] = storePlans([
       pkg("MONTHLY", { price: 24.99, priceString: "24,99 zł" }),
-      pkg("ANNUAL", { price: 199.99, priceString: "199,99 zł", pricePerMonthString: "16,67 zł" }),
+      pkg("ANNUAL", { price: 199.99, priceString: "199,99 zł", pricePerMonth: 16.6658 }),
     ]);
     expect(paywallPrices({ status: "ready", monthly: m, yearly: y }, table)).toEqual({
       monthly: "24,99 zł",
@@ -135,6 +142,44 @@ describe("paywallPrices", () => {
       monthlyTrialDays: null,
       yearlyTrialDays: null,
     });
+  });
+  it("writes the per-month price in the format of the yearly price", () => {
+    const [m, y] = storePlans([
+      pkg("MONTHLY", { price: 269.99, priceString: "269,99 UAH" }),
+      pkg("ANNUAL", { price: 2149.99, priceString: "2 149,99 UAH", pricePerMonth: 179.1658 }),
+    ]);
+    expect(paywallPrices({ status: "ready", monthly: m, yearly: y }, table)?.yearlyPerMonth).toBe(
+      "179,17 UAH",
+    );
+  });
+  it("leaves the per-month price out when the store gives none", () => {
+    const [m, y] = storePlans([
+      pkg("MONTHLY", { price: 4.99, priceString: "$4.99" }),
+      pkg("ANNUAL", { price: 39.99, priceString: "$39.99" }),
+    ]);
+    expect(paywallPrices({ status: "ready", monthly: m, yearly: y }, table)?.yearlyPerMonth).toBe(
+      null,
+    );
+  });
+});
+
+describe("yearlyNote", () => {
+  const base = getLocalizedPricing("en-US");
+  const prices = paywallPrices({ status: "off" }, base);
+  if (!prices) throw new Error("the display table always has prices");
+  it("gives the per-month price and the saving", () => {
+    expect(yearlyNote({ ...prices, yearlyPerMonth: "179,17 UAH", yearlySavingsPct: 34 })).toEqual([
+      "179,17 UAH/mo",
+      "save 34%",
+    ]);
+  });
+  it("gives only the saving without a per-month price", () => {
+    expect(yearlyNote({ ...prices, yearlyPerMonth: null, yearlySavingsPct: 34 })).toEqual([
+      "save 34%",
+    ]);
+  });
+  it("is empty with neither", () => {
+    expect(yearlyNote({ ...prices, yearlyPerMonth: null, yearlySavingsPct: null })).toEqual([]);
   });
 });
 
