@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { Fragment, type ReactNode, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { waitForCompanion } from "@/hooks/use-entitlement";
 import { APP_STORE_PAGES } from "@/lib/app-store-pages";
@@ -7,7 +7,8 @@ import { isNativePlatform, nativePlatform } from "@/lib/native";
 import { purchasePlan, restoreNative } from "@/lib/native-iap";
 import { getLocalizedPricing, PLAN_IDS, type PlanId } from "@/lib/pricing";
 import { SITE_PAGES } from "@/lib/site-pages";
-import { type PaywallPrices, paywallPrices, type StorePlans } from "@/lib/store-plans";
+import { priceParts, priceTextClass } from "@/lib/price-text";
+import { type PaywallPrices, paywallPrices, type StorePlans, yearlyNote } from "@/lib/store-plans";
 import { FeatureList } from "./feature-list";
 import { Icon } from "./icon";
 import { Button } from "./ui";
@@ -20,16 +21,10 @@ type PlanView = {
   price: string;
   period: "month" | "year";
   trialDays: number | null;
-  note: string | null;
+  note: string[];
 };
 
 function planViews(prices: PaywallPrices): PlanView[] {
-  const yearlyNote = [
-    prices.yearlyPerMonth && `${prices.yearlyPerMonth}/mo`,
-    prices.yearlySavingsPct && `save ${prices.yearlySavingsPct}%`,
-  ]
-    .filter(Boolean)
-    .join(" · ");
   return [
     {
       id: PLAN_IDS.yearly,
@@ -37,7 +32,7 @@ function planViews(prices: PaywallPrices): PlanView[] {
       price: prices.yearly,
       period: "year",
       trialDays: prices.yearlyTrialDays,
-      note: yearlyNote || null,
+      note: yearlyNote(prices),
     },
     {
       id: PLAN_IDS.monthly,
@@ -45,7 +40,7 @@ function planViews(prices: PaywallPrices): PlanView[] {
       price: prices.monthly,
       period: "month",
       trialDays: prices.monthlyTrialDays,
-      note: null,
+      note: [],
     },
   ];
 }
@@ -70,6 +65,7 @@ export function CompanionPurchase({
   const { plans, userId, retry } = store;
   const prices = paywallPrices(plans, getLocalizedPricing());
   const views = prices ? planViews(prices) : [];
+  const priceText = priceTextClass(views.map((v) => v.price));
   const [chosenId, setChosenId] = useState<PlanId>(PLAN_IDS.yearly);
   const chosen = views.find((v) => v.id === chosenId) ?? null;
   const [buying, setBuying] = useState(false);
@@ -172,17 +168,17 @@ export function CompanionPurchase({
 
       {plans.status === "off" && (
         <>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid gap-3">
             {views.map((v) => (
               <div
                 key={v.id}
-                className={`rounded-xl bg-card p-4 ${
+                className={`flex items-start justify-between gap-3 rounded-xl bg-card p-4 ${
                   v.id === PLAN_IDS.yearly
                     ? "border-2 border-primary"
                     : "border border-divider-soft"
                 }`}
               >
-                <PlanContent plan={v} />
+                <PlanContent plan={v} priceText={priceText} />
               </div>
             ))}
           </div>
@@ -195,14 +191,14 @@ export function CompanionPurchase({
 
       {plans.status === "ready" && chosen && (
         <>
-          <fieldset disabled={busy} className="grid grid-cols-2 gap-3">
+          <fieldset disabled={busy} className="grid gap-3">
             <legend className="sr-only">Choose a plan</legend>
             {views.map((v) => {
               const checked = v.id === chosen.id;
               return (
                 <label
                   key={v.id}
-                  className={`relative cursor-pointer rounded-xl bg-card p-4 transition-all has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:disabled]:cursor-default has-[:disabled]:opacity-60 ${
+                  className={`relative flex cursor-pointer items-start justify-between gap-3 rounded-xl bg-card p-4 transition-all has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:disabled]:cursor-default has-[:disabled]:opacity-60 ${
                     checked
                       ? "border-2 border-primary"
                       : "border border-divider-soft hover:border-wood-warm"
@@ -216,14 +212,7 @@ export function CompanionPurchase({
                     onChange={() => setChosenId(v.id)}
                     className="sr-only"
                   />
-                  {checked && (
-                    <Icon
-                      name="check_circle"
-                      filled
-                      className="absolute right-3 top-3 text-base text-primary"
-                    />
-                  )}
-                  <PlanContent plan={v} />
+                  <PlanContent plan={v} priceText={priceText} checked={checked} />
                 </label>
               );
             })}
@@ -251,12 +240,15 @@ export function CompanionPurchase({
           )}
 
           <p className="text-xs text-on-surface-variant">
-            {renewalTerms({
-              price: chosen.price,
-              period: chosen.period,
-              trialDays: chosen.trialDays,
-              platform: nativePlatform(),
-            })}
+            <KeepWhole
+              text={renewalTerms({
+                price: chosen.price,
+                period: chosen.period,
+                trialDays: chosen.trialDays,
+                platform: nativePlatform(),
+              })}
+              part={chosen.price}
+            />
           </p>
         </>
       )}
@@ -278,21 +270,83 @@ export function CompanionPurchase({
   );
 }
 
-function PlanContent({ plan }: { plan: PlanView }) {
+function PlanContent({
+  plan,
+  priceText,
+  checked,
+}: {
+  plan: PlanView;
+  priceText: string;
+  /** Whether this selectable plan is chosen; left out for a read-only price. */
+  checked?: boolean;
+}) {
   return (
-    <span className="flex flex-col items-start gap-1">
-      <span className="text-sm font-semibold uppercase tracking-wide text-on-surface-variant">
-        {plan.label}
-      </span>
-      <span className="font-serif text-2xl text-primary">{plan.price}</span>
-      <span className="text-xs text-on-surface-variant">per {plan.period}</span>
-      {plan.note && <span className="text-xs font-semibold text-wood-warm">{plan.note}</span>}
-      {plan.trialDays && (
-        <span className="mt-1 rounded-lg bg-crisis-blue px-2 py-0.5 text-xs font-bold text-primary">
-          {plan.trialDays}-day free trial
+    <>
+      <span className="flex shrink-0 flex-col items-start gap-2">
+        <span className="flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wide text-on-surface-variant">
+          {checked !== undefined && (
+            <Icon
+              name={checked ? "check_circle" : "radio_button_unchecked"}
+              filled={checked}
+              className={`text-base ${checked ? "text-primary" : "text-on-surface-variant/60"}`}
+            />
+          )}
+          {plan.label}
         </span>
-      )}
-    </span>
+        {plan.trialDays && (
+          <span className="rounded-lg bg-crisis-blue px-2 py-0.5 text-xs font-bold text-primary">
+            {plan.trialDays}-day free trial
+          </span>
+        )}
+      </span>
+      <span className="flex min-w-0 flex-col items-end gap-0.5 text-right">
+        <span className={`font-serif leading-tight text-primary ${priceText}`}>
+          <PriceText price={plan.price} />
+        </span>
+        <span className="text-xs text-on-surface-variant">per {plan.period}</span>
+        {plan.note.length > 0 && (
+          <span className="text-xs font-semibold text-wood-warm">
+            {plan.note.map((part, i) => (
+              <Fragment key={part}>
+                {i > 0 && " "}
+                <span className="whitespace-nowrap">
+                  {part}
+                  {i < plan.note.length - 1 && " ·"}
+                </span>
+              </Fragment>
+            ))}
+          </span>
+        )}
+      </span>
+    </>
+  );
+}
+
+/** The store's price as written; it may wrap only where a space stands between number and currency. */
+function PriceText({ price }: { price: string }) {
+  const parts = priceParts(price);
+  if (!parts) return <span className="whitespace-nowrap">{price}</span>;
+  return (
+    <>
+      {parts.before && <span className="whitespace-nowrap">{parts.before}</span>}
+      {/\s$/.test(parts.before) && <wbr />}
+      <span className="whitespace-nowrap">{parts.number}</span>
+      {/^\s/.test(parts.after) && <wbr />}
+      {parts.after && <span className="whitespace-nowrap">{parts.after}</span>}
+    </>
+  );
+}
+
+/** `text` with `part` kept on one line. */
+function KeepWhole({ text, part }: { text: string; part: string }) {
+  const at = text.indexOf(part);
+  if (at < 0) return text;
+  return (
+    <>
+      {text.slice(0, at)}
+      <span className="whitespace-nowrap">{part}</span>
+      {text.slice(at + part.length)}
+    </>
   );
 }
 
