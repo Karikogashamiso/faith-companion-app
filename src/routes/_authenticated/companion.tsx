@@ -6,6 +6,7 @@ import { CompanionPurchase } from "@/components/app/companion-purchase";
 import { FeatureList } from "@/components/app/feature-list";
 import { Icon } from "@/components/app/icon";
 import { alwaysFree, companionBenefits, subscriptionLine } from "@/lib/companion-offer";
+import { rememberStoreVisit } from "@/lib/store-return";
 import { storeLinks } from "@/lib/store-subscriptions";
 
 // Open whatever the AI setting is: subscription state, plans and restore are not AI features.
@@ -108,6 +109,7 @@ function SubscriberCard({ entitlement }: { entitlement: Entitlement }) {
             href={l.url}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => rememberStoreVisit(entitlement)}
             className="block font-semibold text-primary hover:underline"
           >
             Manage subscription in {l.label}

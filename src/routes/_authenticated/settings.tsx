@@ -9,7 +9,8 @@ import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
 import { Button, Card, IconBadge } from "@/components/app/ui";
 import { getStoredTheme, setTheme, type Theme } from "@/lib/theme";
-import { fetchEntitlement } from "@/hooks/use-entitlement";
+import { entitlementQueryKey, fetchEntitlement } from "@/hooks/use-entitlement";
+import { followAppReturns, rememberStoreVisit } from "@/lib/store-return";
 import { storeLinks } from "@/lib/store-subscriptions";
 import { companionStatus } from "@/lib/companion-offer";
 import { SETTINGS_SITE_PAGES } from "@/lib/site-pages";
@@ -83,7 +84,10 @@ function Settings() {
   // null: not deleting; otherwise the stores the caller has an active subscription in.
   const [deleteStores, setDeleteStores] = useState<string[] | null>(null);
   const [deleting, setDeleting] = useState(false);
-  const entitlement = useQuery({ queryKey: ["entitlement", user.id], queryFn: fetchEntitlement });
+  const entitlement = useQuery({
+    queryKey: entitlementQueryKey(user.id),
+    queryFn: fetchEntitlement,
+  });
   const status = companionStatus(entitlement.data ?? null);
 
   // Android back on the delete confirmation does what "Keep my account" does.
@@ -94,6 +98,20 @@ function Settings() {
   useEffect(() => {
     void load();
   }, []);
+
+  // The Companion row follows a cancel made in the store's own app.
+  useEffect(
+    () =>
+      followAppReturns({
+        read: () =>
+          queryClient.fetchQuery({
+            queryKey: entitlementQueryKey(user.id),
+            queryFn: fetchEntitlement,
+            staleTime: 0,
+          }),
+      }),
+    [queryClient, user.id],
+  );
 
   async function load() {
     try {
@@ -141,7 +159,12 @@ function Settings() {
 
   async function startDelete() {
     try {
-      setDeleteStores((await fetchEntitlement()).storeSubscriptions);
+      const current = await queryClient.fetchQuery({
+        queryKey: entitlementQueryKey(user.id),
+        queryFn: fetchEntitlement,
+        staleTime: 0,
+      });
+      setDeleteStores(current.storeSubscriptions);
     } catch (err) {
       console.error("[settings] entitlement check before delete failed", err);
       setDeleteStores([]);
@@ -390,7 +413,12 @@ function Settings() {
               <p className="text-sm text-on-surface-variant">
                 This permanently removes your profile, prayers, and progress. This cannot be undone.
               </p>
-              {deleteStores.length > 0 && <StoreSubscriptionNotice stores={deleteStores} />}
+              {deleteStores.length > 0 && (
+                <StoreSubscriptionNotice
+                  stores={deleteStores}
+                  onOpenStore={() => rememberStoreVisit(entitlement.data ?? null)}
+                />
+              )}
               <Button variant="destructive" block loading={deleting} onClick={handleDelete}>
                 Delete permanently
               </Button>
@@ -410,7 +438,13 @@ function Settings() {
   );
 }
 
-function StoreSubscriptionNotice({ stores }: { stores: string[] }) {
+function StoreSubscriptionNotice({
+  stores,
+  onOpenStore,
+}: {
+  stores: string[];
+  onOpenStore: () => void;
+}) {
   const links = storeLinks(stores);
   return (
     <div
@@ -430,6 +464,7 @@ function StoreSubscriptionNotice({ stores }: { stores: string[] }) {
                 href={l.url}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={onOpenStore}
                 className="font-semibold text-primary underline"
               >
                 Manage subscriptions in {l.label}

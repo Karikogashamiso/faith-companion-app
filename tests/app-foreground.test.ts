@@ -1,5 +1,9 @@
 import { describe, expect, it } from "bun:test";
-import { FOREGROUND_RELOAD_GAP_MS, onPageVisible, reloadOnReturn } from "../src/lib/app-foreground";
+import {
+  FOREGROUND_RELOAD_GAP_MS,
+  onPageVisibility,
+  reloadOnReturn,
+} from "../src/lib/app-foreground";
 
 describe("reloadOnReturn", () => {
   const now = 1_000_000;
@@ -17,7 +21,7 @@ describe("reloadOnReturn", () => {
   });
 });
 
-describe("onPageVisible", () => {
+describe("onPageVisibility", () => {
   function fakeDocument() {
     const target = new EventTarget();
     const doc = {
@@ -32,25 +36,23 @@ describe("onPageVisible", () => {
     return doc;
   }
 
-  it("calls back once per return to the page, not when it is hidden", () => {
+  it("reports each time the page is hidden and shown again", () => {
     const doc = fakeDocument();
-    let calls = 0;
-    onPageVisible(() => calls++, doc);
-    doc.show("hidden");
-    expect(calls).toBe(0);
-    doc.show("visible");
-    expect(calls).toBe(1);
+    const seen: boolean[] = [];
+    onPageVisibility((visible) => seen.push(visible), doc);
     doc.show("hidden");
     doc.show("visible");
-    expect(calls).toBe(2);
+    doc.show("hidden");
+    doc.show("visible");
+    expect(seen).toEqual([false, true, false, true]);
   });
   it("stops after unsubscribing", () => {
     const doc = fakeDocument();
-    let calls = 0;
-    const stop = onPageVisible(() => calls++, doc);
+    const seen: boolean[] = [];
+    const stop = onPageVisibility((visible) => seen.push(visible), doc);
     stop();
     doc.show("hidden");
     doc.show("visible");
-    expect(calls).toBe(0);
+    expect(seen).toEqual([]);
   });
 });

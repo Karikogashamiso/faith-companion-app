@@ -19,29 +19,27 @@ type VisibilitySource = Pick<
   "visibilityState" | "addEventListener" | "removeEventListener"
 >;
 
-/** Calls `listener` each time the page becomes visible again. Returns the unsubscribe. */
-export function onPageVisible(listener: () => void, doc: VisibilitySource = document): () => void {
-  const onChange = () => {
-    if (doc.visibilityState === "visible") listener();
-  };
+/** Calls `listener` with true when the page becomes visible and false when it is hidden. */
+export function onPageVisibility(
+  listener: (visible: boolean) => void,
+  doc: VisibilitySource = document,
+): () => void {
+  const onChange = () => listener(doc.visibilityState === "visible");
   doc.addEventListener("visibilitychange", onChange);
   return () => doc.removeEventListener("visibilitychange", onChange);
 }
 
 /**
- * Calls `listener` each time the app comes back to the front: the iOS or Android app
- * becoming active, or the browser tab becoming visible. Returns the unsubscribe.
+ * Calls `listener` with true each time the app comes back to the front and with false when
+ * it goes to the background: the iOS or Android app becoming active or inactive, or the
+ * browser tab becoming visible or hidden. Returns the unsubscribe.
  */
-export function onAppForeground(listener: () => void): () => void {
-  if (!isNativePlatform()) return onPageVisible(listener);
+export function onAppStateChange(listener: (active: boolean) => void): () => void {
+  if (!isNativePlatform()) return onPageVisibility(listener);
   let disposed = false;
   let handle: PluginListenerHandle | null = null;
   void import("@capacitor/app")
-    .then(({ App }) =>
-      App.addListener("appStateChange", ({ isActive }) => {
-        if (isActive) listener();
-      }),
-    )
+    .then(({ App }) => App.addListener("appStateChange", ({ isActive }) => listener(isActive)))
     .then((added) => {
       if (disposed) void added.remove();
       else handle = added;

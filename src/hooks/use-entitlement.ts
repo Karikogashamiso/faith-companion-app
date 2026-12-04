@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { onAppForeground, reloadOnReturn } from "@/lib/app-foreground";
+import { reloadOnReturn } from "@/lib/app-foreground";
+import { followAppReturns } from "@/lib/store-return";
 import { AI_DAILY_LIMITS } from "../../supabase/functions/_shared/ai-limits.ts";
 
 export type Entitlement = {
@@ -13,6 +14,9 @@ export type Entitlement = {
   /** Whether the access renews on its end date; null when that does not apply or is not known. */
   willRenew: boolean | null;
 };
+
+/** The TanStack Query key of the caller's access, for screens that read it through a query. */
+export const entitlementQueryKey = (userId: string) => ["entitlement", userId] as const;
 
 /** The caller's access, computed on the server from every source (`get_my_entitlement`). */
 export async function fetchEntitlement(): Promise<Entitlement> {
@@ -51,21 +55,39 @@ export function useEntitlement() {
   const [aiUsedToday, setAiUsedToday] = useState<number>(0);
   const latestLoad = useRef(0);
   const lastLoadAt = useRef<number | null>(null);
-  const loading = useRef(false);
+  const loading = useRef(0);
 
   useEffect(() => {
     void load();
     // A cancel, an expiry or a purchase elsewhere happens while the app is in the background.
-    return onAppForeground(() => {
-      if (reloadOnReturn(lastLoadAt.current, loading.current)) void load();
+    return followAppReturns({
+      read: () => refresh(),
+      onReturn: () => {
+        if (reloadOnReturn(lastLoadAt.current, loading.current > 0)) void load();
+      },
     });
   }, []);
 
-  async function load() {
-    // Only the newest load is shown, so an older answer cannot overwrite a newer one.
-    const run = ++latestLoad.current;
+  /** Starts a load; only the newest one is shown, so an older answer cannot overwrite it. */
+  function begin() {
     lastLoadAt.current = Date.now();
-    loading.current = true;
+    loading.current++;
+    return ++latestLoad.current;
+  }
+
+  async function refresh(): Promise<Entitlement> {
+    const run = begin();
+    try {
+      const next = await fetchEntitlement();
+      if (run === latestLoad.current) setEntitlement(next);
+      return next;
+    } finally {
+      loading.current--;
+    }
+  }
+
+  async function load() {
+    const run = begin();
     try {
       const { data: u, error: userError } = await supabase.auth.getUser();
       if (userError) console.error("[entitlement] user check failed", userError);
@@ -92,7 +114,7 @@ export function useEntitlement() {
         setAiUsedToday((usage?.count as number | undefined) ?? 0);
       }
     } finally {
-      if (run === latestLoad.current) loading.current = false;
+      loading.current--;
     }
   }
 
