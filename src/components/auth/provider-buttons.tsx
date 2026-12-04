@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { Icon } from "@/components/app/icon";
 import { PROVIDER_NAMES, type OAuthProvider } from "@/lib/auth/messages";
 import googleLogo from "@/assets/brand/google/g-logo@4x.png";
 import appleLogo from "@/assets/brand/apple/siwa-left-aligned-black-large.svg";
@@ -23,8 +24,8 @@ const VERB: Record<ProviderButtonsMode, string> = { signin: "Sign in", signup: "
 /** 44px: Apple's minimum touch target; both vendors allow scaling the height. */
 const HEIGHT = 44;
 
-/** Google's content scale: 18.2px title, 26px "G", next to Apple's 19px title and large logo. */
-const GOOGLE_SCALE = 1.3;
+/** Google's content scale: 19px title, 27px "G", next to Apple's 19px title and large logo. */
+const GOOGLE_SCALE = 1.36;
 const g = (px: number) => px * GOOGLE_SCALE;
 
 // No hover tint or disabled fade: neither vendor allows other colours. The focus
@@ -36,6 +37,7 @@ export function ProviderButtons({
   mode,
   providers,
   busy,
+  signingIn,
   disabled,
   onSelect,
 }: {
@@ -43,6 +45,8 @@ export function ProviderButtons({
   /** Which buttons to show, in this order (see src/lib/auth/providers.ts). */
   providers: OAuthProvider[];
   busy: OAuthProvider | null;
+  /** The provider's sheet has closed and the session is being created. */
+  signingIn?: boolean;
   disabled?: boolean;
   onSelect: (provider: OAuthProvider) => void;
 }) {
@@ -61,8 +65,12 @@ export function ProviderButtons({
         );
       })}
       {busy && (
-        <p className="text-center text-xs text-on-surface-variant" role="status">
-          Opening {PROVIDER_NAMES[busy]}…
+        <p
+          className="flex items-center justify-center gap-2 text-sm text-on-surface-variant"
+          role="status"
+        >
+          <Icon name="progress_activity" className="animate-spin text-base" />
+          {signingIn ? "Signing you in…" : `Opening ${PROVIDER_NAMES[busy]}…`}
         </p>
       )}
     </div>

@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 import { Icon } from "../icon";
 
@@ -35,7 +36,8 @@ export function Sheet({
 
   if (!open) return null;
 
-  return (
+  // Rendered on the body: inside the page's own layer the bars would cover it.
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
@@ -45,7 +47,7 @@ export function Sheet({
       <div
         onClick={(e) => e.stopPropagation()}
         className={cn(
-          "w-full max-w-md rounded-t-2xl border border-divider-soft bg-card p-6 pb-[calc(1.5rem+var(--safe-bottom))] shadow-lg sm:rounded-2xl sm:pb-6",
+          "max-h-[calc(100dvh-var(--safe-top)-1rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-2xl border border-divider-soft bg-card p-6 pb-[calc(1.5rem+var(--safe-bottom))] shadow-lg sm:rounded-2xl sm:pb-6",
           className,
         )}
       >
@@ -63,6 +65,7 @@ export function Sheet({
         )}
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

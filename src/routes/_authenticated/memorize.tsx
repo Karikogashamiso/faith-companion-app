@@ -91,15 +91,16 @@ function Memorize() {
             <span>
               {idx + 1} of {queue.length}
             </span>
-            <button
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={() => {
                 setQueue(null);
                 setRevealed(false);
               }}
-              className="hover:text-primary"
             >
               End session
-            </button>
+            </Button>
           </div>
 
           <Card tone="ink" padding="lg" className="min-h-[40dvh] text-center">

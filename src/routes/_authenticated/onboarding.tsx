@@ -5,6 +5,7 @@ import { track, assignVariant } from "@/lib/analytics";
 import { ApiError, apiErrorMessage, callFunction, QUIET_AI_ERRORS } from "@/lib/api";
 import type { Database } from "@/integrations/supabase/types";
 import { Icon } from "@/components/app/icon";
+import { Button } from "@/components/app/ui";
 import { AI_ON_MEANS, aiEnabledPatch, canLeaveAiStep, type AiChoice } from "@/lib/ai-consent";
 import { isNativePlatform, nativePlatform } from "@/lib/native";
 import { laterSignInHint } from "@/lib/auth/messages";
@@ -612,13 +613,9 @@ function AhaScreen({
             </p>
           </div>
         ) : !result ? (
-          <button
-            onClick={run}
-            disabled={loading}
-            className="w-full rounded-lg bg-primary py-3 text-sm font-semibold text-on-primary transition-colors hover:bg-navy-deep disabled:opacity-40"
-          >
+          <Button block size="lg" loading={loading} onClick={run}>
             {loading ? "Searching Scripture…" : "Show me the answer"}
-          </button>
+          </Button>
         ) : (
           <div className="space-y-3 rounded-xl border border-divider-soft bg-card p-4">
             <p className="whitespace-pre-wrap text-sm leading-relaxed text-on-surface">
@@ -643,12 +640,9 @@ function AhaScreen({
         {err && <p className="text-xs text-destructive">{err}</p>}
 
         {aiChoice && (
-          <button
-            onClick={() => void onChooseAi(false)}
-            className="block text-xs text-on-surface-variant underline-offset-2 hover:text-primary hover:underline"
-          >
+          <Button variant="outline" block size="lg" onClick={() => void onChooseAi(false)}>
             I'd rather not use AI
-          </button>
+          </Button>
         )}
       </div>
     </Pane>
@@ -794,14 +788,17 @@ function PaywallScreen({
       </p>
 
       {/* Free path: ALWAYS visible & tappable. No interstitial nag. */}
-      <button
+      <Button
+        variant="outline"
+        block
+        size="lg"
+        className="mt-6"
         onClick={onContinueFree}
         disabled={saving}
-        className="mt-6 self-center text-sm font-medium text-on-surface-variant underline underline-offset-2 hover:text-primary"
         data-testid="continue-free"
       >
         Continue with the free version
-      </button>
+      </Button>
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
+import { SettingsLinkRow } from "@/components/app/settings-link-row";
 import { Card, EmptyState, IconBadge, SectionHeader, Skeleton } from "@/components/app/ui";
 import { levelFromXp } from "@/lib/gamification";
 import { addDays, computeStreak, todayLocalISO } from "@/lib/streak";
@@ -85,6 +86,9 @@ function Profile() {
           title="Couldn't load your progress"
           description="Please check your connection and try again."
         />
+        <div className="mt-6">
+          <SettingsLinkRow />
+        </div>
       </AppShell>
     );
   }
@@ -180,6 +184,8 @@ function Profile() {
             </div>
           )}
         </section>
+
+        <SettingsLinkRow />
       </div>
     </AppShell>
   );

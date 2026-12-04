@@ -52,11 +52,11 @@ export function AppShell({
       <header className="fixed top-0 z-50 w-full bg-background/80 pl-[var(--safe-left)] pr-[var(--safe-right)] pt-[var(--safe-top)] shadow-sm backdrop-blur-md">
         <div className="mx-auto flex h-16 w-full max-w-[1100px] items-center justify-between px-5 md:px-16">
           <Link
-            to="/home"
-            aria-label="Menu"
+            to="/settings"
+            aria-label="Settings"
             className="text-primary transition-opacity hover:opacity-80"
           >
-            <Icon name="menu" />
+            <Icon name="settings" />
           </Link>
 
           <h1 className="font-serif text-2xl font-bold text-primary">
