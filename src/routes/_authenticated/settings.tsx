@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { apiErrorMessage, callFunction } from "@/lib/api";
 import { signOut } from "@/lib/sign-out";
@@ -11,6 +11,7 @@ import { Button, Card, IconBadge } from "@/components/app/ui";
 import { getStoredTheme, setTheme, type Theme } from "@/lib/theme";
 import { fetchEntitlement } from "@/hooks/use-entitlement";
 import { storeLinks } from "@/lib/store-subscriptions";
+import { companionStatus } from "@/lib/companion-offer";
 import { SETTINGS_SITE_PAGES } from "@/lib/site-pages";
 import { resolveVersionId, type BibleVersion } from "@/lib/bible-versions";
 import { pickableVersionsQuery } from "@/hooks/use-pickable-versions";
@@ -82,6 +83,8 @@ function Settings() {
   // null: not deleting; otherwise the stores the caller has an active subscription in.
   const [deleteStores, setDeleteStores] = useState<string[] | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const entitlement = useQuery({ queryKey: ["entitlement", user.id], queryFn: fetchEntitlement });
+  const status = companionStatus(entitlement.data ?? null);
 
   // Android back on the delete confirmation does what "Keep my account" does.
   useBackButton(() => {
@@ -210,12 +213,21 @@ function Settings() {
                 <IconBadge name="diamond" filled tone="ink" />
                 <span>
                   <span className="block text-sm font-semibold text-primary">Companion</span>
-                  <span className="block text-xs text-on-surface-variant">
-                    More study each day, plans & leader tools
-                  </span>
+                  {!entitlement.isPending && !status && (
+                    <span className="block text-xs text-on-surface-variant">
+                      Plans and what a subscription adds
+                    </span>
+                  )}
                 </span>
               </span>
-              <Icon name="arrow_forward" className="text-on-surface-variant" />
+              <span className="flex items-center gap-2">
+                {status && (
+                  <span className="rounded-lg bg-crisis-blue px-2 py-0.5 text-xs font-bold text-primary">
+                    {status}
+                  </span>
+                )}
+                <Icon name="arrow_forward" className="text-on-surface-variant" />
+              </span>
             </Card>
           </Link>
         </section>

@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppShell } from "@/components/app/app-shell";
-import { BackLink } from "@/components/app/back-link";
 import { Icon } from "@/components/app/icon";
 import { EmptyState, ScreenTitle, Skeleton } from "@/components/app/ui";
 import { useIsAdmin } from "@/hooks/use-is-admin";
@@ -16,14 +15,14 @@ function Admin() {
 
   if (isAdmin.isLoading) {
     return (
-      <AppShell title="Admin">
+      <AppShell title="Admin" backTo={{ to: "/settings" }}>
         <Skeleton className="h-40" />
       </AppShell>
     );
   }
   if (!isAdmin.data) {
     return (
-      <AppShell title="Admin">
+      <AppShell title="Admin" backTo={{ to: "/settings" }}>
         <EmptyState
           icon="lock"
           title="Admins only"
@@ -34,9 +33,8 @@ function Admin() {
   }
 
   return (
-    <AppShell title="Admin">
+    <AppShell title="Admin" backTo={{ to: "/settings" }}>
       <div className="space-y-stack-md">
-        <BackLink to="/settings" label="Settings" />
         <ScreenTitle title="Admin" subtitle="Tools for the people who run Candlelit Word." />
 
         <div className="flex flex-wrap gap-2">

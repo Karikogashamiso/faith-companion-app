@@ -1,6 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { clearOfflineAudio } from "./audio-offline";
+import { signOutOfStore } from "./native-iap";
 import { clearPlanDayProgress } from "./plan-day-progress";
 import { clearReadingPosition } from "./reading-position";
 import { clearRecentSearches } from "./recent-searches";
@@ -31,8 +32,7 @@ export async function signOut(queryClient: QueryClient): Promise<void> {
       if (localError) console.error("[sign-out] local sign-out failed", localError);
     }
 
-    // Hook point for native purchases: log the store SDK out here so it is not
-    // left bound to this user.
+    await signOutOfStore();
   } finally {
     await clearUserLocalData(queryClient);
   }

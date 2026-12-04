@@ -3,7 +3,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/app/app-shell";
-import { BackLink } from "@/components/app/back-link";
 import { Icon } from "@/components/app/icon";
 import { Button, Card, Chip, EmptyState, ScreenTitle, Skeleton } from "@/components/app/ui";
 import {
@@ -69,14 +68,14 @@ function ReportsAdmin() {
 
   if (isAdmin.isLoading) {
     return (
-      <AppShell title="Reports">
+      <AppShell title="Reports" backTo={{ to: "/admin" }}>
         <Skeleton className="h-40" />
       </AppShell>
     );
   }
   if (!isAdmin.data) {
     return (
-      <AppShell title="Reports">
+      <AppShell title="Reports" backTo={{ to: "/admin" }}>
         <EmptyState
           icon="lock"
           title="Admins only"
@@ -87,9 +86,8 @@ function ReportsAdmin() {
   }
 
   return (
-    <AppShell title="Reports">
+    <AppShell title="Reports" backTo={{ to: "/admin" }}>
       <div className="space-y-stack-md">
-        <BackLink to="/admin" label="Admin" />
         <ScreenTitle
           title="Reported content"
           subtitle="Items with open reports, most reported first. Remove hides an item for everyone; Keep closes its reports."

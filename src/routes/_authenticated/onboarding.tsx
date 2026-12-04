@@ -7,10 +7,9 @@ import type { Database } from "@/integrations/supabase/types";
 import { Icon } from "@/components/app/icon";
 import { Button } from "@/components/app/ui";
 import { AI_ON_MEANS, aiEnabledPatch, canLeaveAiStep, type AiChoice } from "@/lib/ai-consent";
-import { isNativePlatform, nativePlatform } from "@/lib/native";
+import { nativePlatform } from "@/lib/native";
 import { laterSignInHint } from "@/lib/auth/messages";
 import { signInProviders } from "@/lib/auth/native-sign-in";
-import { getLocalizedPricing, TRIAL_DAYS } from "@/lib/pricing";
 import {
   ONBOARDING_STEPS,
   onboardingBackButtonGoesBack,
@@ -18,6 +17,8 @@ import {
   onboardingResumeStep,
 } from "@/lib/onboarding";
 import { useBackButton } from "@/hooks/use-back-button";
+import { useStorePlans } from "@/hooks/use-store-plans";
+import { CompanionPurchase, type PurchaseStore } from "@/components/app/companion-purchase";
 import { setUpDailyReminder } from "@/lib/native-reminders";
 import { OFFERED_TRADITIONS, TRADITION_LABELS, type Tradition } from "@/lib/traditions";
 
@@ -102,6 +103,8 @@ function Onboarding() {
   const [aiChoice, setAiChoice] = useState<AiChoice>(null);
   const [joinCode, setJoinCode] = useState("");
   const [saving, setSaving] = useState(false);
+  const store = useStorePlans();
+  const [purchaseBusy, setPurchaseBusy] = useState(false);
   const [variantScreen1, setVariantScreen1] = useState<Variant>("A");
   const [variantScreen10, setVariantScreen10] = useState<Variant>("A");
   const screen1ViewedRef = useRef(false);
@@ -221,11 +224,14 @@ function Onboarding() {
     setStep((s) => Math.max(1, s - 1));
   }
   // Android back goes to the screen before, also from the offer, which has no arrow; on
-  // the first screen it leaves the app. Ignored while the end of onboarding is saved.
+  // the first screen it leaves the app. Ignored while the end of onboarding is saved or a purchase runs.
   useBackButton(() => {
-    if (!saving) back();
+    if (!saving && !purchaseBusy) back();
   }, onboardingBackButtonGoesBack(step));
-  async function finish(toCompanion: boolean) {
+  async function finish(
+    toCompanion: boolean,
+    { to, via }: { to?: "/home" | "/companion"; via?: "purchase" | "restore" } = {},
+  ) {
     setSaving(true);
     try {
       await persist();
@@ -236,14 +242,14 @@ function Onboarding() {
       void track(
         toCompanion ? "paywall_start_companion" : "paywall_continue_free",
         { variant_screen1: variantScreen1, variant_screen10: variantScreen10 },
-        { goal, from_step: step },
+        { goal, from_step: step, ...(via ? { via } : {}) },
       );
     } catch (e) {
       // Best-effort: don't trap the user on the paywall if a write fails.
       console.error("[onboarding] saving the end of onboarding failed", e);
     } finally {
       setSaving(false);
-      navigate({ to: toCompanion ? "/companion" : "/home" });
+      navigate({ to: to ?? (toCompanion ? "/companion" : "/home") });
     }
   }
 
@@ -510,8 +516,11 @@ function Onboarding() {
             variant={variantScreen10}
             name={name}
             goal={goal}
-            saving={saving}
-            onStartCompanion={() => finish(true)}
+            store={store}
+            saving={saving || purchaseBusy}
+            onBusyChange={setPurchaseBusy}
+            onSeePlans={() => finish(true)}
+            onActive={(via) => finish(true, { to: "/home", via })}
             onContinueFree={() => finish(false)}
           />
         )}
@@ -708,20 +717,27 @@ function PaywallScreen({
   variant,
   name,
   goal,
+  store,
   saving,
-  onStartCompanion,
+  onBusyChange,
+  onSeePlans,
+  onActive,
   onContinueFree,
 }: {
   variant: Variant;
   name: string;
   goal: string | null;
+  store: PurchaseStore;
   saving: boolean;
-  onStartCompanion: () => void;
+  onBusyChange: (busy: boolean) => void;
+  onSeePlans: () => void;
+  onActive: (via: "purchase" | "restore") => Promise<void>;
   onContinueFree: () => void;
 }) {
   const phrase = goal ? (GOAL_PHRASE[goal] ?? "go deeper") : "go deeper";
   const greeting = name ? `${name}, ` : "";
-  const pricing = getLocalizedPricing();
+  // Only the store knows whether this person can still get the trial.
+  const trialDays = store.plans.status === "ready" ? store.plans.yearly.trialDays : null;
 
   const headline =
     variant === "A"
@@ -731,14 +747,7 @@ function PaywallScreen({
   const subtitle =
     variant === "A"
       ? "Outcomes, not features. Pick what fits — or stay on the free plan."
-      : `Try Companion free for ${TRIAL_DAYS} days. Bible reading, search, and community stay free, forever.`;
-
-  // In a browser nothing can be bought; the button opens the Companion screen, which says where to get it.
-  const ctaLabel = !isNativePlatform()
-    ? "See Companion plans"
-    : variant === "A"
-      ? "Start my plan"
-      : `Start ${TRIAL_DAYS}-day free trial`;
+      : `${trialDays ? `Try Companion free for ${trialDays} days. ` : ""}Bible reading, search, and community stay free, forever.`;
 
   return (
     <div className="flex flex-1 flex-col">
@@ -750,42 +759,21 @@ function PaywallScreen({
         <p className="text-on-surface-variant">{subtitle}</p>
       </div>
 
-      <div className="space-y-3">
-        <div className="rounded-xl border-2 border-primary bg-card p-5">
-          <div className="flex items-baseline justify-between">
-            <p className="font-semibold text-primary">Yearly · recommended</p>
-            <span className="rounded-lg bg-crisis-blue px-2 py-0.5 text-xs font-bold text-primary">
-              {TRIAL_DAYS}-day free trial
-            </span>
-          </div>
-          <p className="mt-1 font-serif text-3xl text-primary">{pricing.yearly} / year</p>
-          <p className="text-xs text-on-surface-variant">
-            ≈ {pricing.yearlyPerMonth} / month · best value
-          </p>
-        </div>
-        <div className="rounded-xl border border-divider-soft bg-card p-5">
-          <div className="flex items-baseline justify-between">
-            <p className="font-semibold text-primary">Monthly</p>
-            <span className="rounded-lg bg-crisis-blue px-2 py-0.5 text-xs font-bold text-primary">
-              {TRIAL_DAYS}-day free trial
-            </span>
-          </div>
-          <p className="mt-1 font-serif text-3xl text-primary">{pricing.monthly} / month</p>
-        </div>
-      </div>
-
-      <button
-        onClick={onStartCompanion}
-        disabled={saving}
-        className="mt-6 h-14 w-full rounded-lg bg-primary text-sm font-semibold uppercase tracking-wide text-on-primary transition-colors hover:bg-navy-deep disabled:opacity-40"
-      >
-        {saving ? "One moment…" : ctaLabel}
-      </button>
-
-      <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-on-surface-variant">
-        <Icon name="lock_open" className="text-sm text-wood-warm" />
-        Cancel anytime · The Bible &amp; community are always free.
-      </p>
+      <CompanionPurchase
+        store={store}
+        onActive={onActive}
+        onBusyChange={onBusyChange}
+        offAction={
+          // Nothing can be bought here; the Companion screen says where to get it.
+          <button
+            onClick={onSeePlans}
+            disabled={saving}
+            className="h-14 w-full rounded-lg bg-primary text-sm font-semibold uppercase tracking-wide text-on-primary transition-colors hover:bg-navy-deep disabled:opacity-40"
+          >
+            {saving ? "One moment…" : "See Companion plans"}
+          </button>
+        }
+      />
 
       {/* Free path: ALWAYS visible & tappable. No interstitial nag. */}
       <Button

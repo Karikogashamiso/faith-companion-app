@@ -117,13 +117,13 @@ function RequestDetail() {
 
   if (!loaded)
     return (
-      <AppShell title="Prayer">
+      <AppShell title="Prayer" backTo={{ to: "/groups/$groupId", params: { groupId } }}>
         <p className="text-sm text-on-surface-variant">Loading…</p>
       </AppShell>
     );
   if (!req)
     return (
-      <AppShell title="Prayer">
+      <AppShell title="Prayer" backTo={{ to: "/groups/$groupId", params: { groupId } }}>
         <EmptyState
           icon="search_off"
           title="Prayer not available"
@@ -144,17 +144,8 @@ function RequestDetail() {
   const isAuthor = me === req.author_id;
 
   return (
-    <AppShell title="Prayer">
+    <AppShell title="Prayer" backTo={{ to: "/groups/$groupId", params: { groupId } }}>
       <div className="space-y-stack-md">
-        <Link
-          to="/groups/$groupId"
-          params={{ groupId }}
-          className="inline-flex items-center gap-1 text-sm text-on-surface-variant hover:text-primary"
-        >
-          <Icon name="arrow_back" className="text-base" />
-          Back to group
-        </Link>
-
         <article className="space-y-3 rounded-xl border border-divider-soft bg-card p-5">
           <div className="flex items-center gap-2 text-xs text-on-surface-variant">
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-secondary-container text-xs font-bold text-on-secondary-container">

@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
@@ -122,14 +122,14 @@ function AudioAdmin() {
 
   if (isAdmin.isLoading) {
     return (
-      <AppShell title="Audio admin">
+      <AppShell title="Audio admin" backTo={{ to: "/admin" }}>
         <Skeleton className="h-40" />
       </AppShell>
     );
   }
   if (!isAdmin.data) {
     return (
-      <AppShell title="Audio admin">
+      <AppShell title="Audio admin" backTo={{ to: "/admin" }}>
         <EmptyState
           icon="lock"
           title="Admins only"
@@ -140,15 +140,9 @@ function AudioAdmin() {
   }
 
   return (
-    <AppShell title="Audio admin">
+    <AppShell title="Audio admin" backTo={{ to: "/admin" }}>
       <div className="space-y-stack-md">
         <ScreenTitle title="Audio library" subtitle="Add tracks and upload audio files." />
-        <Link
-          to="/admin"
-          className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
-        >
-          <Icon name="arrow_back" className="text-base" /> Back to analytics
-        </Link>
 
         {/* New track */}
         <Card className="space-y-3">

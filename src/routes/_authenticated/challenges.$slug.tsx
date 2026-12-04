@@ -106,14 +106,14 @@ function ChallengeDetail() {
 
   if (q.isLoading) {
     return (
-      <AppShell title="Challenge">
+      <AppShell title="Challenge" backTo={{ to: "/challenges" }}>
         <Skeleton className="h-48" />
       </AppShell>
     );
   }
   if (!q.data) {
     return (
-      <AppShell title="Challenge">
+      <AppShell title="Challenge" backTo={{ to: "/challenges" }}>
         <EmptyState icon="flag" title="Challenge not found" description="It may have ended." />
         <div className="mt-4 text-center">
           <Link to="/challenges" className="text-sm font-semibold text-primary hover:underline">
@@ -129,15 +129,8 @@ function ChallengeDetail() {
   const today = days.find((d) => d.day_number === prog.currentDay);
 
   return (
-    <AppShell title={challenge.title}>
+    <AppShell title={challenge.title} backTo={{ to: "/challenges" }}>
       <div className="space-y-stack-md">
-        <Link
-          to="/challenges"
-          className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
-        >
-          <Icon name="arrow_back" className="text-base" /> Challenges
-        </Link>
-
         <header className="space-y-2 text-center">
           <h1 className="font-serif text-3xl text-primary">{challenge.title}</h1>
           {challenge.subtitle && <p className="text-on-surface-variant">{challenge.subtitle}</p>}
