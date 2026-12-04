@@ -68,12 +68,13 @@ create-account screen.
   button's height"), Apple's left-aligned black logo, large size, at the full 44px height.
   White on the dark themes; white with a black outline on the light theme.
 - Google: light theme colours, Google Sans Medium. Google's 40px design (14/20 text, 20px "G",
-  padding 12 / 10 / 12) is scaled as a whole by 1.3: 18.2px text on a 26px line, 26px "G",
-  padding 15.6 / 13 / 15.6. Google: "You can scale the button as needed for different devices and
+  padding 12 / 10 / 12) is scaled as a whole by 1.36: 19px text on a 27px line, 27px "G",
+  padding 16.3 / 13.6 / 16.3. Google: "You can scale the button as needed for different devices and
   screen sizes, but you must preserve the aspect ratio so that the Google logo is not stretched."
 - Why these numbers: Google Sans has lower, lighter letters than Apple's system font, so at
-  1.3 (title 163px wide vs Apple's 154px) the two titles read as the same size, and the 26px
-  "G" sits next to Apple's large logo (about 24pt); the pair has "similar visual weight"
+  1.36 (title about 171px wide vs Apple's 154px) the two titles read as the same size on a
+  phone (at 1.3 Google's still looked smaller on a real iPhone), and the 27px "G" sits next
+  to Apple's large logo (about 24pt); the pair has "similar visual weight"
   (Google) and Apple's button is "no smaller than other sign-in buttons" (Apple); Apple offers
   logo sizes "so you can match logo sizes in all the sign-up buttons you display".
 

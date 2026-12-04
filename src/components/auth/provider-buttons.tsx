@@ -24,8 +24,8 @@ const VERB: Record<ProviderButtonsMode, string> = { signin: "Sign in", signup: "
 /** 44px: Apple's minimum touch target; both vendors allow scaling the height. */
 const HEIGHT = 44;
 
-/** Google's content scale: 18.2px title, 26px "G", next to Apple's 19px title and large logo. */
-const GOOGLE_SCALE = 1.3;
+/** Google's content scale: 19px title, 27px "G", next to Apple's 19px title and large logo. */
+const GOOGLE_SCALE = 1.36;
 const g = (px: number) => px * GOOGLE_SCALE;
 
 // No hover tint or disabled fade: neither vendor allows other colours. The focus
