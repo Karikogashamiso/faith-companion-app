@@ -12,6 +12,7 @@ import {
   EmptyState,
   ScreenTitle,
   SectionHeader,
+  Sheet,
   Skeleton,
   Textarea,
 } from "@/components/app/ui";
@@ -41,6 +42,8 @@ function Prayers() {
     setAnsweringId(null);
     setAnswerNote("");
   }, answeringId !== null);
+  const [removingId, setRemovingId] = useState<string | null>(null);
+  useBackButton(() => setRemovingId(null), removingId !== null);
   const key = ["personal-prayers", user.id];
 
   const q = useQuery({
@@ -180,22 +183,25 @@ function Prayers() {
                           </div>
                         ) : (
                           <div className="flex items-center gap-4 border-t border-divider-soft pt-3 text-sm">
-                            <button
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              leftIcon="check_circle"
                               onClick={() => {
                                 setAnsweringId(p.id);
                                 setAnswerNote("");
                               }}
-                              className="flex items-center gap-1.5 font-semibold text-primary transition-gentle hover:text-wood-warm"
                             >
-                              <Icon name="check_circle" className="text-base" />
                               Mark answered
-                            </button>
-                            <button
-                              onClick={() => remove.mutate(p.id)}
-                              className="ml-auto text-on-surface-variant hover:text-destructive"
+                            </Button>
+                            <Button
+                              variant="destructive"
+                              size="sm"
+                              className="ml-auto"
+                              onClick={() => setRemovingId(p.id)}
                             >
                               Remove
-                            </button>
+                            </Button>
                           </div>
                         )}
                       </Card>
@@ -229,6 +235,34 @@ function Prayers() {
           </>
         )}
       </div>
+
+      <Sheet
+        open={removingId !== null}
+        onClose={() => setRemovingId(null)}
+        title="Remove this prayer?"
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-on-surface-variant">
+            It will be deleted from your list. This cannot be undone.
+          </p>
+          <div className="flex gap-2">
+            <Button variant="secondary" block onClick={() => setRemovingId(null)}>
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              block
+              loading={remove.isPending}
+              onClick={() => {
+                if (removingId === null) return;
+                remove.mutate(removingId, { onSettled: () => setRemovingId(null) });
+              }}
+            >
+              Remove
+            </Button>
+          </div>
+        </div>
+      </Sheet>
     </AppShell>
   );
 }
