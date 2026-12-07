@@ -103,6 +103,8 @@ npx cap open ios       # opens Xcode → run on a device/simulator
 npx cap open android   # opens Android Studio
 ```
 
+Signed Android release bundles: `docs/ANDROID_SIGNING.md`.
+
 Sandbox purchases grant nothing on a project unless the function secret
 `REVENUECAT_ALLOW_SANDBOX` is `true` (see the functions README). With it on, test a
 sandbox purchase and confirm a `SANDBOX/...` row appears in `entitlement_grants` and
@@ -138,3 +140,4 @@ as in-app notifications.
 - Subscription metadata, screenshots, and review notes (give reviewers a test
   account; mention AI study is citation-locked).
 - iOS: enable In-App Purchase capability; Android: upload to a testing track first.
+- Android: sign the bundle with the upload key and check its SHA-1 (`docs/ANDROID_SIGNING.md`).
