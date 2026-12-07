@@ -102,7 +102,7 @@ function Profile() {
         <Card tone="ink" padding="lg">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-on-primary-container">
+              <p className="text-xs font-semibold uppercase tracking-widest text-on-primary/90">
                 Level {lvl.level}
               </p>
               <p className="font-serif text-3xl">{lvl.rank}</p>
@@ -118,7 +118,7 @@ function Profile() {
                 style={{ width: `${Math.round(lvl.progress * 100)}%` }}
               />
             </div>
-            <p className="mt-1.5 text-xs text-on-primary-container">
+            <p className="mt-1.5 text-xs text-on-primary/90">
               {lvl.intoLevel} / {lvl.forLevel} XP to Level {lvl.level + 1} · {xp} total
             </p>
           </div>

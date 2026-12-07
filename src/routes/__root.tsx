@@ -14,7 +14,7 @@ import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/sonner";
 import { NativeShell } from "@/components/app/native-shell";
 import { useScrollReturn } from "@/hooks/use-scroll-return";
-import { themeInitScript } from "@/lib/theme";
+import { applyTheme, getStoredTheme, themeInitScript } from "@/lib/theme";
 import { isNativeBuild, isNativePlatform } from "@/lib/native";
 
 function NotFoundComponent() {
@@ -125,7 +125,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <script
           // Render-blocking: applies saved theme before paint (no FOUC).
@@ -144,6 +144,9 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   useScrollReturn();
+
+  // The head script painted the stored theme; this also follows the phone under System.
+  useEffect(() => applyTheme(getStoredTheme()), []);
 
   // Register the service worker (offline support for the app shell and static assets).
   useEffect(() => {

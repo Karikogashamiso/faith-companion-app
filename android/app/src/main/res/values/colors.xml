@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The dark page colour, same as the splash. Shows behind the system bars when the
-         WebView is too old for Capacitor to draw the page under them (WebView < 140). -->
+    <!-- Behind the splash images; the dark value is in values-night. -->
+    <color name="splash_background">#f7ecd7</color>
+    <!-- The book of the Android 12+ splash icon (drawable/splash_icon.xml). -->
+    <color name="splash_book">#a9741f</color>
+    <!-- The dark page colour in both phone modes. Shows behind the system bars when the
+         WebView is too old for Capacitor to draw the page under them (WebView < 140); the
+         app then keeps light bar icons whatever its theme (native-shell.tsx). -->
     <color name="app_window_background">#171307</color>
 </resources>

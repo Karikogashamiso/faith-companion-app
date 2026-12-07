@@ -11,9 +11,9 @@ const config: CapacitorConfig = {
   },
   plugins: {
     SplashScreen: {
-      // Hidden by the app once the first screen has rendered (src/lib/native-shell.ts).
+      // Hidden by the app once the first screen has rendered (src/components/app/native-shell.tsx).
+      // No background colour: the images fill the screen and come in light and dark.
       launchAutoHide: false,
-      backgroundColor: "#171307",
       showSpinner: false,
     },
     // The web view ends above the keyboard: on iOS SwiftUI sizes it (ios/App/App/App.swift),
@@ -23,8 +23,9 @@ const config: CapacitorConfig = {
     },
     SystemBars: {
       initialViewportFitValueHint: "cover",
-      // Light bar icons from the start: the splash and most themes are dark.
-      style: "DARK",
+      // Bar icons follow the phone's mode, like the splash; the app sets them per theme
+      // once it loads.
+      style: "DEFAULT",
     },
     // Only the providers the apps offer go into the native builds (the plugin's sync hook
     // leaves the others' SDKs out). Apple is used on iOS only; Android has no Apple button.
