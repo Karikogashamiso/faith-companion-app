@@ -1,0 +1,54 @@
+// Signs release builds with the upload key when android/keystore.properties exists (docs/ANDROID_SIGNING.md).
+def propertiesFile = rootProject.file('keystore.properties')
+if (!propertiesFile.exists()) {
+    return
+}
+
+def properties = new Properties()
+propertiesFile.withInputStream { properties.load(it) }
+def storeFilePath = properties.getProperty('storeFile')
+def alias = properties.getProperty('keyAlias')
+def storePasswordEnv = 'CANDLELIT_UPLOAD_STORE_PASSWORD'
+def keyPasswordEnv = 'CANDLELIT_UPLOAD_KEY_PASSWORD'
+
+android {
+    signingConfigs {
+        release {
+            if (storeFilePath) {
+                storeFile = rootProject.file(storeFilePath)
+            }
+            storePassword = System.getenv(storePasswordEnv)
+            keyAlias = alias
+            keyPassword = System.getenv(keyPasswordEnv)
+        }
+    }
+    buildTypes.release.signingConfig = signingConfigs.release
+}
+
+def missing = []
+if (!storeFilePath) {
+    missing << 'storeFile in keystore.properties'
+} else if (!rootProject.file(storeFilePath).isFile()) {
+    missing << "the keystore file ${storeFilePath}"
+}
+if (!alias) {
+    missing << 'keyAlias in keystore.properties'
+}
+[storePasswordEnv, keyPasswordEnv].each {
+    if (!System.getenv(it)) {
+        missing << "the environment variable ${it}"
+    }
+}
+
+// Fails only release builds, so debug builds and IDE sync keep working with an incomplete setup.
+if (missing) {
+    def message = "Release signing is not set up: missing ${missing.join(', ')}. See docs/ANDROID_SIGNING.md."
+    def check = tasks.register('checkReleaseSigning') {
+        doLast {
+            throw new GradleException(message)
+        }
+    }
+    tasks.named { it == 'preReleaseBuild' }.configureEach {
+        dependsOn check
+    }
+}

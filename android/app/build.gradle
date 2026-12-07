@@ -42,6 +42,7 @@ dependencies {
 }
 
 apply from: 'capacitor.build.gradle'
+apply from: 'release-signing.gradle'
 
 try {
     def servicesJSON = file('google-services.json')
