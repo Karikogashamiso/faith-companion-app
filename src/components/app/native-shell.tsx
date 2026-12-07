@@ -66,17 +66,16 @@ export function NativeShell() {
         SplashScreen.hide({ fadeOutDuration: 200 }).catch((err) =>
           console.error("[native] splash hide failed", err),
         );
-      const fallback = setTimeout(() => {
-        console.error("[native] first screen not ready; hiding the splash anyway");
-        void hideSplash();
-      }, SPLASH_FALLBACK_MS);
-      // Only the candlelit theme has a light page; the others are dark, and so are the
-      // bars on Android when the page does not reach under them.
+      // Dark icons over the light palettes; the bars stay dark on Android when the page
+      // does not reach under them. Set only as the splash goes: until then the bar icons
+      // follow the phone's mode, like the splash itself.
       const { StatusBar, Style } = await import("@capacitor/status-bar");
       const { SystemBars, SystemBarsStyle, SystemBarType } = await import("@capacitor/core");
       const applyStatusBar = () => {
+        const palette = document.documentElement.classList;
         const light =
-          document.documentElement.classList.contains("theme-candlelit") && pageUnderStatusBar();
+          (palette.contains("theme-light") || palette.contains("theme-candlelit")) &&
+          pageUnderStatusBar();
         StatusBar.setStyle({ style: light ? Style.Light : Style.Dark }).catch((err) =>
           console.error("[native] status bar style failed", err),
         );
@@ -86,8 +85,11 @@ export function NativeShell() {
           bar: SystemBarType.NavigationBar,
         }).catch((err) => console.error("[native] navigation bar style failed", err));
       };
-      applyStatusBar();
-
+      const fallback = setTimeout(() => {
+        console.error("[native] first screen not ready; hiding the splash anyway");
+        applyStatusBar();
+        void hideSplash();
+      }, SPLASH_FALLBACK_MS);
       void routerSettled(router).then(() => {
         clearTimeout(fallback);
         // The bar insets have reached the page by now.

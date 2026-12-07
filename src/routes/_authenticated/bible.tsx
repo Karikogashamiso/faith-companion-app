@@ -20,7 +20,7 @@ import {
   type LineSpacing,
   type Density,
 } from "@/lib/reader-prefs";
-import { getStoredTheme, setTheme, type Theme } from "@/lib/theme";
+import { DEFAULT_THEME, getStoredTheme, setTheme, type Theme } from "@/lib/theme";
 import { isNativePlatform } from "@/lib/native";
 import { shareText } from "@/lib/native-share";
 import { getCachedChapter, putCachedChapter } from "@/lib/chapter-cache";
@@ -120,7 +120,7 @@ export const Route = createFileRoute("/_authenticated/bible")({
       {
         name: "description",
         content:
-          "Read the Bible in 8 translations with parallel compare, highlights, and study tools — designed like an illuminated manuscript.",
+          "Read the Bible in many translations with parallel compare, highlights, and study tools — designed like an illuminated manuscript.",
       },
     ],
   }),
@@ -155,7 +155,7 @@ function Bible() {
   const [lineSpacing, setLineSpacing] = useState<LineSpacing>("relaxed");
   const [density, setDensity] = useState<Density>("comfortable");
   const [animations, setAnimations] = useState<boolean>(true);
-  const [theme, setThemeState] = useState<Theme>("system");
+  const [theme, setThemeState] = useState<Theme>(DEFAULT_THEME);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [libraryOpen, setLibraryOpen] = useState(false); // mobile drawer
   const [versionMenuOpen, setVersionMenuOpen] = useState(false);

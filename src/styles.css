@@ -25,7 +25,7 @@
  *
  * Token layers:
  *   @theme inline  → maps CSS vars to Tailwind utilities (bg-*, text-*, …)
- *   :root          → light values        .dark → dusk values
+ *   :root → warm midnight   .dark → dusk   .theme-light, .theme-candlelit → light
  * ============================================================================
  */
 
@@ -71,15 +71,15 @@
   --spacing-margin-mobile: 20px;
   --spacing-margin-desktop: 64px;
 
-  /* ---- Elevation: deep, candle-warmed shadows for the midnight palette --- */
-  --shadow-2xs: 0 1px 2px rgba(4, 6, 16, 0.3);
-  --shadow-xs: 0 1px 2px rgba(4, 6, 16, 0.35);
-  --shadow-sm: 0 1px 2px rgba(4, 6, 16, 0.35), 0 1px 3px rgba(4, 6, 16, 0.3);
-  --shadow: 0 2px 8px rgba(4, 6, 16, 0.4);
-  --shadow-md: 0 6px 18px rgba(2, 4, 12, 0.45);
-  --shadow-lg: 0 14px 40px rgba(2, 4, 12, 0.55);
-  --shadow-xl: 0 24px 60px rgba(2, 4, 12, 0.65);
-  --shadow-2xl: 0 36px 80px rgba(0, 2, 8, 0.75);
+  /* ---- Elevation: per palette, values in --elevation-* below ------------ */
+  --shadow-2xs: var(--elevation-2xs);
+  --shadow-xs: var(--elevation-xs);
+  --shadow-sm: var(--elevation-sm);
+  --shadow: var(--elevation);
+  --shadow-md: var(--elevation-md);
+  --shadow-lg: var(--elevation-lg);
+  --shadow-xl: var(--elevation-xl);
+  --shadow-2xl: var(--elevation-2xl);
 
   /* ---- Motion: slow, gentle ease-out ------------------------------------- */
   --ease-gentle: cubic-bezier(0.22, 1, 0.36, 1);
@@ -152,6 +152,31 @@
   --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
+}
+
+/* Deep, candle-warmed shadows for the midnight palettes. */
+:root {
+  --elevation-2xs: 0 1px 2px rgba(4, 6, 16, 0.3);
+  --elevation-xs: 0 1px 2px rgba(4, 6, 16, 0.35);
+  --elevation-sm: 0 1px 2px rgba(4, 6, 16, 0.35), 0 1px 3px rgba(4, 6, 16, 0.3);
+  --elevation: 0 2px 8px rgba(4, 6, 16, 0.4);
+  --elevation-md: 0 6px 18px rgba(2, 4, 12, 0.45);
+  --elevation-lg: 0 14px 40px rgba(2, 4, 12, 0.55);
+  --elevation-xl: 0 24px 60px rgba(2, 4, 12, 0.65);
+  --elevation-2xl: 0 36px 80px rgba(0, 2, 8, 0.75);
+}
+
+/* Soft shadows tinted with the warm ink, for the light palettes. */
+.theme-light,
+.theme-candlelit {
+  --elevation-2xs: 0 1px 2px rgba(74, 50, 8, 0.05);
+  --elevation-xs: 0 1px 2px rgba(74, 50, 8, 0.07);
+  --elevation-sm: 0 1px 2px rgba(74, 50, 8, 0.07), 0 1px 3px rgba(74, 50, 8, 0.05);
+  --elevation: 0 2px 8px rgba(74, 50, 8, 0.08);
+  --elevation-md: 0 6px 18px -4px rgba(74, 50, 8, 0.1);
+  --elevation-lg: 0 14px 40px -8px rgba(74, 50, 8, 0.12);
+  --elevation-xl: 0 24px 60px -12px rgba(74, 50, 8, 0.14);
+  --elevation-2xl: 0 36px 80px -16px rgba(74, 50, 8, 0.18);
 }
 
 /* ============================================================================
@@ -323,7 +348,7 @@
   --secondary-container: #e3d7f0;
   --on-secondary-container: #3f3459;
 
-  --crisis-blue: #4b4b7a;
+  --crisis-blue: #efe8f3;
   --accent-soft: #f2e2c4;
 
   --foreground: #2f2410;
@@ -360,6 +385,91 @@
   --sidebar-accent-foreground: #2f2410;
   --sidebar-border: #ddc9a3;
   --sidebar-ring: #a9741f;
+}
+
+/* ============================================================================
+ * LIGHT — near-white page, warm ink type, the candle gold deepened to read on
+ * white. Based on the original light palette, with gold in place of its navy.
+ * ========================================================================== */
+.theme-light {
+  --primary: #8d6216;
+  --primary-foreground: #ffffff;
+  --navy-deep: #715010;
+  --primary-container: #f5e3b5;
+  --on-primary-container: #4a3208;
+  --on-primary: #ffffff;
+
+  --background: #fdfbf7;
+  --scripture-cream: #fdfbf7;
+  --card: #ffffff;
+  --card-foreground: #211d18;
+  --popover: #ffffff;
+  --popover-foreground: #211d18;
+  --surface-container-lowest: #ffffff;
+  --surface-container-low: #f8f5ef;
+  --surface-container: #f3eee5;
+  --surface-container-high: #ede6da;
+  --surface-container-highest: #e6ddcd;
+  --surface-bright: #ffffff;
+  --surface-variant: #ede6da;
+
+  --wood-warm: #8d6216;
+  --secondary-container: #ebe5f4;
+  --on-secondary-container: #3f3459;
+
+  --crisis-blue: #f4f2fa;
+  --accent-soft: #f7efdf;
+
+  --foreground: #211d18;
+  --on-surface: #211d18;
+  --on-surface-variant: #5c564d;
+  --outline: #776f63;
+  --outline-variant: #cabfae;
+  --divider-soft: #e7ddcd;
+
+  --secondary: #4b4b7a;
+  --secondary-foreground: #ffffff;
+  --muted: #f5f1ea;
+  --muted-foreground: #5c564d;
+  --accent: #f5e3b5;
+  --accent-foreground: #4a3208;
+  --border: #e7ddcd;
+  --input: #cabfae;
+  --ring: #8d6216;
+
+  --destructive: #b3261e;
+  --destructive-foreground: #ffffff;
+
+  --chart-1: #8d6216;
+  --chart-2: #4b4b7a;
+  --chart-3: #7a6237;
+  --chart-4: #c9a84c;
+  --chart-5: #6b5320;
+
+  --sidebar: #f8f5ef;
+  --sidebar-foreground: #211d18;
+  --sidebar-primary: #8d6216;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f3eee5;
+  --sidebar-accent-foreground: #211d18;
+  --sidebar-border: #e7ddcd;
+  --sidebar-ring: #8d6216;
+}
+
+/* Only a whisper of gold at the top, so the page stays close to white. */
+.theme-light body {
+  background-image: radial-gradient(
+    ellipse 80% 50% at 50% -10%,
+    color-mix(in oklab, var(--color-primary) 6%, transparent),
+    transparent 60%
+  );
+}
+
+/* The glass panel is tinted for a dark page; on the light palettes it is a card. */
+.theme-light .glass-card,
+.theme-candlelit .glass-card {
+  background: color-mix(in oklab, var(--color-card) 85%, transparent);
+  border-color: var(--color-border);
 }
 
 /* Warmer candle bloom over the parchment page, and serif type in the reader
@@ -566,6 +676,15 @@
   --hl-edge: 75%;
 }
 
+.theme-light {
+  --hl-yellow: #d8a531;
+  --hl-green: #6f9455;
+  --hl-blue: #5a6ea8;
+  --hl-rose: #b06484;
+  --hl-tint: 28%;
+  --hl-edge: 70%;
+}
+
 .verse-hl {
   background-color: color-mix(in oklab, var(--hl-color) var(--hl-tint), transparent);
   box-shadow: inset 2px 0 0 0 color-mix(in oklab, var(--hl-color) var(--hl-edge), transparent);
@@ -602,7 +721,8 @@
   background-color: var(--color-primary);
   color: var(--color-on-primary);
 }
-.theme-candlelit .note-chip {
+.theme-candlelit .note-chip,
+.theme-light .note-chip {
   background-color: color-mix(in oklab, var(--hl-yellow) 45%, transparent);
   color: #4a3208;
   box-shadow: 0 1px 2px rgba(74, 50, 8, 0.25);
@@ -623,10 +743,16 @@
     0 6px 18px -14px rgba(74, 50, 8, 0.5);
 }
 
+.theme-light .note-callout {
+  border-color: color-mix(in oklab, var(--hl-yellow) 45%, transparent);
+  background-color: #fffaee;
+}
+
 .bookmark-badge {
   color: var(--color-primary);
 }
-.theme-candlelit .bookmark-badge {
+.theme-candlelit .bookmark-badge,
+.theme-light .bookmark-badge {
   color: #8a5a12;
 }
 

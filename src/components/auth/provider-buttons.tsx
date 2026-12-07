@@ -124,9 +124,10 @@ function AppleButton({ title, busy, disabled, onClick }: ButtonProps) {
       className={cn(
         frame,
         "relative bg-white px-[8%] font-medium text-black",
-        // The light theme puts the button on a light page: Apple's "white with outline".
+        // The light themes put the button on a light page: Apple's "white with outline",
+        // in the grey of Google's outline so the two buttons match.
         // Drawn above the content, since the logo file has an opaque background.
-        "[.theme-candlelit_&]:after:pointer-events-none [.theme-candlelit_&]:after:absolute [.theme-candlelit_&]:after:inset-0 [.theme-candlelit_&]:after:rounded-lg [.theme-candlelit_&]:after:shadow-[inset_0_0_0_1px_#000] [.theme-candlelit_&]:after:content-['']",
+        "[:is(.theme-light,.theme-candlelit)_&]:after:pointer-events-none [:is(.theme-light,.theme-candlelit)_&]:after:absolute [:is(.theme-light,.theme-candlelit)_&]:after:inset-0 [:is(.theme-light,.theme-candlelit)_&]:after:rounded-lg [:is(.theme-light,.theme-candlelit)_&]:after:shadow-[inset_0_0_0_1px_#747775] [:is(.theme-light,.theme-candlelit)_&]:after:content-['']",
       )}
     >
       <img src={appleLogo} alt="" style={{ height: HEIGHT }} className="shrink-0" />

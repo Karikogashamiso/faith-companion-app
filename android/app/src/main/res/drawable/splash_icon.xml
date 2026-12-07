@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The book from the splash images, sized for the Android 12+ splash icon: a 288dp canvas
+     whose visible circle is about 192dp across. Lines take the splash background colour. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+    <path
+        android:fillColor="@color/splash_book"
+        android:pathData="M66.00,112.92 L140.53,97.98 L140.53,181.26 L66.00,190.02 Z M147.47,97.98 L222.00,112.92 L222.00,190.02 L147.47,181.26 Z" />
+    <path
+        android:fillColor="@color/splash_background"
+        android:pathData="M77.16,130.57 L129.06,130.57 L129.06,133.29 L77.16,133.29 Z M77.16,142.34 L129.06,142.34 L129.06,145.06 L77.16,145.06 Z M77.16,154.11 L129.06,154.11 L129.06,156.82 L77.16,156.82 Z M158.63,129.06 L210.53,129.06 L210.53,131.78 L158.63,131.78 Z M158.63,140.83 L210.53,140.83 L210.53,143.55 L158.63,143.55 Z M158.63,152.90 L210.53,152.90 L210.53,155.62 L158.63,155.62 Z" />
+</vector>

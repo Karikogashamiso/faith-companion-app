@@ -232,7 +232,7 @@ function Listen() {
                 <p className="font-serif text-lg text-primary-foreground">
                   Unlock the full library
                 </p>
-                <p className="text-sm text-on-primary-container">
+                <p className="text-sm text-on-primary/90">
                   Hundreds of guided prayers, audio Scripture & sleep sessions
                 </p>
               </div>

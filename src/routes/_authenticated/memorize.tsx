@@ -104,7 +104,7 @@ function Memorize() {
           </div>
 
           <Card tone="ink" padding="lg" className="min-h-[40dvh] text-center">
-            <p className="text-xs font-semibold uppercase tracking-widest text-on-primary-container">
+            <p className="text-xs font-semibold uppercase tracking-widest text-on-primary/90">
               {v.verse_ref}
             </p>
             {revealed ? (
@@ -112,7 +112,7 @@ function Memorize() {
                 “{v.verse_text}”
               </p>
             ) : (
-              <p className="mt-10 text-on-primary-container">Recite it from memory, then reveal.</p>
+              <p className="mt-10 text-on-primary/90">Recite it from memory, then reveal.</p>
             )}
           </Card>
 
@@ -165,9 +165,9 @@ function Memorize() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="font-serif text-4xl">{due.length}</p>
-                  <p className="text-sm text-on-primary-container">due to review today</p>
+                  <p className="text-sm text-on-primary/90">due to review today</p>
                 </div>
-                <div className="text-right text-sm text-on-primary-container">
+                <div className="text-right text-sm text-on-primary/90">
                   <p>{mastered} mastered</p>
                   <p>{all.length} total</p>
                 </div>

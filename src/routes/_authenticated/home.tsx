@@ -1022,7 +1022,7 @@ function Home() {
           <Link to="/wall" className="group block">
             <Card tone="ink" interactive className="flex items-center justify-between gap-4">
               <div>
-                <p className="mb-1 text-sm font-semibold text-on-primary-container">
+                <p className="mb-1 text-sm font-semibold text-on-primary/90">
                   You're never praying alone
                 </p>
                 <p className="font-serif text-lg text-primary-foreground">
