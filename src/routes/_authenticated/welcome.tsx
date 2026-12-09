@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { AppShell, SectionHeading } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
 import { useBackButton } from "@/hooks/use-back-button";
+import { startReadingPlan } from "@/hooks/use-active-plans";
 import {
   AI_ON_MEANS,
   aiEnabledPatch,
@@ -27,7 +28,7 @@ import {
  * personal on day one:
  *   1. Pick a tradition   → saved to profiles.tradition
  *   2. Choose AI or not   → saved to profiles.ai_enabled (nothing chosen: unchanged)
- *   3. Start a reading plan → row in user_plan_progress (day 0 marker)
+ *   3. Start a reading plan → row in user_active_plans
  */
 
 export const Route = createFileRoute("/_authenticated/welcome")({
@@ -157,20 +158,19 @@ function WelcomeWizard() {
     setSaving(true);
     try {
       await saveProfile();
+      let planStarted = false;
       if (planId) {
-        // Seed a "day 0" marker so the app treats this plan as the user's
-        // active plan without pretending they've read day 1 yet.
-        await supabase
-          .from("user_plan_progress")
-          .upsert(
-            { user_id: userId, plan_id: planId, day_completed: 0 },
-            { onConflict: "user_id,plan_id,day_completed" },
-          );
+        try {
+          await startReadingPlan(planId);
+          planStarted = true;
+        } catch (err) {
+          console.error("[welcome] starting the plan failed", err);
+          toast.error("Couldn't start the plan", { description: "You can start one from Plans." });
+        }
       }
       await supabase
         .from("profiles")
         .update({
-          active_plan_id: planId as never,
           welcome_progress: {
             step: 2,
             tradition,
@@ -181,7 +181,7 @@ function WelcomeWizard() {
         })
         .eq("id", userId);
       toast.success("You're all set", {
-        description: planId ? "Your first reading is ready on Today." : undefined,
+        description: planStarted ? "Your first reading is ready on Today." : undefined,
       });
       navigate({ to: "/home" });
     } finally {
