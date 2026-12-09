@@ -3,6 +3,19 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useEntitlement } from "@/hooks/use-entitlement";
+import {
+  activePlansQueryKey,
+  startReadingPlan,
+  stopReadingPlan,
+  useActivePlanIds,
+} from "@/hooks/use-active-plans";
+import {
+  ACTIVE_PLAN_LIMIT,
+  canStopPlans,
+  isPlanLimitError,
+  planLimitMessage,
+  startAction,
+} from "@/lib/reading-plans";
 import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
 import {
@@ -48,33 +61,44 @@ function Plans() {
     },
   });
 
-  const activeQuery = useQuery({
-    queryKey: ["active-plan", user.id],
-    queryFn: async (): Promise<string | null> => {
-      const { data, error } = await (supabase as any)
-        .from("profiles")
-        .select("active_plan_id")
-        .eq("id", user.id)
-        .maybeSingle();
-      if (error) throw error;
-      return (data?.active_plan_id as string | null) ?? null;
-    },
-  });
+  const activeQuery = useActivePlanIds(user.id);
+  const activeIds = activeQuery.data ?? [];
+  const canStop = canStopPlans(isCompanion, activeIds.length);
+  const atLimit =
+    startAction({ isActive: false, activeCount: activeIds.length, isCompanion }) === "at_limit";
 
   const start = useMutation({
     mutationFn: async (planId: string) => {
-      const { error } = await (supabase as any)
-        .from("profiles")
-        .update({ active_plan_id: planId })
-        .eq("id", user.id);
-      if (error) throw error;
-      await supabase.rpc("unlock_achievement" as any, { _code: "plan_started" });
+      await startReadingPlan(planId);
+      const { error } = await supabase.rpc("unlock_achievement" as any, { _code: "plan_started" });
+      if (error) console.error("[plans] achievement failed", error);
     },
     onSuccess: async () => {
-      await qc.invalidateQueries({ queryKey: ["active-plan", user.id] });
-      navigate({ to: "/home" });
+      const addedToOthers = activeIds.length > 0 && isCompanion;
+      await qc.invalidateQueries({ queryKey: activePlansQueryKey(user.id) });
+      if (addedToOthers) {
+        toast.success("Plan added", { description: "Its reading is on Today with your others." });
+      } else {
+        navigate({ to: "/home" });
+      }
     },
-    onError: (e) => toast.error("Couldn't start the plan", { description: (e as Error).message }),
+    onError: (e) => {
+      if (isPlanLimitError(e as { message?: string })) {
+        toast.error(planLimitMessage(isCompanion));
+      } else {
+        console.error("[plans] start failed", e);
+        toast.error("Couldn't start the plan", { description: (e as Error).message });
+      }
+    },
+  });
+
+  const stop = useMutation({
+    mutationFn: (planId: string) => stopReadingPlan(user.id, planId),
+    onSuccess: () => qc.invalidateQueries({ queryKey: activePlansQueryKey(user.id) }),
+    onError: (e) => {
+      console.error("[plans] stop failed", e);
+      toast.error("Couldn't stop the plan", { description: (e as Error).message });
+    },
   });
 
   return (
@@ -82,8 +106,19 @@ function Plans() {
       <div className="space-y-stack-md">
         <ScreenTitle
           title="Reading plans"
-          subtitle="Short, daily walks through Scripture. Start one — there's no rush, and you can switch any time."
+          subtitle={
+            isCompanion
+              ? `Short, daily walks through Scripture. Follow up to ${ACTIVE_PLAN_LIMIT.companion} at once — there's no rush.`
+              : "Short, daily walks through Scripture. Start one — there's no rush, and you can switch any time."
+          }
         />
+
+        {atLimit && (
+          <Card tone="sunken" className="flex items-start gap-3">
+            <Icon name="info" className="mt-0.5 text-base text-wood-warm" />
+            <p className="text-sm text-on-surface-variant">{planLimitMessage(isCompanion)}</p>
+          </Card>
+        )}
 
         {plansQuery.isLoading ? (
           <div className="space-y-3">
@@ -105,7 +140,7 @@ function Plans() {
         ) : plansQuery.data && plansQuery.data.length > 0 ? (
           <ul className="space-y-3">
             {plansQuery.data.map((p) => {
-              const isActive = activeQuery.data === p.id;
+              const isActive = activeIds.includes(p.id);
               const locked = p.is_premium && !isCompanion;
               return (
                 <li key={p.id}>
@@ -132,10 +167,22 @@ function Plans() {
 
                     <div className="mt-4 border-t border-divider-soft pt-3">
                       {isActive ? (
-                        <span className="flex items-center gap-1.5 text-sm font-semibold text-primary">
-                          <Icon name="check_circle" filled className="text-base" />
-                          Active plan
-                        </span>
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="flex items-center gap-1.5 text-sm font-semibold text-primary">
+                            <Icon name="check_circle" filled className="text-base" />
+                            Active plan
+                          </span>
+                          {canStop && (
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              loading={stop.isPending && stop.variables === p.id}
+                              onClick={() => stop.mutate(p.id)}
+                            >
+                              Stop
+                            </Button>
+                          )}
+                        </div>
                       ) : locked ? (
                         <Link
                           to="/companion"
@@ -147,10 +194,11 @@ function Plans() {
                       ) : (
                         <Button
                           size="sm"
-                          loading={start.isPending}
+                          disabled={atLimit}
+                          loading={start.isPending && start.variables === p.id}
                           onClick={() => start.mutate(p.id)}
                         >
-                          {start.isPending ? "Starting…" : "Start plan"}
+                          {start.isPending && start.variables === p.id ? "Starting…" : "Start plan"}
                         </Button>
                       )}
                     </div>
