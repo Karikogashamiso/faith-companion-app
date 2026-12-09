@@ -15,9 +15,8 @@ const Input = z
   })
   .strict();
 
-/** What is embedded for a verse: its reference and text. */
-const embeddingInput = (v: { book: string; chapter: number; verse: number; text: string }) =>
-  `${v.book} ${v.chapter}:${v.verse} — ${v.text}`;
+// Only the words: with the reference in the input, "I lost my job" matched the book of Job.
+const embeddingInput = (v: { text: string }) => v.text;
 
 // Admin job: embed the next batch of verses that have no embedding yet. Each call picks
 // up where the last one stopped, so it is safe to re-run; drive it until `done`.
