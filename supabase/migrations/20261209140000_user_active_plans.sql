@@ -1,7 +1,8 @@
 -- The reading plans a person follows, one row per plan. Free accounts follow one at a time;
--- Companion members follow up to private.active_plan_limit. The limit is checked on every
--- insert. Losing Companion deletes nothing: the plans stay, but no new one can be added
--- while the person is over the free limit. profiles.active_plan_id is no longer used.
+-- Companion members follow up to private.active_plan_limit, and only they start Companion
+-- plans. Both are checked on every insert. Losing Companion deletes nothing: the plans stay,
+-- but no new one can be added while the person is over the free limit.
+-- profiles.active_plan_id is no longer used.
 
 CREATE TABLE public.user_active_plans (
   user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
@@ -43,6 +44,11 @@ BEGIN
   -- Someone else's row is left to the insert policy, so the limit never tells about others.
   IF auth.uid() IS NOT NULL AND NEW.user_id IS DISTINCT FROM auth.uid() THEN
     RETURN NEW;
+  END IF;
+  IF NOT private.is_companion(NEW.user_id) AND EXISTS (
+    SELECT 1 FROM public.reading_plans p WHERE p.id = NEW.plan_id AND p.is_premium
+  ) THEN
+    RAISE EXCEPTION 'companion_plan' USING ERRCODE = 'insufficient_privilege';
   END IF;
   -- Serialises a person's concurrent starts so two inserts cannot both pass the count.
   PERFORM pg_advisory_xact_lock(hashtextextended('user_active_plans:' || NEW.user_id::text, 0));
