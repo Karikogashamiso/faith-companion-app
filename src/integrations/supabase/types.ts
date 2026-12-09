@@ -1270,6 +1270,33 @@ export type Database = {
           },
         ];
       };
+      user_active_plans: {
+        Row: {
+          plan_id: string;
+          started_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          plan_id: string;
+          started_at?: string;
+          user_id: string;
+        };
+        Update: {
+          plan_id?: string;
+          started_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "user_active_plans_plan_id_fkey";
+            columns: ["plan_id"];
+            isOneToOne: false;
+            referencedRelation: "reading_plans";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       user_blocks: {
         Row: {
           blocked_id: string;
@@ -1613,6 +1640,7 @@ export type Database = {
         };
         Returns: undefined;
       };
+      start_reading_plan: { Args: { _plan_id: string }; Returns: undefined };
       unblock: { Args: { _block_id: string }; Returns: undefined };
       unlock_achievement: { Args: { _code: string }; Returns: boolean };
       verse_of_the_day: {
