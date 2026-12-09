@@ -8,6 +8,7 @@ import {
   subscriptionLine,
 } from "../src/lib/companion-offer";
 import { AI_DAILY_LIMITS } from "../supabase/functions/_shared/ai-limits.ts";
+import { ACTIVE_PLAN_LIMIT } from "../src/lib/reading-plans";
 
 describe("companionBenefits", () => {
   it("states both daily study numbers from the server's limits", () => {
@@ -18,6 +19,11 @@ describe("companionBenefits", () => {
   it("lists audio only while the Listen screen is on", () => {
     expect(companionBenefits({ listen: false }).some((b) => /audio/i.test(b))).toBe(false);
     expect(companionBenefits({ listen: true }).some((b) => /audio/i.test(b))).toBe(true);
+  });
+  it("states how many plans Companion follows at once", () => {
+    expect(companionBenefits({ listen: false })).toContain(
+      `Follow up to ${ACTIVE_PLAN_LIMIT.companion} reading plans at once, each with its own day`,
+    );
   });
   it("promises nothing that is not built", () => {
     const all = companionBenefits({ listen: true }).join(" ");

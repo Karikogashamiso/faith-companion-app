@@ -1,6 +1,7 @@
 import { AI_DAILY_LIMITS } from "../../supabase/functions/_shared/ai-limits.ts";
 import { FEATURES } from "./features";
 import type { nativePlatform } from "./native";
+import { ACTIVE_PLAN_LIMIT } from "./reading-plans";
 
 type Features = { readonly listen: boolean };
 type Platform = ReturnType<typeof nativePlatform>;
@@ -10,6 +11,7 @@ export function companionBenefits(features: Features = FEATURES): string[] {
   return [
     `${AI_DAILY_LIMITS.ask.companion} AI study questions a day instead of ${AI_DAILY_LIMITS.ask.free}`,
     "The Companion reading plans",
+    `Follow up to ${ACTIVE_PLAN_LIMIT.companion} reading plans at once, each with its own day`,
     ...(features.listen ? ["The full audio library: guided prayer, Scripture and sleep"] : []),
   ];
 }
