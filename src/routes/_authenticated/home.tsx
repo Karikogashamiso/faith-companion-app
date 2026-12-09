@@ -20,6 +20,7 @@ import { offersWelcomeSetUp } from "@/lib/onboarding";
 import { FEATURES } from "@/lib/features";
 import { isAiOn } from "@/lib/ai-consent";
 import { pickableVersionsQuery } from "@/hooks/use-pickable-versions";
+import { fetchTodayPlans, type TodayPlan } from "@/hooks/use-active-plans";
 
 export const Route = createFileRoute("/_authenticated/home")({
   head: () => ({ meta: [{ title: "Today · Candlelit Word" }] }),
@@ -27,29 +28,21 @@ export const Route = createFileRoute("/_authenticated/home")({
 });
 
 type Verse = { id: number; book: string; chapter: number; verse: number; text: string };
-type PlanDay = {
-  id: string;
-  day_number: number;
-  passage_ref: string;
-  reflection_md: string | null;
-  prayer_md: string | null;
-};
 
 function Home() {
   const { user } = Route.useRouteContext();
   const queryClient = useQueryClient();
   const [verse, setVerse] = useState<Verse | null>(null);
   const [shareVerse, setShareVerse] = useState<Verse | null>(null);
-  const [planDay, setPlanDay] = useState<PlanDay | null>(null);
-  const [planTitle, setPlanTitle] = useState<string | null>(null);
+  const [plans, setPlans] = useState<TodayPlan[]>([]);
   const [streak, setStreak] = useState({ current: 0, longest: 0 });
   const [completedToday, setCompletedToday] = useState(false);
-  const [activePlanId, setActivePlanId] = useState<string | null>(null);
-  const [planCurrentDay, setPlanCurrentDay] = useState<number | null>(null);
-  const [planComplete, setPlanComplete] = useState(false);
-  // The active plan is a Companion plan and the server shows its days to subscribers only.
-  const [planLocked, setPlanLocked] = useState(false);
-  const [planDayCount, setPlanDayCount] = useState(0);
+  // The first plan keeps the Day 1 start and resume nudge.
+  const firstPlan = plans[0] ?? null;
+  const activePlanId = firstPlan?.planId ?? null;
+  const planDay = firstPlan?.day ?? null;
+  const planTitle = firstPlan?.title ?? null;
+  const planCurrentDay = firstPlan?.currentDay ?? null;
   const [xp, setXp] = useState(0);
   const season = currentSeason();
   const [resume, setResume] = useState<ReadingPosition | null>(null);
@@ -201,19 +194,25 @@ function Home() {
   }, [user.id]);
 
   async function load() {
-    const [{ data: prof }, { data: onboarding, error: onboardingError }] = await Promise.all([
-      (supabase as any)
-        .from("profiles")
-        .select("default_version_id, active_plan_id, ai_enabled, welcome_progress")
-        .eq("id", user.id)
-        .maybeSingle(),
-      supabase
-        .from("onboarding_answers")
-        .select("completed_at, journey_stage")
-        .eq("user_id", user.id)
-        .maybeSingle(),
-    ]);
+    const [{ data: prof }, { data: onboarding, error: onboardingError }, todayPlans] =
+      await Promise.all([
+        (supabase as any)
+          .from("profiles")
+          .select("default_version_id, ai_enabled, welcome_progress")
+          .eq("id", user.id)
+          .maybeSingle(),
+        supabase
+          .from("onboarding_answers")
+          .select("completed_at, journey_stage")
+          .eq("user_id", user.id)
+          .maybeSingle(),
+        fetchTodayPlans(user.id).catch((err) => {
+          console.error("[home] reading plans failed", err);
+          return [];
+        }),
+      ]);
     if (onboardingError) console.error("[home] reading onboarding answers failed", onboardingError);
+    setPlans(todayPlans);
 
     setAiEnabled(isAiOn(prof?.ai_enabled));
     const wp = (prof?.welcome_progress ?? {}) as {
@@ -224,7 +223,7 @@ function Home() {
     setWelcomeStep(typeof wp.step === "number" ? wp.step : null);
     setOfferWelcome(
       offersWelcomeSetUp({
-        activePlanId: (prof?.active_plan_id as string | null) ?? null,
+        activePlanId: todayPlans[0]?.planId ?? null,
         welcomeCompleted: Boolean(wp.completed_at),
         onboarding: onboarding ?? null,
       }),
@@ -241,52 +240,6 @@ function Home() {
         p_version_id: versionId,
       });
       if (vot && Array.isArray(vot) && vot[0]) setVerse(vot[0] as Verse);
-    }
-
-    // Active reading plan → show the next uncompleted day.
-    const planId = (prof?.active_plan_id as string | null) ?? null;
-    setActivePlanId(planId);
-    setPlanDay(null);
-    setPlanComplete(false);
-    setPlanLocked(false);
-    setPlanCurrentDay(null);
-    if (planId) {
-      const [{ data: plan }, { data: prog }] = await Promise.all([
-        supabase
-          .from("reading_plans")
-          .select("title, day_count, is_premium")
-          .eq("id", planId)
-          .maybeSingle(),
-        supabase
-          .from("user_plan_progress")
-          .select("day_completed")
-          .eq("user_id", user.id)
-          .eq("plan_id", planId)
-          .order("day_completed", { ascending: false })
-          .limit(1),
-      ]);
-      setPlanTitle((plan as { title: string } | null)?.title ?? null);
-      const dayCount = (plan as { day_count: number } | null)?.day_count ?? 0;
-      setPlanDayCount(dayCount);
-      const maxDone = prog && prog[0] ? (prog[0].day_completed as number) : 0;
-      const nextDay = maxDone + 1;
-      if (nextDay <= dayCount) {
-        const { data: pd } = await supabase
-          .from("plan_days")
-          .select("id, day_number, passage_ref, reflection_md, prayer_md")
-          .eq("plan_id", planId)
-          .eq("day_number", nextDay)
-          .maybeSingle();
-        if (!pd && (plan as { is_premium: boolean } | null)?.is_premium) {
-          // No current day, so "mark today" does not advance a plan the user cannot read.
-          setPlanLocked(true);
-        } else {
-          setPlanDay(pd as PlanDay | null);
-          setPlanCurrentDay(nextDay);
-        }
-      } else {
-        setPlanComplete(true);
-      }
     }
 
     const { data: act } = await supabase
@@ -308,35 +261,46 @@ function Home() {
   }
 
   const markingRef = useRef(false);
-  async function markToday() {
+  /** Records today and, when given, the plan's current day. */
+  async function markToday(plan: TodayPlan | null) {
+    const planToMark = plan?.currentDay && !plan.doneToday ? plan : null;
     // Synchronous re-entrancy guard: completedToday only updates after the
     // async load() below, so a fast double-click would otherwise grant XP twice.
-    if (completedToday || markingRef.current) return;
+    if ((completedToday && !planToMark) || markingRef.current) return;
     markingRef.current = true;
     try {
-      const { error: actErr } = await supabase
-        .from("daily_activity")
-        .upsert({ user_id: user.id, activity_date: todayLocalISO(), source: "home" });
-      if (actErr) {
-        toast.error("Couldn't record today", { description: actErr.message });
-        return;
+      let xpGain = 0;
+      if (!completedToday) {
+        const { error: actErr } = await supabase
+          .from("daily_activity")
+          .upsert({ user_id: user.id, activity_date: todayLocalISO(), source: "home" });
+        if (actErr) {
+          toast.error("Couldn't record today", { description: actErr.message });
+          return;
+        }
+        xpGain += DAILY_XP;
       }
 
-      // Advance the active plan by recording the day just completed.
+      // Advance the plan by recording the day just completed.
       let planJustFinished = false;
-      let xpGain = DAILY_XP;
-      if (activePlanId && planCurrentDay) {
-        await supabase.from("user_plan_progress").upsert(
+      if (planToMark?.currentDay) {
+        const { error: planErr } = await supabase.from("user_plan_progress").upsert(
           {
             user_id: user.id,
-            plan_id: activePlanId,
-            day_completed: planCurrentDay,
+            plan_id: planToMark.planId,
+            day_completed: planToMark.currentDay,
           },
           { onConflict: "user_id,plan_id,day_completed" },
         );
-        xpGain += PLAN_DAY_XP;
-        if (planDayCount && planCurrentDay >= planDayCount) planJustFinished = true;
+        if (planErr) {
+          console.error("[home] recording the plan day failed", planErr);
+          toast.error("Couldn't record the plan day", { description: planErr.message });
+        } else {
+          xpGain += PLAN_DAY_XP;
+          if (planToMark.currentDay >= planToMark.dayCount) planJustFinished = true;
+        }
       }
+      if (xpGain === 0) return;
 
       // Recompute the streak including today, then grant rewards server-side.
       const { data: act } = await supabase
@@ -372,6 +336,8 @@ function Home() {
     }
   }
 
+  // With one plan the daily button also advances it, as before several plans existed.
+  const markDaily = () => void markToday(plans.length === 1 ? plans[0] : null);
   const greeting = greetingForNow();
 
   return (
@@ -647,7 +613,7 @@ function Home() {
         {/* Streak-at-risk nudge */}
         {!completedToday && streak.current >= 2 && (
           <button
-            onClick={markToday}
+            onClick={markDaily}
             className="flex w-full items-center gap-3 rounded-xl border border-primary/40 bg-secondary-container/40 p-4 text-left transition-colors hover:border-primary"
           >
             <Icon name="local_fire_department" filled className="text-2xl text-primary" />
@@ -722,7 +688,7 @@ function Home() {
               </div>
             </div>
             <button
-              onClick={markToday}
+              onClick={markDaily}
               disabled={completedToday}
               className="mt-4 w-full py-2.5 bg-primary text-on-primary label-caps rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50"
             >
@@ -888,115 +854,19 @@ function Home() {
         {/* Gilded Divider */}
         <div className="gold-rule w-full" />
 
-        {/* Today's journey (reading plan) */}
+        {/* Today's journey: one block per followed plan */}
         <section id="todays-journey" className="space-y-stack-md scroll-mt-24 outline-none">
           <SectionHeader
             trailing={
               <Link to="/plans" className="text-sm font-semibold text-wood-warm hover:text-primary">
-                {planDay ? `Day ${planDay.day_number}` : "Plans"}
+                {plans.length === 1 && planDay ? `Day ${planDay.day_number}` : "Plans"}
               </Link>
             }
           >
             Today's Journey
           </SectionHeader>
 
-          {planDay ? (
-            <div className="grid grid-cols-1 gap-gutter md:grid-cols-2">
-              <div
-                id="plan-passage"
-                className={`scroll-mt-24 outline-none rounded-lg transition-shadow ${resumeHighlightId === "plan-passage" ? "resume-highlight" : ""}`}
-              >
-                <JourneyCard
-                  icon="menu_book"
-                  eyebrow="The Passage"
-                  title={planDay.passage_ref}
-                  body={planTitle ?? "Today's reading"}
-                />
-              </div>
-              {planDay.reflection_md && (
-                <div
-                  id="plan-reflection"
-                  className={`scroll-mt-24 outline-none rounded-lg transition-shadow ${resumeHighlightId === "plan-reflection" ? "resume-highlight" : ""}`}
-                >
-                  <JourneyCard
-                    icon="psychology"
-                    eyebrow="Reflection"
-                    title="Sit & reflect"
-                    body={planDay.reflection_md}
-                  />
-                </div>
-              )}
-              {planDay.prayer_md && (
-                <div
-                  id="plan-prayer"
-                  className={`scroll-mt-24 outline-none rounded-lg transition-shadow md:col-span-2 ${resumeHighlightId === "plan-prayer" ? "resume-highlight" : ""}`}
-                >
-                  <Card tone="info" className="flex flex-col items-start gap-4">
-                    <div className="flex items-center gap-4">
-                      <IconBadge name="front_hand" filled tone="ink" shape="round" size="lg" />
-                      <div>
-                        <p className="text-sm font-semibold uppercase tracking-wide text-primary">
-                          The Prayer
-                        </p>
-                        <h4 className="font-serif text-xl text-primary">A moment of prayer</h4>
-                      </div>
-                    </div>
-                    <p className="whitespace-pre-wrap font-serif italic leading-relaxed text-on-surface-variant">
-                      {planDay.prayer_md}
-                    </p>
-                  </Card>
-                </div>
-              )}
-            </div>
-          ) : planLocked ? (
-            <Card>
-              <div className="flex items-center gap-3">
-                <IconBadge name="lock" tone="wood" />
-                <p className="font-serif text-lg text-primary">
-                  {planTitle ?? "Your plan"} is a Companion plan
-                </p>
-              </div>
-              <p className="mt-2 text-sm text-on-surface-variant">
-                Its daily readings open with Companion. Your progress is saved: subscribe to pick up
-                where you left off, or start one of the free plans.
-              </p>
-              <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
-                <Link
-                  to="/companion"
-                  className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:text-wood-warm"
-                >
-                  See Companion
-                  <Icon name="arrow_forward" className="text-base" />
-                </Link>
-                <Link
-                  to="/plans"
-                  className="inline-flex items-center gap-1 text-sm font-semibold text-wood-warm hover:text-primary"
-                >
-                  Browse free plans
-                  <Icon name="arrow_forward" className="text-base" />
-                </Link>
-              </div>
-            </Card>
-          ) : planComplete ? (
-            <Card className="text-center">
-              <div className="flex justify-center">
-                <IconBadge name="celebration" filled tone="accent" size="lg" shape="round" />
-              </div>
-              <p className="mt-2 font-serif text-xl text-primary">
-                You finished {planTitle ?? "your plan"}.
-              </p>
-              <p className="mt-1 text-sm text-on-surface-variant">
-                Well done showing up. Ready for the next one?
-              </p>
-              <Link
-                to="/plans"
-                className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:text-wood-warm"
-              >
-                Browse reading plans
-                <Icon name="arrow_forward" className="text-base" />
-              </Link>
-            </Card>
-          ) : (
+          {plans.length === 0 ? (
             <Card>
               <p className="text-on-surface-variant">
                 No active plan yet. A short daily reading is the easiest way to build the habit —
@@ -1010,6 +880,19 @@ function Home() {
                 <Icon name="arrow_forward" className="text-base" />
               </Link>
             </Card>
+          ) : (
+            <div className="space-y-stack-lg">
+              {plans.map((plan, index) => (
+                <PlanJourney
+                  key={plan.planId}
+                  plan={plan}
+                  several={plans.length > 1}
+                  anchored={index === 0}
+                  highlightId={resumeHighlightId}
+                  onMarkDone={() => void markToday(plan)}
+                />
+              ))}
+            </div>
           )}
         </section>
 
@@ -1097,5 +980,141 @@ function JourneyCard({
         <p className="mt-2 line-clamp-2 whitespace-pre-wrap text-on-surface-variant">{body}</p>
       </div>
     </Card>
+  );
+}
+
+function PlanJourney({
+  plan,
+  several,
+  anchored,
+  highlightId,
+  onMarkDone,
+}: {
+  plan: TodayPlan;
+  several: boolean;
+  /** Carries the ids the Day 1 resume nudge scrolls to. */
+  anchored: boolean;
+  highlightId: string | null;
+  onMarkDone: () => void;
+}) {
+  return (
+    <div className="space-y-stack-sm">
+      {several && (
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate font-serif text-lg text-primary">{plan.title}</p>
+            {plan.currentDay && (
+              <p className="text-xs font-semibold uppercase tracking-wide text-wood-warm">
+                Day {plan.currentDay} of {plan.dayCount}
+              </p>
+            )}
+          </div>
+          {plan.currentDay && (
+            <Button
+              size="sm"
+              variant={plan.doneToday ? "ghost" : "primary"}
+              disabled={plan.doneToday}
+              onClick={onMarkDone}
+              className="shrink-0"
+            >
+              {plan.doneToday ? "Done for today" : `Mark Day ${plan.currentDay} done`}
+            </Button>
+          )}
+        </div>
+      )}
+      {plan.day ? (
+        <div className="grid grid-cols-1 gap-gutter md:grid-cols-2">
+          <div
+            id={anchored ? "plan-passage" : undefined}
+            className={`scroll-mt-24 outline-none rounded-lg transition-shadow ${anchored && highlightId === "plan-passage" ? "resume-highlight" : ""}`}
+          >
+            <JourneyCard
+              icon="menu_book"
+              eyebrow="The Passage"
+              title={plan.day.passage_ref}
+              body={plan.title}
+            />
+          </div>
+          {plan.day.reflection_md && (
+            <div
+              id={anchored ? "plan-reflection" : undefined}
+              className={`scroll-mt-24 outline-none rounded-lg transition-shadow ${anchored && highlightId === "plan-reflection" ? "resume-highlight" : ""}`}
+            >
+              <JourneyCard
+                icon="psychology"
+                eyebrow="Reflection"
+                title="Sit & reflect"
+                body={plan.day.reflection_md}
+              />
+            </div>
+          )}
+          {plan.day.prayer_md && (
+            <div
+              id={anchored ? "plan-prayer" : undefined}
+              className={`scroll-mt-24 outline-none rounded-lg transition-shadow md:col-span-2 ${anchored && highlightId === "plan-prayer" ? "resume-highlight" : ""}`}
+            >
+              <Card tone="info" className="flex flex-col items-start gap-4">
+                <div className="flex items-center gap-4">
+                  <IconBadge name="front_hand" filled tone="ink" shape="round" size="lg" />
+                  <div>
+                    <p className="text-sm font-semibold uppercase tracking-wide text-primary">
+                      The Prayer
+                    </p>
+                    <h4 className="font-serif text-xl text-primary">A moment of prayer</h4>
+                  </div>
+                </div>
+                <p className="whitespace-pre-wrap font-serif italic leading-relaxed text-on-surface-variant">
+                  {plan.day.prayer_md}
+                </p>
+              </Card>
+            </div>
+          )}
+        </div>
+      ) : plan.locked ? (
+        <Card>
+          <div className="flex items-center gap-3">
+            <IconBadge name="lock" tone="wood" />
+            <p className="font-serif text-lg text-primary">{plan.title} is a Companion plan</p>
+          </div>
+          <p className="mt-2 text-sm text-on-surface-variant">
+            Its daily readings open with Companion. Your progress is saved: subscribe to pick up
+            where you left off, or start one of the free plans.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+            <Link
+              to="/companion"
+              className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:text-wood-warm"
+            >
+              See Companion
+              <Icon name="arrow_forward" className="text-base" />
+            </Link>
+            <Link
+              to="/plans"
+              className="inline-flex items-center gap-1 text-sm font-semibold text-wood-warm hover:text-primary"
+            >
+              Browse free plans
+              <Icon name="arrow_forward" className="text-base" />
+            </Link>
+          </div>
+        </Card>
+      ) : plan.complete ? (
+        <Card className="text-center">
+          <div className="flex justify-center">
+            <IconBadge name="celebration" filled tone="accent" size="lg" shape="round" />
+          </div>
+          <p className="mt-2 font-serif text-xl text-primary">You finished {plan.title}.</p>
+          <p className="mt-1 text-sm text-on-surface-variant">
+            Well done showing up. Ready for the next one?
+          </p>
+          <Link
+            to="/plans"
+            className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:text-wood-warm"
+          >
+            Browse reading plans
+            <Icon name="arrow_forward" className="text-base" />
+          </Link>
+        </Card>
+      ) : null}
+    </div>
   );
 }
