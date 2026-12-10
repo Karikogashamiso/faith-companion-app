@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { reloadOnReturn } from "@/lib/app-foreground";
+import { deviceOffline, storedSessionUser } from "@/lib/auth/session-user";
+import { loadSavedEntitlement, saveEntitlement } from "@/lib/entitlement-cache";
 import { followAppReturns } from "@/lib/store-return";
 import { AI_DAILY_LIMITS } from "../../supabase/functions/_shared/ai-limits.ts";
 
@@ -18,12 +20,17 @@ export type Entitlement = {
 /** The TanStack Query key of the caller's access, for screens that read it through a query. */
 export const entitlementQueryKey = (userId: string) => ["entitlement", userId] as const;
 
-/** The caller's access, computed on the server from every source (`get_my_entitlement`). */
+/**
+ * The caller's access, computed on the server from every source (`get_my_entitlement`).
+ * Each answer is kept on the device for its user, to be shown while offline.
+ */
 export async function fetchEntitlement(): Promise<Entitlement> {
+  // Read before the call, so the answer is kept for the user it was asked for.
+  const user = await storedSessionUser();
   const { data, error } = await supabase.rpc("get_my_entitlement");
   if (error) throw error;
   const row = Array.isArray(data) ? data[0] : data;
-  return {
+  const entitlement: Entitlement = {
     tier: (row?.tier as Entitlement["tier"] | undefined) ?? "free",
     trial_ends_at: row?.trial_ends_at ?? null,
     expires_at: row?.expires_at ?? null,
@@ -32,6 +39,8 @@ export async function fetchEntitlement(): Promise<Entitlement> {
     // Absent until the database has the column.
     willRenew: typeof row?.will_renew === "boolean" ? row.will_renew : null,
   };
+  if (user) saveEntitlement(user.id, entitlement);
+  return entitlement;
 }
 
 /**
@@ -59,13 +68,19 @@ export function useEntitlement() {
 
   useEffect(() => {
     void load();
+    const reload = () => void load();
+    window.addEventListener("online", reload);
     // A cancel, an expiry or a purchase elsewhere happens while the app is in the background.
-    return followAppReturns({
+    const stopFollowing = followAppReturns({
       read: () => refresh(),
       onReturn: () => {
         if (reloadOnReturn(lastLoadAt.current, loading.current > 0)) void load();
       },
     });
+    return () => {
+      window.removeEventListener("online", reload);
+      stopFollowing();
+    };
   }, []);
 
   /** Starts a load; only the newest one is shown, so an older answer cannot overwrite it. */
@@ -89,15 +104,23 @@ export function useEntitlement() {
   async function load() {
     const run = begin();
     try {
-      const { data: u, error: userError } = await supabase.auth.getUser();
-      if (userError) console.error("[entitlement] user check failed", userError);
-      if (!u.user) return;
+      const user = await storedSessionUser();
+      if (!user) return;
+
+      // Offline, the last access the server gave this user on this device.
+      const saved = () => {
+        const access = loadSavedEntitlement(user.id);
+        if (access && run === latestLoad.current) setEntitlement(access);
+      };
+      // Shown at once: the server call below fails only after supabase-js stops retrying.
+      if (deviceOffline()) saved();
 
       try {
         const next = await fetchEntitlement();
         if (run === latestLoad.current) setEntitlement(next);
       } catch (err) {
         console.error("[entitlement] load failed", err);
+        saved();
       }
 
       // The server counts study questions per UTC day.
@@ -105,7 +128,7 @@ export function useEntitlement() {
       const { data: usage, error: usageError } = await supabase
         .from("ai_usage")
         .select("count")
-        .eq("user_id", u.user.id)
+        .eq("user_id", user.id)
         .eq("usage_date", today)
         .eq("kind", "ask")
         .maybeSingle();

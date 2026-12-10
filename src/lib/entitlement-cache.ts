@@ -1,0 +1,55 @@
+import type { Entitlement } from "@/hooks/use-entitlement";
+
+/** The last access the server gave a user on this device, for when it cannot be asked. */
+const KEY = "fc_entitlement";
+
+export type SavedEntitlement = { userId: string; savedAt: string; entitlement: Entitlement };
+
+/**
+ * The saved access of this user as it stands now: only the user it was saved for gets it,
+ * and Companion ends at its end date, as on the server.
+ */
+export function entitlementFromSaved(
+  saved: SavedEntitlement | null,
+  userId: string,
+  now: number,
+): Entitlement | null {
+  if (!saved || saved.userId !== userId) return null;
+  const { entitlement } = saved;
+  const ended = entitlement.expires_at !== null && Date.parse(entitlement.expires_at) <= now;
+  if (!ended) return entitlement;
+  return {
+    ...entitlement,
+    tier: "free",
+    isCompanion: false,
+    storeSubscriptions: [],
+    willRenew: null,
+  };
+}
+
+export function loadSavedEntitlement(userId: string, now = Date.now()): Entitlement | null {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || "null") as SavedEntitlement | null;
+    return entitlementFromSaved(saved, userId, now);
+  } catch (err) {
+    console.error("[entitlement] could not read the saved access", err);
+    return null;
+  }
+}
+
+export function saveEntitlement(userId: string, entitlement: Entitlement): void {
+  const saved: SavedEntitlement = { userId, savedAt: new Date().toISOString(), entitlement };
+  try {
+    localStorage.setItem(KEY, JSON.stringify(saved));
+  } catch (err) {
+    console.error("[entitlement] could not save the access", err);
+  }
+}
+
+export function clearSavedEntitlement(): void {
+  try {
+    localStorage.removeItem(KEY);
+  } catch (err) {
+    console.error("[entitlement] could not clear the saved access", err);
+  }
+}

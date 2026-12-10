@@ -1,6 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { clearOfflineAudio } from "./audio-offline";
+import { clearSavedEntitlement } from "./entitlement-cache";
 import { signOutOfStore } from "./native-iap";
 import { clearPlanDayProgress } from "./plan-day-progress";
 import { clearReadingPosition } from "./reading-position";
@@ -15,6 +16,7 @@ export async function clearUserLocalData(queryClient: QueryClient): Promise<void
   clearRecentSearches();
   clearReadingPosition();
   clearPlanDayProgress();
+  clearSavedEntitlement();
   await clearOfflineAudio();
 }
 

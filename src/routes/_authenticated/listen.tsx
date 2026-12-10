@@ -7,6 +7,7 @@ import { useEntitlement } from "@/hooks/use-entitlement";
 import { FEATURES } from "@/lib/features";
 import { saveTrack, deleteTrack, getOfflineUrl, savedTrackIds } from "@/lib/audio-offline";
 import { loadCachedCatalogue, saveCachedCatalogue } from "@/lib/audio-catalogue-cache";
+import { deviceOffline } from "@/lib/auth/session-user";
 import { resolveAudioUrl, type AudioMedia } from "@/lib/audio-source";
 import {
   clearNowPlaying,
@@ -107,6 +108,9 @@ function Listen() {
     // Runs without a network too, so the query can fall back to the saved catalogue.
     networkMode: "always",
     queryFn: async (): Promise<Track[]> => {
+      const cached = loadCachedCatalogue<Track>();
+      // Offline a request would wait for the token refresh to give up before failing.
+      if (cached && deviceOffline()) return cached;
       const { data, error } = await supabase
         .from("audio_tracks")
         .select(
@@ -115,7 +119,6 @@ function Listen() {
         .eq("published", true)
         .order("sort");
       if (error) {
-        const cached = loadCachedCatalogue<Track>();
         if (cached) return cached;
         throw error;
       }
@@ -137,13 +140,16 @@ function Listen() {
       player.current?.toggle();
       return;
     }
+    // A downloaded copy plays without a fresh URL, so it needs no network.
+    if (saved.has(t.id)) {
+      setCurrent({ ...t, audio_url: null });
+      return;
+    }
     try {
       setCurrent({ ...t, audio_url: await resolveAudioUrl(t.media) });
     } catch (e) {
       console.error("resolveAudioUrl failed", e);
-      // A downloaded copy still plays without a fresh URL.
-      if (saved.has(t.id)) setCurrent({ ...t, audio_url: null });
-      else toast.error("Couldn't load this track", { description: (e as Error).message });
+      toast.error("Couldn't load this track", { description: (e as Error).message });
     }
   }
 
