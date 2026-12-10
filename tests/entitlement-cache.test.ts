@@ -1,6 +1,10 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it, spyOn } from "bun:test";
 import type { Entitlement } from "../src/hooks/use-entitlement";
-import { entitlementFromSaved, type SavedEntitlement } from "../src/lib/entitlement-cache";
+import {
+  entitlementFromSaved,
+  showSavedThenServer,
+  type SavedEntitlement,
+} from "../src/lib/entitlement-cache";
 
 const NOW = Date.parse("2026-12-10T12:00:00Z");
 
@@ -66,5 +70,63 @@ describe("entitlementFromSaved", () => {
       willRenew: null,
     };
     expect(entitlementFromSaved(saved("u1", free), "u1", NOW)).toEqual(free);
+  });
+});
+
+describe("showSavedThenServer", () => {
+  const savedAccess = companion(null);
+  const serverAccess = { ...companion(null), tier: "companion_gift" as const };
+
+  it("shows the saved access before the server answers", async () => {
+    const shown: Entitlement[] = [];
+    let answer: (e: Entitlement) => void = () => {};
+    const done = showSavedThenServer(
+      "u1",
+      () => new Promise<Entitlement>((resolve) => (answer = resolve)),
+      (e) => shown.push(e),
+      () => savedAccess,
+    );
+    expect(shown).toEqual([savedAccess]);
+    answer(serverAccess);
+    await done;
+    expect(shown).toEqual([savedAccess, serverAccess]);
+  });
+
+  it("asks the saved access for the same user", async () => {
+    const asked: string[] = [];
+    await showSavedThenServer(
+      "u1",
+      async () => serverAccess,
+      () => {},
+      (userId) => {
+        asked.push(userId);
+        return null;
+      },
+    );
+    expect(asked).toEqual(["u1"]);
+  });
+
+  it("keeps the saved access when the server call fails", async () => {
+    const logged = spyOn(console, "error").mockImplementation(() => {});
+    const shown: Entitlement[] = [];
+    await showSavedThenServer(
+      "u1",
+      () => Promise.reject(new Error("Failed to fetch")),
+      (e) => shown.push(e),
+      () => savedAccess,
+    );
+    expect(shown).toEqual([savedAccess]);
+    logged.mockRestore();
+  });
+
+  it("shows only the server's answer when nothing is saved", async () => {
+    const shown: Entitlement[] = [];
+    await showSavedThenServer(
+      "u1",
+      async () => serverAccess,
+      (e) => shown.push(e),
+      () => null,
+    );
+    expect(shown).toEqual([serverAccess]);
   });
 });

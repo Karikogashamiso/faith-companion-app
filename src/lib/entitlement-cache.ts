@@ -1,4 +1,5 @@
 import type { Entitlement } from "@/hooks/use-entitlement";
+import { storedUserOnDevice } from "@/lib/auth/session-user";
 
 /** The last access the server gave a user on this device, for when it cannot be asked. */
 const KEY = "fc_entitlement";
@@ -36,6 +37,32 @@ export function loadSavedEntitlement(userId: string, now = Date.now()): Entitlem
   } catch (err) {
     console.error("[entitlement] could not read the saved access", err);
     return null;
+  }
+}
+
+/** The saved access of the user whose session is stored on this device, read at once. */
+export function savedEntitlementOnDevice(now = Date.now()): Entitlement | null {
+  if (typeof window === "undefined") return null;
+  const user = storedUserOnDevice();
+  return user ? loadSavedEntitlement(user.id, now) : null;
+}
+
+/**
+ * Shows the access saved for this user at once, then the server's answer when it comes;
+ * the server's answer always wins, and a failed call leaves the saved one.
+ */
+export async function showSavedThenServer(
+  userId: string,
+  fromServer: () => Promise<Entitlement>,
+  show: (entitlement: Entitlement) => void,
+  loadSaved: (userId: string) => Entitlement | null = loadSavedEntitlement,
+): Promise<void> {
+  const saved = loadSaved(userId);
+  if (saved) show(saved);
+  try {
+    show(await fromServer());
+  } catch (err) {
+    console.error("[entitlement] load failed", err);
   }
 }
 

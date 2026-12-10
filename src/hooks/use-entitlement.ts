@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { reloadOnReturn } from "@/lib/app-foreground";
-import { deviceOffline, storedSessionUser } from "@/lib/auth/session-user";
-import { loadSavedEntitlement, saveEntitlement } from "@/lib/entitlement-cache";
+import { storedSessionUser } from "@/lib/auth/session-user";
+import {
+  saveEntitlement,
+  savedEntitlementOnDevice,
+  showSavedThenServer,
+} from "@/lib/entitlement-cache";
 import { followAppReturns } from "@/lib/store-return";
 import { AI_DAILY_LIMITS } from "../../supabase/functions/_shared/ai-limits.ts";
 
@@ -60,7 +64,9 @@ export async function waitForCompanion(tries = 10, delayMs = 2000): Promise<bool
 }
 
 export function useEntitlement() {
-  const [entitlement, setEntitlement] = useState<Entitlement | null>(null);
+  // The access saved on this device shows from the first frame, so a subscriber never sees
+  // locks while the server is asked again.
+  const [entitlement, setEntitlement] = useState<Entitlement | null>(savedEntitlementOnDevice);
   const [aiUsedToday, setAiUsedToday] = useState<number>(0);
   const latestLoad = useRef(0);
   const lastLoadAt = useRef<number | null>(null);
@@ -107,21 +113,9 @@ export function useEntitlement() {
       const user = await storedSessionUser();
       if (!user) return;
 
-      // Offline, the last access the server gave this user on this device.
-      const saved = () => {
-        const access = loadSavedEntitlement(user.id);
-        if (access && run === latestLoad.current) setEntitlement(access);
-      };
-      // Shown at once: the server call below fails only after supabase-js stops retrying.
-      if (deviceOffline()) saved();
-
-      try {
-        const next = await fetchEntitlement();
+      await showSavedThenServer(user.id, fetchEntitlement, (next) => {
         if (run === latestLoad.current) setEntitlement(next);
-      } catch (err) {
-        console.error("[entitlement] load failed", err);
-        saved();
-      }
+      });
 
       // The server counts study questions per UTC day.
       const today = new Date().toISOString().slice(0, 10);

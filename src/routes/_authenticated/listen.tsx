@@ -60,6 +60,8 @@ function Listen() {
   const navigate = useNavigate();
   const { entitlement } = useEntitlement();
   const isCompanion = entitlement?.isCompanion ?? false;
+  // Until the access is known, nothing is drawn as locked.
+  const accessKnown = entitlement !== null;
   const [current, setCurrent] = useState<Track | null>(null);
   const [playing, setPlaying] = useState(false);
   const player = useRef<PlayerHandle>(null);
@@ -133,6 +135,7 @@ function Listen() {
 
   async function onSelect(t: Track) {
     if (t.is_premium && !isCompanion) {
+      if (!accessKnown) return;
       navigate({ to: "/companion" });
       return;
     }
@@ -201,7 +204,7 @@ function Listen() {
                 </div>
                 <ul className="space-y-2">
                   {items.map((t) => {
-                    const locked = t.is_premium && !isCompanion;
+                    const locked = t.is_premium && accessKnown && !isCompanion;
                     const active = current?.id === t.id;
                     return (
                       <li
@@ -280,7 +283,7 @@ function Listen() {
           })
         )}
 
-        {!isCompanion && (
+        {accessKnown && !isCompanion && (
           <Link to="/companion" className="block">
             <Card tone="ink" interactive className="flex items-center justify-between gap-4">
               <div>

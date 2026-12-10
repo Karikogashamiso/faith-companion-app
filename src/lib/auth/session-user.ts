@@ -54,6 +54,11 @@ function readStoredSession(): string | null {
   }
 }
 
+/** The user of the session stored on this device, read at once and not checked. */
+export function storedUserOnDevice(): User | null {
+  return userFromStoredSession(readStoredSession());
+}
+
 /** Whether the device reports no network. Then the server is not tried at all. */
 export function deviceOffline(): boolean {
   return typeof navigator !== "undefined" && navigator.onLine === false;
