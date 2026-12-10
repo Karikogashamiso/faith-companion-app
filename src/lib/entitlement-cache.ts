@@ -7,7 +7,8 @@ export type SavedEntitlement = { userId: string; savedAt: string; entitlement: E
 
 /**
  * The saved access of this user as it stands now: only the user it was saved for gets it,
- * and Companion ends at its end date, as on the server.
+ * and Companion ends at its end date, as on the server. A device clock earlier than the
+ * moment it was saved means the clock was set back, so the access counts as ended.
  */
 export function entitlementFromSaved(
   saved: SavedEntitlement | null,
@@ -16,8 +17,9 @@ export function entitlementFromSaved(
 ): Entitlement | null {
   if (!saved || saved.userId !== userId) return null;
   const { entitlement } = saved;
+  const clockSetBack = !(Date.parse(saved.savedAt) <= now);
   const ended = entitlement.expires_at !== null && Date.parse(entitlement.expires_at) <= now;
-  if (!ended) return entitlement;
+  if (!ended && !clockSetBack) return entitlement;
   return {
     ...entitlement,
     tier: "free",

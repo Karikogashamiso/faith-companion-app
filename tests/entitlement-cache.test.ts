@@ -44,6 +44,18 @@ describe("entitlementFromSaved", () => {
     expect(access?.storeSubscriptions).toEqual([]);
   });
 
+  it("ends Companion when the device clock is earlier than the moment it was saved", () => {
+    const back = { ...saved("u1", companion(null)), savedAt: "2026-12-11T12:00:00Z" };
+    const access = entitlementFromSaved(back, "u1", NOW);
+    expect(access?.isCompanion).toBe(false);
+    expect(access?.tier).toBe("free");
+  });
+
+  it("ends Companion when the saved time cannot be read", () => {
+    const broken = { ...saved("u1", companion(null)), savedAt: "not a date" };
+    expect(entitlementFromSaved(broken, "u1", NOW)?.isCompanion).toBe(false);
+  });
+
   it("keeps a free user free", () => {
     const free: Entitlement = {
       tier: "free",

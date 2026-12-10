@@ -339,11 +339,14 @@ function Player({
   const retried = useRef(false);
   const resumeAt = useRef<number | null>(null);
 
+  const storagePath = track.media?.storage_path ?? null;
+  const externalUrl = track.media?.external_url ?? null;
+
   // Prefer an offline copy if the user downloaded this track.
   useEffect(() => {
     let cancelled = false;
     let objUrl: string | null = null;
-    void getOfflineUrl(track.id).then((url) => {
+    void getOfflineUrl(track.id).then(async (url) => {
       if (cancelled) {
         if (url) URL.revokeObjectURL(url);
         return;
@@ -351,15 +354,29 @@ function Player({
       if (url) {
         objUrl = url;
         setSrcUrl(url);
-      } else {
+        return;
+      }
+      // A track picked as downloaded comes without a URL; if its copy is gone, stream it.
+      if (track.audio_url || !(storagePath || externalUrl) || deviceOffline()) {
         setSrcUrl(track.audio_url ?? null);
+        return;
+      }
+      try {
+        const signed = await resolveAudioUrl({
+          storage_path: storagePath,
+          external_url: externalUrl,
+        });
+        if (!cancelled) setSrcUrl(signed);
+      } catch (err) {
+        console.error("[listen] resolveAudioUrl failed", err);
+        if (!cancelled) setSrcUrl(null);
       }
     });
     return () => {
       cancelled = true;
       if (objUrl) URL.revokeObjectURL(objUrl);
     };
-  }, [track.id, track.audio_url]);
+  }, [track.id, track.audio_url, storagePath, externalUrl]);
 
   async function onAudioError(el: HTMLAudioElement) {
     console.error("[listen] audio failed", el.error);
