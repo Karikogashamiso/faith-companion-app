@@ -19,6 +19,7 @@ import { resolveVersionId } from "@/lib/bible-versions";
 import { offersWelcomeSetUp } from "@/lib/onboarding";
 import { FEATURES } from "@/lib/features";
 import { isAiOn } from "@/lib/ai-consent";
+import { verseTextSize } from "@/lib/verse-card";
 import { pickableVersionsQuery } from "@/hooks/use-pickable-versions";
 import { fetchTodayPlans, type TodayPlan } from "@/hooks/use-active-plans";
 
@@ -630,7 +631,7 @@ function Home() {
         )}
 
         {/* Hero verse — dramatic gradient overlay card matching reference */}
-        <section className="relative overflow-hidden rounded-xl aspect-[16/10] md:aspect-[21/9] shadow-2xl group border border-outline-variant gold-ribbon">
+        <section className="relative overflow-hidden rounded-xl shadow-2xl group border border-outline-variant gold-ribbon">
           <div className="absolute inset-0 bg-gradient-to-br from-surface-container-high via-surface-container to-background" />
           <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/40 to-transparent" />
           <Constellation count={22} spotlight={false} />
@@ -643,11 +644,13 @@ function Home() {
               <Icon name="ios_share" />
             </button>
           )}
-          <div className="relative h-full flex flex-col justify-end p-6 md:p-8 text-center md:text-left">
+          <div className="relative flex aspect-[16/10] md:aspect-[21/9] flex-col justify-center p-6 md:p-8 text-center md:text-left">
             <span className="label-caps text-primary mb-2">VERSE OF THE DAY</span>
             {verse ? (
               <>
-                <blockquote className="font-serif text-xl italic leading-relaxed text-on-surface mb-3">
+                <blockquote
+                  className={`font-serif ${verseTextSize(verse.text)} italic leading-relaxed text-on-surface mb-3`}
+                >
                   &ldquo;{verse.text}&rdquo;
                 </blockquote>
                 <cite className="label-caps text-on-surface-variant opacity-80 not-italic">
