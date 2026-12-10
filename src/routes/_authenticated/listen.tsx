@@ -104,6 +104,8 @@ function Listen() {
 
   const tracksQuery = useQuery({
     queryKey: ["audio-tracks"],
+    // Runs without a network too, so the query can fall back to the saved catalogue.
+    networkMode: "always",
     queryFn: async (): Promise<Track[]> => {
       const { data, error } = await supabase
         .from("audio_tracks")
@@ -370,7 +372,9 @@ function Player({
     }
     setPlaying(false);
     toast.error("Couldn't play this track", {
-      description: "Please check your connection and try again.",
+      description: srcUrl?.startsWith("blob:")
+        ? "The downloaded copy could not be played. Remove the download and save it again."
+        : "Please check your connection and try again.",
     });
   }
 
@@ -489,8 +493,9 @@ function Player({
                   value={dragPos ?? pos}
                   onChange={(e) => setDragPos(Number(e.target.value))}
                   onPointerUp={commitSeek}
-                  onTouchEnd={commitSeek}
                   onKeyUp={commitSeek}
+                  onPointerCancel={() => setDragPos(null)}
+                  onBlur={() => setDragPos(null)}
                   className="h-1 flex-1 accent-wood-warm"
                 />
                 <span className="w-9 text-right text-[11px] tabular-nums text-on-surface-variant">

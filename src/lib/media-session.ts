@@ -60,6 +60,7 @@ const webSession: Session = {
   },
   async setPlaybackState({ playbackState }) {
     navigator.mediaSession.playbackState = playbackState;
+    if (playbackState === "none") navigator.mediaSession.metadata = null;
   },
   async setPositionState(state) {
     navigator.mediaSession.setPositionState(state);
