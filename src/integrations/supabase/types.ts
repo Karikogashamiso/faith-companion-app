@@ -219,35 +219,41 @@ export type Database = {
       };
       audio_tracks: {
         Row: {
+          ai_voice: boolean;
           category: string;
           created_at: string;
           duration_seconds: number;
           id: string;
           is_premium: boolean;
           narrator: string | null;
+          published: boolean;
           sort: number;
           subtitle: string | null;
           title: string;
         };
         ComputedFields: never;
         Insert: {
+          ai_voice?: boolean;
           category: string;
           created_at?: string;
           duration_seconds?: number;
           id?: string;
           is_premium?: boolean;
           narrator?: string | null;
+          published?: boolean;
           sort?: number;
           subtitle?: string | null;
           title: string;
         };
         Update: {
+          ai_voice?: boolean;
           category?: string;
           created_at?: string;
           duration_seconds?: number;
           id?: string;
           is_premium?: boolean;
           narrator?: string | null;
+          published?: boolean;
           sort?: number;
           subtitle?: string | null;
           title?: string;

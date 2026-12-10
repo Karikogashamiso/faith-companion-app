@@ -21,6 +21,8 @@ type Track = {
   narrator: string | null;
   duration_seconds: number;
   is_premium: boolean;
+  ai_voice: boolean;
+  published: boolean;
   sort: number;
   media: AudioMedia;
 };
@@ -57,7 +59,7 @@ function AudioAdmin() {
       const { data, error } = await (supabase as any)
         .from("audio_tracks")
         .select(
-          "id, title, subtitle, category, narrator, duration_seconds, is_premium, sort, media:audio_track_media(storage_path, external_url)",
+          "id, title, subtitle, category, narrator, duration_seconds, is_premium, ai_voice, published, sort, media:audio_track_media(storage_path, external_url)",
         )
         .order("category")
         .order("sort");
@@ -326,6 +328,16 @@ function TrackRow({
             onClick={() => onPatch({ is_premium: !track.is_premium })}
           >
             {track.is_premium ? "★ Companion" : "Free sample"}
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => onPatch({ published: !track.published })}
+          >
+            {track.published ? "Shown in Listen" : "Hidden"}
+          </Button>
+          <Button size="sm" variant="ghost" onClick={() => onPatch({ ai_voice: !track.ai_voice })}>
+            {track.ai_voice ? "AI voice" : "No AI voice"}
           </Button>
           {track.media && (
             <button

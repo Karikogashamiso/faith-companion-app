@@ -12,7 +12,7 @@ export function companionBenefits(features: Features = FEATURES): string[] {
     `${AI_DAILY_LIMITS.ask.companion} AI study questions a day instead of ${AI_DAILY_LIMITS.ask.free}`,
     "The Companion reading plans",
     `Follow up to ${ACTIVE_PLAN_LIMIT.companion} reading plans at once, each with its own day`,
-    ...(features.listen ? ["The full audio library: guided prayer, Scripture and sleep"] : []),
+    ...(features.listen ? ["The full audio library: guided prayer, Scripture and hymns"] : []),
   ];
 }
 

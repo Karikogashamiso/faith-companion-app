@@ -7,6 +7,12 @@ import { useEntitlement } from "@/hooks/use-entitlement";
 import { FEATURES } from "@/lib/features";
 import { saveTrack, deleteTrack, getOfflineUrl, savedTrackIds } from "@/lib/audio-offline";
 import { resolveAudioUrl, type AudioMedia } from "@/lib/audio-source";
+import {
+  setNowPlaying,
+  setNowPlayingHandlers,
+  setNowPlayingPosition,
+  setNowPlayingState,
+} from "@/lib/media-session";
 import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
 import { Card, EmptyState, IconBadge, ScreenTitle, Skeleton } from "@/components/app/ui";
@@ -27,6 +33,7 @@ type Track = {
   narrator: string | null;
   duration_seconds: number;
   is_premium: boolean;
+  ai_voice: boolean;
   media: AudioMedia;
   // Resolved from media when the track is opened; signed URLs expire.
   audio_url: string | null;
@@ -91,8 +98,9 @@ function Listen() {
       const { data, error } = await (supabase as any)
         .from("audio_tracks")
         .select(
-          "id, title, subtitle, category, narrator, duration_seconds, is_premium, media:audio_track_media(storage_path, external_url)",
+          "id, title, subtitle, category, narrator, duration_seconds, is_premium, ai_voice, media:audio_track_media(storage_path, external_url)",
         )
+        .eq("published", true)
         .order("sort");
       if (error) throw error;
       return ((data ?? []) as Omit<Track, "audio_url">[]).map((t) => ({ ...t, audio_url: null }));
@@ -119,8 +127,18 @@ function Listen() {
       <div className="space-y-stack-lg pb-24">
         <ScreenTitle
           title="Listen"
-          subtitle="Guided prayer, Scripture, and rest — for the moments you'd rather close your eyes than read."
+          subtitle="Guided prayer, Scripture and hymns — for the moments you'd rather close your eyes than read."
         />
+
+        {(tracksQuery.data ?? []).some((t) => t.ai_voice) && (
+          <p className="flex items-start gap-2 text-sm text-on-surface-variant">
+            <Icon name="info" className="mt-0.5 shrink-0 text-base" />
+            <span>
+              The voice in the prayers and Scripture readings is AI-generated. The hymns are
+              instrumental recordings.
+            </span>
+          </p>
+        )}
 
         {tracksQuery.isLoading ? (
           <div className="space-y-2">
@@ -184,9 +202,11 @@ function Listen() {
                                 />
                               )}
                             </span>
-                            {t.subtitle && (
+                            {(t.subtitle || t.ai_voice) && (
                               <span className="block truncate text-sm text-on-surface-variant">
-                                {t.subtitle}
+                                {[t.subtitle, t.ai_voice ? "AI voice" : null]
+                                  .filter(Boolean)
+                                  .join(" · ")}
                               </span>
                             )}
                           </span>
@@ -233,7 +253,7 @@ function Listen() {
                   Unlock the full library
                 </p>
                 <p className="text-sm text-on-primary/90">
-                  Hundreds of guided prayers, audio Scripture & sleep sessions
+                  Every guided prayer, Scripture reading and hymn
                 </p>
               </div>
               <Icon name="diamond" filled className="text-2xl text-primary-foreground" />
@@ -318,86 +338,66 @@ function Player({ track, userId, onClose }: { track: Track; userId: string; onCl
     }
   }
 
-  // Lock-screen / OS media controls (title, artwork, transport, scrubbing).
+  const started = useRef(false);
+
+  function reportPosition(el: HTMLAudioElement) {
+    void setNowPlayingPosition(Number.isFinite(el.duration) ? el.duration : dur, el.currentTime);
+  }
+
   useEffect(() => {
-    if (typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
-    const ms = navigator.mediaSession;
-    ms.metadata = new MediaMetadata({
+    void setNowPlaying({
       title: track.title,
-      artist: track.narrator ?? "Candlelit Word",
-      album: "Candlelit Word",
-      artwork: [
-        { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
-        { src: "/icon-512.png", sizes: "512x512", type: "image/png" },
-      ],
+      artist: track.ai_voice ? "Candlelit Word · AI voice" : "Candlelit Word",
     });
-    const seek = (delta: number) => {
+    const seekTo = (time: number) => {
       const el = audioRef.current;
       if (!el) return;
-      const max = Number.isFinite(el.duration) ? el.duration : dur;
-      el.currentTime = Math.max(0, Math.min(max, el.currentTime + delta));
+      const max = Number.isFinite(el.duration) ? el.duration : track.duration_seconds;
+      el.currentTime = Math.max(0, Math.min(max, time));
       setPos(el.currentTime);
     };
-    const set = (action: MediaSessionAction, handler: MediaSessionActionHandler | null) => {
-      try {
-        ms.setActionHandler(action, handler);
-      } catch {
-        /* action unsupported in this browser */
-      }
-    };
-    set("play", () => void audioRef.current?.play());
-    set("pause", () => audioRef.current?.pause());
-    set("seekbackward", () => seek(-15));
-    set("seekforward", () => seek(15));
-    set("seekto", (e) => {
-      if (audioRef.current && typeof e.seekTime === "number") {
-        audioRef.current.currentTime = e.seekTime;
-        setPos(e.seekTime);
-      }
+    void setNowPlayingHandlers({
+      play: () => void audioRef.current?.play().catch((err) => console.error("play failed", err)),
+      pause: () => audioRef.current?.pause(),
+      seekbackward: () => seekTo((audioRef.current?.currentTime ?? 0) - 15),
+      seekforward: () => seekTo((audioRef.current?.currentTime ?? 0) + 15),
+      seekto: (time) => {
+        if (time !== null) seekTo(time);
+      },
     });
-    return () => {
-      (["play", "pause", "seekbackward", "seekforward", "seekto"] as MediaSessionAction[]).forEach(
-        (a) => set(a, null),
-      );
-    };
-  }, [track.id, track.title, track.narrator, dur]);
+  }, [track.id, track.title, track.ai_voice, track.duration_seconds]);
 
-  // Reflect play/pause to the OS.
+  useEffect(
+    () => () => {
+      void setNowPlayingHandlers(null);
+      void setNowPlayingState("none");
+    },
+    [],
+  );
+
+  // The controls appear with the first play, not when the player opens.
   useEffect(() => {
-    if (typeof navigator !== "undefined" && "mediaSession" in navigator) {
-      navigator.mediaSession.playbackState = playing ? "playing" : "paused";
-    }
+    if (playing) started.current = true;
+    if (started.current) void setNowPlayingState(playing ? "playing" : "paused");
   }, [playing]);
 
   return (
-    <div className="fixed inset-x-0 bottom-16 z-40 border-t border-divider-soft bg-scripture-cream/95 backdrop-blur-md">
+    <div className="fixed inset-x-0 bottom-[calc(4.25rem+var(--safe-bottom))] z-40 border-t border-divider-soft bg-scripture-cream/95 backdrop-blur-md">
       <div className="mx-auto w-full max-w-[720px] px-margin-mobile py-3">
         <audio
           ref={audioRef}
           src={srcUrl ?? undefined}
-          onPlay={() => setPlaying(true)}
-          onPause={() => {
+          onPlay={(e) => {
+            setPlaying(true);
+            reportPosition(e.currentTarget);
+          }}
+          onPause={(e) => {
             setPlaying(false);
+            reportPosition(e.currentTarget);
             void saveProgress();
           }}
-          onTimeUpdate={(e) => {
-            const t = e.currentTarget.currentTime;
-            setPos(t);
-            const d = e.currentTarget.duration;
-            if (
-              typeof navigator !== "undefined" &&
-              "mediaSession" in navigator &&
-              navigator.mediaSession.setPositionState &&
-              Number.isFinite(d) &&
-              d > 0
-            ) {
-              try {
-                navigator.mediaSession.setPositionState({ duration: d, position: Math.min(t, d) });
-              } catch {
-                /* ignore invalid state */
-              }
-            }
-          }}
+          onSeeked={(e) => reportPosition(e.currentTarget)}
+          onTimeUpdate={(e) => setPos(e.currentTarget.currentTime)}
           onLoadedMetadata={(e) => {
             if (Number.isFinite(e.currentTarget.duration)) setDur(e.currentTarget.duration);
           }}
@@ -417,6 +417,9 @@ function Player({ track, userId, onClose }: { track: Track; userId: string; onCl
           </button>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold text-primary">{track.title}</p>
+            {track.ai_voice && (
+              <p className="text-[11px] text-on-surface-variant">AI-generated voice</p>
+            )}
             {srcUrl ? (
               <div className="mt-1 flex items-center gap-2">
                 <span className="w-9 text-[11px] tabular-nums text-on-surface-variant">
