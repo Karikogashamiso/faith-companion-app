@@ -2,6 +2,7 @@ import { describe, expect, it, spyOn } from "bun:test";
 import type { Entitlement } from "../src/hooks/use-entitlement";
 import {
   entitlementFromSaved,
+  RENEWAL_GRACE_MS,
   showSavedThenServer,
   type SavedEntitlement,
 } from "../src/lib/entitlement-cache";
@@ -41,8 +42,9 @@ describe("entitlementFromSaved", () => {
     expect(entitlementFromSaved(saved("u1", companion(null)), "u1", NOW)?.isCompanion).toBe(true);
   });
 
-  it("ends Companion at its end date, as the server does", () => {
-    const access = entitlementFromSaved(saved("u1", companion("2026-12-10T12:00:00Z")), "u1", NOW);
+  it("ends Companion that does not renew at its end date, as the server does", () => {
+    const cancelled = { ...companion("2026-12-10T12:00:00Z"), willRenew: false };
+    const access = entitlementFromSaved(saved("u1", cancelled), "u1", NOW);
     expect(access?.isCompanion).toBe(false);
     expect(access?.tier).toBe("free");
     expect(access?.storeSubscriptions).toEqual([]);
@@ -70,6 +72,52 @@ describe("entitlementFromSaved", () => {
       willRenew: null,
     };
     expect(entitlementFromSaved(saved("u1", free), "u1", NOW)).toEqual(free);
+  });
+});
+
+describe("entitlementFromSaved, renewal grace", () => {
+  const ENDED = "2026-12-08T12:00:00Z";
+  const withRenew = (willRenew: boolean | null, expires_at: string | null = ENDED) => ({
+    ...companion(expires_at),
+    willRenew,
+  });
+  const at = (ms: number) => Date.parse(ENDED) + ms;
+
+  it("keeps access set to renew for the grace days past its end date", () => {
+    const access = entitlementFromSaved(saved("u1", withRenew(true)), "u1", NOW);
+    expect(access?.isCompanion).toBe(true);
+    expect(access?.expires_at).toBe(ENDED);
+  });
+
+  it("ends access set to renew once the grace days are over", () => {
+    const late = entitlementFromSaved(saved("u1", withRenew(true)), "u1", at(RENEWAL_GRACE_MS));
+    expect(late?.isCompanion).toBe(false);
+    const inside = entitlementFromSaved(
+      saved("u1", withRenew(true)),
+      "u1",
+      at(RENEWAL_GRACE_MS - 1),
+    );
+    expect(inside?.isCompanion).toBe(true);
+  });
+
+  it("ends cancelled access at its end date", () => {
+    expect(entitlementFromSaved(saved("u1", withRenew(false)), "u1", NOW)?.isCompanion).toBe(false);
+  });
+
+  it("ends access with an unknown renewal at its end date", () => {
+    expect(entitlementFromSaved(saved("u1", withRenew(null)), "u1", NOW)?.isCompanion).toBe(false);
+  });
+
+  it("keeps access without an end date, renewing or not", () => {
+    for (const willRenew of [true, false, null]) {
+      const access = entitlementFromSaved(saved("u1", withRenew(willRenew, null)), "u1", NOW);
+      expect(access?.isCompanion).toBe(true);
+    }
+  });
+
+  it("does not trust access set to renew when the clock was set back", () => {
+    const back = { ...saved("u1", withRenew(true)), savedAt: "2026-12-11T12:00:00Z" };
+    expect(entitlementFromSaved(back, "u1", NOW)?.isCompanion).toBe(false);
   });
 });
 

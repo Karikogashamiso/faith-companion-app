@@ -4,12 +4,19 @@ import { storedUserOnDevice } from "@/lib/auth/session-user";
 /** The last access the server gave a user on this device, for when it cannot be asked. */
 const KEY = "fc_entitlement";
 
+/**
+ * How long saved access that was set to renew stays valid past its end date without the
+ * server: the subscription has most likely renewed and the device has not heard yet.
+ */
+export const RENEWAL_GRACE_MS = 7 * 24 * 60 * 60_000;
+
 export type SavedEntitlement = { userId: string; savedAt: string; entitlement: Entitlement };
 
 /**
  * The saved access of this user as it stands now: only the user it was saved for gets it,
- * and Companion ends at its end date, as on the server. A device clock earlier than the
- * moment it was saved means the clock was set back, so the access counts as ended.
+ * and Companion ends at its end date, or `RENEWAL_GRACE_MS` later when it was set to renew.
+ * A device clock earlier than the moment it was saved means the clock was set back, so
+ * the access counts as ended. The end date shown stays the real one.
  */
 export function entitlementFromSaved(
   saved: SavedEntitlement | null,
@@ -19,7 +26,9 @@ export function entitlementFromSaved(
   if (!saved || saved.userId !== userId) return null;
   const { entitlement } = saved;
   const clockSetBack = !(Date.parse(saved.savedAt) <= now);
-  const ended = entitlement.expires_at !== null && Date.parse(entitlement.expires_at) <= now;
+  const grace = entitlement.willRenew === true ? RENEWAL_GRACE_MS : 0;
+  const ended =
+    entitlement.expires_at !== null && Date.parse(entitlement.expires_at) + grace <= now;
   if (!ended && !clockSetBack) return entitlement;
   return {
     ...entitlement,
