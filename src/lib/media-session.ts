@@ -9,8 +9,8 @@ import { nativePlatform } from "./native";
  * Lock-screen and notification controls for the Listen player.
  *
  * On Android the plugin runs a media-playback foreground service with the controls while a
- * track plays or is paused; on iOS it fills Now Playing; on the web it uses the page's own
- * Media Session.
+ * track plays or is paused. On iOS and the web the page's own Media Session is used: WebKit
+ * owns Now Playing for the audio element and overwrites anything set natively.
  */
 
 export type NowPlayingAction = Extract<
@@ -49,9 +49,39 @@ function artwork(): Promise<string | null> {
   return artworkPromise;
 }
 
-async function call(what: string, fn: (p: typeof MediaSession) => Promise<unknown>): Promise<void> {
+type Session = Pick<
+  typeof MediaSession,
+  "setMetadata" | "setPlaybackState" | "setPositionState" | "setActionHandler"
+>;
+
+const webSession: Session = {
+  async setMetadata(options) {
+    navigator.mediaSession.metadata = new MediaMetadata(options);
+  },
+  async setPlaybackState({ playbackState }) {
+    navigator.mediaSession.playbackState = playbackState;
+  },
+  async setPositionState(state) {
+    navigator.mediaSession.setPositionState(state);
+  },
+  async setActionHandler({ action }, handler) {
+    navigator.mediaSession.setActionHandler(
+      action as MediaSessionAction,
+      handler ? (d) => handler({ action, seekTime: d.seekTime ?? null }) : null,
+    );
+  },
+};
+
+function session(): Session | null {
+  if (nativePlatform() === "android") return MediaSession;
+  return typeof navigator !== "undefined" && "mediaSession" in navigator ? webSession : null;
+}
+
+async function call(what: string, fn: (p: Session) => Promise<unknown>): Promise<void> {
+  const p = session();
+  if (!p) return;
   try {
-    await fn(MediaSession);
+    await fn(p);
   } catch (err) {
     console.error(`[media-session] ${what} failed`, err);
   }
@@ -86,42 +116,26 @@ export function setNowPlayingPosition(duration: number, position: number): Promi
 const ACTIONS: NowPlayingAction[] = ["play", "pause", "seekbackward", "seekforward", "seekto"];
 
 let current: NowPlayingHandlers | null = null;
-let iosRegistered: Promise<void> | null = null;
+let registered: Promise<void> | null = null;
 
-function dispatch(action: string, seekTime: number | null | undefined): void {
-  current?.[action as NowPlayingAction]?.(seekTime ?? null);
-}
-
-// iOS delivers the lock-screen buttons as `actionHandler` events, and its native side adds a new
-// command target on every setActionHandler call, so it is registered once per app run.
-function registerIos(): Promise<void> {
-  iosRegistered ??= (async () => {
-    await call("addListener actionHandler", (p) =>
-      (p as unknown as NativeEvents).addListener("actionHandler", (e) =>
-        dispatch(e.action, e.seekTime),
-      ),
-    );
+/**
+ * Points the controls at these handlers. They are registered once per app run, so switching
+ * tracks never races a removal of the previous player's handlers over the native bridge.
+ */
+export function setNowPlayingHandlers(handlers: NowPlayingHandlers): Promise<void> {
+  current = handlers;
+  registered ??= (async () => {
     for (const action of ACTIONS) {
-      await call(`setActionHandler ${action}`, (p) => p.setActionHandler({ action }, null));
+      await call(`setActionHandler ${action}`, (p) =>
+        p.setActionHandler({ action }, (d) => current?.[action](d.seekTime ?? null)),
+      );
     }
   })();
-  return iosRegistered;
+  return registered;
 }
 
-type NativeEvents = {
-  addListener(
-    event: "actionHandler",
-    listener: (e: { action: string; seekTime?: number | null }) => void,
-  ): Promise<unknown>;
-};
-
-/** Sets the control handlers; `null` turns the controls into no-ops. */
-export async function setNowPlayingHandlers(handlers: NowPlayingHandlers | null): Promise<void> {
-  current = handlers;
-  if (nativePlatform() === "ios") return registerIos();
-  for (const action of ACTIONS) {
-    await call(`setActionHandler ${action}`, (p) =>
-      p.setActionHandler({ action }, handlers ? (d) => dispatch(action, d.seekTime) : null),
-    );
-  }
+/** Hides the controls once the player is closed. */
+export function clearNowPlaying(): Promise<void> {
+  current = null;
+  return setNowPlayingState("none");
 }
