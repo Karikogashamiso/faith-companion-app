@@ -30,12 +30,15 @@ upload audio you have the right to distribute.
 > Companion track; the catalogue rows stay readable by everyone. Uploads, edits,
 > and deletes are admin-only via `has_role`.
 
-Playback goes on with the screen locked and shows title, artwork and play/pause on
-the lock screen through `@capgo/capacitor-media-session`: on iOS it fills Now Playing
-(with `UIBackgroundModes` `audio` and the `.playback` audio session set in
-`AppDelegate`), on Android it runs a `mediaPlayback` foreground service while a track
-plays or is paused. The iOS Simulator does not draw the lock-screen player; check it on
-a device. Google Play
+Playback goes on with the screen locked and shows title, artwork, play/pause and 10 s
+skips on the lock screen. On iOS WebKit owns Now Playing for the `<audio>` element, so the
+app fills it through the page's Media Session (`navigator.mediaSession`), with
+`UIBackgroundModes` `audio` and the `.playback` audio session set in `AppDelegate`. On
+Android `@capgo/capacitor-media-session` runs a `mediaPlayback` foreground service while
+a track plays or is paused. The iOS Simulator does not draw the lock-screen player; check
+it on a device. A track always starts from the beginning. Known on iOS only: WebKit drops
+about a second of sound when a paused track resumes (plain Safari does the same; Android
+does not). Google Play
 asks for that service in **App content → Foreground service permissions**: use case
 Media playback, with a link to a short video of a user starting a track.
 

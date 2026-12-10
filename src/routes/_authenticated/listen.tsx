@@ -1,13 +1,15 @@
 import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useEntitlement } from "@/hooks/use-entitlement";
 import { FEATURES } from "@/lib/features";
 import { saveTrack, deleteTrack, getOfflineUrl, savedTrackIds } from "@/lib/audio-offline";
+import { loadCachedCatalogue, saveCachedCatalogue } from "@/lib/audio-catalogue-cache";
 import { resolveAudioUrl, type AudioMedia } from "@/lib/audio-source";
 import {
+  clearNowPlaying,
   setNowPlaying,
   setNowPlayingHandlers,
   setNowPlayingPosition,
@@ -54,17 +56,25 @@ function fmt(s: number) {
 }
 
 function Listen() {
-  const { user } = Route.useRouteContext();
   const navigate = useNavigate();
   const { entitlement } = useEntitlement();
   const isCompanion = entitlement?.isCompanion ?? false;
   const [current, setCurrent] = useState<Track | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const player = useRef<PlayerHandle>(null);
   const [saved, setSaved] = useState<Set<string>>(new Set());
   const [downloading, setDownloading] = useState<string | null>(null);
 
   useEffect(() => {
     void savedTrackIds().then((ids) => setSaved(new Set(ids)));
   }, []);
+
+  useEffect(
+    () => () => {
+      void clearNowPlaying();
+    },
+    [],
+  );
 
   async function toggleDownload(t: Track) {
     if (!t.media) return;
@@ -94,22 +104,37 @@ function Listen() {
 
   const tracksQuery = useQuery({
     queryKey: ["audio-tracks"],
+    // Runs without a network too, so the query can fall back to the saved catalogue.
+    networkMode: "always",
     queryFn: async (): Promise<Track[]> => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from("audio_tracks")
         .select(
           "id, title, subtitle, category, narrator, duration_seconds, is_premium, ai_voice, media:audio_track_media(storage_path, external_url)",
         )
         .eq("published", true)
         .order("sort");
-      if (error) throw error;
-      return ((data ?? []) as Omit<Track, "audio_url">[]).map((t) => ({ ...t, audio_url: null }));
+      if (error) {
+        const cached = loadCachedCatalogue<Track>();
+        if (cached) return cached;
+        throw error;
+      }
+      const rows = ((data ?? []) as Omit<Track, "audio_url">[]).map((t) => ({
+        ...t,
+        audio_url: null,
+      }));
+      saveCachedCatalogue(rows);
+      return rows;
     },
   });
 
   async function onSelect(t: Track) {
     if (t.is_premium && !isCompanion) {
       navigate({ to: "/companion" });
+      return;
+    }
+    if (current?.id === t.id) {
+      player.current?.toggle();
       return;
     }
     try {
@@ -183,7 +208,11 @@ function Listen() {
                           onClick={() => void onSelect(t)}
                           className="flex min-w-0 flex-1 items-center gap-3 p-3 text-left"
                         >
-                          <IconBadge name={locked ? "lock" : "play_arrow"} filled tone="info" />
+                          <IconBadge
+                            name={locked ? "lock" : active && playing ? "pause" : "play_arrow"}
+                            filled
+                            tone="info"
+                          />
                           <span className="min-w-0 flex-1">
                             <span className="flex items-center gap-2">
                               <span className="truncate font-semibold text-primary">{t.title}</span>
@@ -262,17 +291,47 @@ function Listen() {
         )}
       </div>
 
-      {current && <Player track={current} userId={user.id} onClose={() => setCurrent(null)} />}
+      {current && (
+        <Player
+          key={current.id}
+          ref={player}
+          track={current}
+          onPlayingChange={setPlaying}
+          onClose={() => {
+            setPlaying(false);
+            setCurrent(null);
+            void clearNowPlaying();
+          }}
+        />
+      )}
     </AppShell>
   );
 }
 
-function Player({ track, userId, onClose }: { track: Track; userId: string; onClose: () => void }) {
+type PlayerHandle = { toggle: () => void };
+
+const SKIP_SECONDS = 10;
+
+function Player({
+  ref,
+  track,
+  onPlayingChange,
+  onClose,
+}: {
+  ref: Ref<PlayerHandle>;
+  track: Track;
+  onPlayingChange: (playing: boolean) => void;
+  onClose: () => void;
+}) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [pos, setPos] = useState(0);
   const [dur, setDur] = useState(track.duration_seconds);
-  const [srcUrl, setSrcUrl] = useState<string | null>(track.audio_url ?? null);
+  // undefined until the offline lookup settles, so a downloaded track never starts from the network.
+  const [srcUrl, setSrcUrl] = useState<string | null | undefined>(undefined);
+  const [dragPos, setDragPos] = useState<number | null>(null);
+  const retried = useRef(false);
+  const resumeAt = useRef<number | null>(null);
 
   // Prefer an offline copy if the user downloaded this track.
   useEffect(() => {
@@ -296,47 +355,55 @@ function Player({ track, userId, onClose }: { track: Track; userId: string; onCl
     };
   }, [track.id, track.audio_url]);
 
-  // Resume from saved position when a track opens.
-  useEffect(() => {
-    let cancelled = false;
-    void (async () => {
-      const { data } = await (supabase as any)
-        .from("audio_progress")
-        .select("position_seconds")
-        .eq("user_id", userId)
-        .eq("track_id", track.id)
-        .maybeSingle();
-      if (!cancelled && audioRef.current && (data as any)?.position_seconds) {
-        audioRef.current.currentTime = (data as any).position_seconds as number;
-        setPos((data as any).position_seconds as number);
+  async function onAudioError(el: HTMLAudioElement) {
+    console.error("[listen] audio failed", el.error);
+    if (!retried.current && track.media && srcUrl && !srcUrl.startsWith("blob:")) {
+      retried.current = true;
+      try {
+        const url = await resolveAudioUrl(track.media);
+        if (url) {
+          resumeAt.current = el.currentTime;
+          setSrcUrl(url);
+          return;
+        }
+      } catch (err) {
+        console.error("[listen] resolveAudioUrl failed", err);
       }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [track.id, userId]);
+    }
+    setPlaying(false);
+    toast.error("Couldn't play this track", {
+      description: srcUrl?.startsWith("blob:")
+        ? "The downloaded copy could not be played. Remove the download and save it again."
+        : "Please check your connection and try again.",
+    });
+  }
 
-  async function saveProgress(completed = false) {
-    await (supabase as any).from("audio_progress").upsert(
-      {
-        user_id: userId,
-        track_id: track.id,
-        position_seconds: Math.floor(pos),
-        completed,
-      },
-      { onConflict: "user_id,track_id" },
-    );
+  function commitSeek() {
+    if (dragPos === null) return;
+    if (audioRef.current) audioRef.current.currentTime = dragPos;
+    setPos(dragPos);
+    setDragPos(null);
+  }
+
+  function resume() {
+    const el = audioRef.current;
+    if (!el) return;
+    void el.play().catch((err) => {
+      console.error("play failed", err);
+      setPlaying(false);
+    });
   }
 
   function toggle() {
     const el = audioRef.current;
     if (!el || !srcUrl) return;
-    if (playing) {
-      el.pause();
-    } else {
-      void el.play().catch(() => setPlaying(false));
-    }
+    if (playing) el.pause();
+    else resume();
   }
+
+  useImperativeHandle(ref, () => ({ toggle }));
+
+  useEffect(() => onPlayingChange(playing), [playing, onPlayingChange]);
 
   const started = useRef(false);
 
@@ -357,23 +424,15 @@ function Player({ track, userId, onClose }: { track: Track; userId: string; onCl
       setPos(el.currentTime);
     };
     void setNowPlayingHandlers({
-      play: () => void audioRef.current?.play().catch((err) => console.error("play failed", err)),
+      play: resume,
       pause: () => audioRef.current?.pause(),
-      seekbackward: () => seekTo((audioRef.current?.currentTime ?? 0) - 15),
-      seekforward: () => seekTo((audioRef.current?.currentTime ?? 0) + 15),
+      seekbackward: () => seekTo((audioRef.current?.currentTime ?? 0) - SKIP_SECONDS),
+      seekforward: () => seekTo((audioRef.current?.currentTime ?? 0) + SKIP_SECONDS),
       seekto: (time) => {
         if (time !== null) seekTo(time);
       },
     });
   }, [track.id, track.title, track.ai_voice, track.duration_seconds]);
-
-  useEffect(
-    () => () => {
-      void setNowPlayingHandlers(null);
-      void setNowPlayingState("none");
-    },
-    [],
-  );
 
   // The controls appear with the first play, not when the player opens.
   useEffect(() => {
@@ -384,28 +443,30 @@ function Player({ track, userId, onClose }: { track: Track; userId: string; onCl
   return (
     <div className="fixed inset-x-0 bottom-[calc(4.25rem+var(--safe-bottom))] z-40 border-t border-divider-soft bg-scripture-cream/95 backdrop-blur-md">
       <div className="mx-auto w-full max-w-[720px] px-margin-mobile py-3">
-        <audio
-          ref={audioRef}
-          src={srcUrl ?? undefined}
-          onPlay={(e) => {
-            setPlaying(true);
-            reportPosition(e.currentTarget);
-          }}
-          onPause={(e) => {
-            setPlaying(false);
-            reportPosition(e.currentTarget);
-            void saveProgress();
-          }}
-          onSeeked={(e) => reportPosition(e.currentTarget)}
-          onTimeUpdate={(e) => setPos(e.currentTarget.currentTime)}
-          onLoadedMetadata={(e) => {
-            if (Number.isFinite(e.currentTarget.duration)) setDur(e.currentTarget.duration);
-          }}
-          onEnded={() => {
-            setPlaying(false);
-            void saveProgress(true);
-          }}
-        />
+        {srcUrl && (
+          <audio
+            ref={audioRef}
+            src={srcUrl}
+            autoPlay
+            onPlay={() => setPlaying(true)}
+            onPlaying={(e) => reportPosition(e.currentTarget)}
+            onPause={(e) => {
+              setPlaying(false);
+              reportPosition(e.currentTarget);
+            }}
+            onSeeked={(e) => reportPosition(e.currentTarget)}
+            onTimeUpdate={(e) => setPos(e.currentTarget.currentTime)}
+            onLoadedMetadata={(e) => {
+              if (Number.isFinite(e.currentTarget.duration)) setDur(e.currentTarget.duration);
+              if (resumeAt.current !== null) {
+                e.currentTarget.currentTime = resumeAt.current;
+                resumeAt.current = null;
+              }
+            }}
+            onEnded={() => setPlaying(false)}
+            onError={(e) => void onAudioError(e.currentTarget)}
+          />
+        )}
         <div className="flex items-center gap-3">
           <button
             onClick={toggle}
@@ -420,21 +481,21 @@ function Player({ track, userId, onClose }: { track: Track; userId: string; onCl
             {track.ai_voice && (
               <p className="text-[11px] text-on-surface-variant">AI-generated voice</p>
             )}
-            {srcUrl ? (
+            {srcUrl !== null ? (
               <div className="mt-1 flex items-center gap-2">
                 <span className="w-9 text-[11px] tabular-nums text-on-surface-variant">
-                  {fmt(pos)}
+                  {fmt(dragPos ?? pos)}
                 </span>
                 <input
                   type="range"
                   min={0}
                   max={dur || track.duration_seconds || 1}
-                  value={pos}
-                  onChange={(e) => {
-                    const v = Number(e.target.value);
-                    setPos(v);
-                    if (audioRef.current) audioRef.current.currentTime = v;
-                  }}
+                  value={dragPos ?? pos}
+                  onChange={(e) => setDragPos(Number(e.target.value))}
+                  onPointerUp={commitSeek}
+                  onKeyUp={commitSeek}
+                  onPointerCancel={() => setDragPos(null)}
+                  onBlur={() => setDragPos(null)}
                   className="h-1 flex-1 accent-wood-warm"
                 />
                 <span className="w-9 text-right text-[11px] tabular-nums text-on-surface-variant">
@@ -448,12 +509,9 @@ function Player({ track, userId, onClose }: { track: Track; userId: string; onCl
             )}
           </div>
           <button
-            onClick={() => {
-              void saveProgress();
-              onClose();
-            }}
+            onClick={onClose}
             aria-label="Close player"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-on-surface-variant hover:text-primary"
+            className="-mt-1 flex h-9 w-9 shrink-0 self-start items-center justify-center rounded-full text-on-surface-variant hover:text-primary"
           >
             <Icon name="close" />
           </button>

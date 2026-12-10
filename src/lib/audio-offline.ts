@@ -47,7 +47,8 @@ export async function getOfflineUrl(id: string): Promise<string | null> {
   try {
     const blob = await run<Blob | undefined>("readonly", (s) => s.get(id));
     return blob ? URL.createObjectURL(blob) : null;
-  } catch {
+  } catch (err) {
+    console.error("[audio-offline] could not read", err);
     return null;
   }
 }
@@ -55,8 +56,8 @@ export async function getOfflineUrl(id: string): Promise<string | null> {
 export async function deleteTrack(id: string): Promise<void> {
   try {
     await run("readwrite", (s) => s.delete(id));
-  } catch {
-    /* ignore */
+  } catch (err) {
+    console.error("[audio-offline] could not delete", err);
   }
 }
 
@@ -64,7 +65,8 @@ export async function savedTrackIds(): Promise<string[]> {
   try {
     const keys = await run<IDBValidKey[]>("readonly", (s) => s.getAllKeys());
     return (keys ?? []).map(String);
-  } catch {
+  } catch (err) {
+    console.error("[audio-offline] could not list", err);
     return [];
   }
 }
@@ -75,6 +77,6 @@ export async function clearOfflineAudio(): Promise<void> {
   try {
     await run("readwrite", (s) => s.clear());
   } catch (err) {
-    console.warn("[audio-offline] could not clear", err);
+    console.error("[audio-offline] could not clear", err);
   }
 }
