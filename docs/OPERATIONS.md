@@ -5,9 +5,9 @@ mobile app will schedule them as local notifications on the device.
 
 ## Audio library (premium content — the main paywalled asset)
 
-The Listen tab ships with a seeded catalog but no audio files. It is switched off
-(`FEATURES.listen` in `src/lib/features.ts`) until the files are in; the admin page
-below still works. Fill it from the app:
+The Listen tab lists the tracks of `public.audio_tracks` that are `published`. The
+catalogue holds nine tracks; the recordings live outside the repository. Fill it
+from the app:
 
 1. Grant yourself the **admin** role: insert a row into `public.user_roles`
    (`user_id` = your auth id, `role` = `'admin'`).
@@ -16,7 +16,10 @@ below still works. Fill it from the app:
 3. Go to **/admin → Manage audio library** (or `/admin/audio`).
 4. **Add a track** (title, category, length, free/Companion), then **Upload
    audio** on that row — the file goes to the `audio` bucket and its object name
-   is saved to `audio_track_media.storage_path`. Toggle free vs Companion per track.
+   is saved to `audio_track_media.storage_path`. Per track, toggle free vs
+   Companion, **Shown in Listen / Hidden** (`published`) and **AI voice**
+   (`ai_voice`: Listen marks the track as read by an AI voice, which OpenAI's
+   usage policy requires for its voices).
 
 Categories: `prayer`, `scripture`, `sleep`, `worship`. Free tracks act as the
 hook; the rest sit behind Companion. Licensing is your responsibility — only
@@ -26,6 +29,15 @@ upload audio you have the right to distribute.
 > which anyone can get for a free track and only subscribers (and admins) for a
 > Companion track; the catalogue rows stay readable by everyone. Uploads, edits,
 > and deletes are admin-only via `has_role`.
+
+Playback goes on with the screen locked and shows title, artwork and play/pause on
+the lock screen through `@capgo/capacitor-media-session`: on iOS it fills Now Playing
+(with `UIBackgroundModes` `audio` and the `.playback` audio session set in
+`AppDelegate`), on Android it runs a `mediaPlayback` foreground service while a track
+plays or is paused. The iOS Simulator does not draw the lock-screen player; check it on
+a device. Google Play
+asks for that service in **App content → Foreground service permissions**: use case
+Media playback, with a link to a short video of a user starting a track.
 
 ## Reports and blocks (user content)
 

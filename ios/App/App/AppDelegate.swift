@@ -1,8 +1,15 @@
+import AVFoundation
 import UIKit
 import Capacitor
 
 class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        // Listen keeps playing with the screen locked or the Silent switch on.
+        do {
+            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
+        } catch {
+            print("Audio session category not set: \(error)")
+        }
         return true
     }
 
