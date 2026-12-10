@@ -7,6 +7,7 @@ import { useEntitlement } from "@/hooks/use-entitlement";
 import { FEATURES } from "@/lib/features";
 import { saveTrack, deleteTrack, getOfflineUrl, savedTrackIds } from "@/lib/audio-offline";
 import { loadCachedCatalogue, saveCachedCatalogue } from "@/lib/audio-catalogue-cache";
+import { deviceOffline } from "@/lib/auth/session-user";
 import { resolveAudioUrl, type AudioMedia } from "@/lib/audio-source";
 import {
   clearNowPlaying,
@@ -59,6 +60,8 @@ function Listen() {
   const navigate = useNavigate();
   const { entitlement } = useEntitlement();
   const isCompanion = entitlement?.isCompanion ?? false;
+  // Until the access is known, nothing is drawn as locked.
+  const accessKnown = entitlement !== null;
   const [current, setCurrent] = useState<Track | null>(null);
   const [playing, setPlaying] = useState(false);
   const player = useRef<PlayerHandle>(null);
@@ -107,6 +110,9 @@ function Listen() {
     // Runs without a network too, so the query can fall back to the saved catalogue.
     networkMode: "always",
     queryFn: async (): Promise<Track[]> => {
+      const cached = loadCachedCatalogue<Track>();
+      // Offline a request would wait for the token refresh to give up before failing.
+      if (cached && deviceOffline()) return cached;
       const { data, error } = await supabase
         .from("audio_tracks")
         .select(
@@ -115,7 +121,6 @@ function Listen() {
         .eq("published", true)
         .order("sort");
       if (error) {
-        const cached = loadCachedCatalogue<Track>();
         if (cached) return cached;
         throw error;
       }
@@ -130,6 +135,7 @@ function Listen() {
 
   async function onSelect(t: Track) {
     if (t.is_premium && !isCompanion) {
+      if (!accessKnown) return;
       navigate({ to: "/companion" });
       return;
     }
@@ -137,13 +143,16 @@ function Listen() {
       player.current?.toggle();
       return;
     }
+    // A downloaded copy plays without a fresh URL, so it needs no network.
+    if (saved.has(t.id)) {
+      setCurrent({ ...t, audio_url: null });
+      return;
+    }
     try {
       setCurrent({ ...t, audio_url: await resolveAudioUrl(t.media) });
     } catch (e) {
       console.error("resolveAudioUrl failed", e);
-      // A downloaded copy still plays without a fresh URL.
-      if (saved.has(t.id)) setCurrent({ ...t, audio_url: null });
-      else toast.error("Couldn't load this track", { description: (e as Error).message });
+      toast.error("Couldn't load this track", { description: (e as Error).message });
     }
   }
 
@@ -195,7 +204,7 @@ function Listen() {
                 </div>
                 <ul className="space-y-2">
                   {items.map((t) => {
-                    const locked = t.is_premium && !isCompanion;
+                    const locked = t.is_premium && accessKnown && !isCompanion;
                     const active = current?.id === t.id;
                     return (
                       <li
@@ -274,7 +283,7 @@ function Listen() {
           })
         )}
 
-        {!isCompanion && (
+        {accessKnown && !isCompanion && (
           <Link to="/companion" className="block">
             <Card tone="ink" interactive className="flex items-center justify-between gap-4">
               <div>
@@ -333,11 +342,14 @@ function Player({
   const retried = useRef(false);
   const resumeAt = useRef<number | null>(null);
 
+  const storagePath = track.media?.storage_path ?? null;
+  const externalUrl = track.media?.external_url ?? null;
+
   // Prefer an offline copy if the user downloaded this track.
   useEffect(() => {
     let cancelled = false;
     let objUrl: string | null = null;
-    void getOfflineUrl(track.id).then((url) => {
+    void getOfflineUrl(track.id).then(async (url) => {
       if (cancelled) {
         if (url) URL.revokeObjectURL(url);
         return;
@@ -345,15 +357,29 @@ function Player({
       if (url) {
         objUrl = url;
         setSrcUrl(url);
-      } else {
+        return;
+      }
+      // A track picked as downloaded comes without a URL; if its copy is gone, stream it.
+      if (track.audio_url || !(storagePath || externalUrl) || deviceOffline()) {
         setSrcUrl(track.audio_url ?? null);
+        return;
+      }
+      try {
+        const signed = await resolveAudioUrl({
+          storage_path: storagePath,
+          external_url: externalUrl,
+        });
+        if (!cancelled) setSrcUrl(signed);
+      } catch (err) {
+        console.error("[listen] resolveAudioUrl failed", err);
+        if (!cancelled) setSrcUrl(null);
       }
     });
     return () => {
       cancelled = true;
       if (objUrl) URL.revokeObjectURL(objUrl);
     };
-  }, [track.id, track.audio_url]);
+  }, [track.id, track.audio_url, storagePath, externalUrl]);
 
   async function onAudioError(el: HTMLAudioElement) {
     console.error("[listen] audio failed", el.error);

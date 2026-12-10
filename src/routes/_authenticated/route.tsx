@@ -1,12 +1,26 @@
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
-import { supabase } from "@/integrations/supabase/client";
+import { useEffect } from "react";
+import { createFileRoute, Outlet, redirect, useRouter } from "@tanstack/react-router";
+import { signedInUser } from "@/lib/auth/session-user";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
   beforeLoad: async () => {
-    const { data, error } = await supabase.auth.getUser();
-    if (error || !data.user) throw redirect({ to: "/auth" });
-    return { user: data.user };
+    const user = await signedInUser();
+    if (!user) throw redirect({ to: "/auth" });
+    return { user };
   },
-  component: () => <Outlet />,
+  component: Authenticated,
 });
+
+function Authenticated() {
+  const router = useRouter();
+
+  // A session let in offline is checked with the server once the network is back.
+  useEffect(() => {
+    const recheck = () => void router.invalidate();
+    window.addEventListener("online", recheck);
+    return () => window.removeEventListener("online", recheck);
+  }, [router]);
+
+  return <Outlet />;
+}
