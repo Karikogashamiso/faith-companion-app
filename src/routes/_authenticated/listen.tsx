@@ -427,6 +427,12 @@ function Player({
     else resume();
   }
 
+  // Not the autoplay attribute: after the app has been in the background iOS can skip it
+  // without an error, while play() still starts the track.
+  useEffect(() => {
+    if (srcUrl) resume();
+  }, [srcUrl]);
+
   useImperativeHandle(ref, () => ({ toggle }));
 
   useEffect(() => onPlayingChange(playing), [playing, onPlayingChange]);
@@ -473,7 +479,6 @@ function Player({
           <audio
             ref={audioRef}
             src={srcUrl}
-            autoPlay
             onPlay={() => setPlaying(true)}
             onPlaying={(e) => reportPosition(e.currentTarget)}
             onPause={(e) => {
