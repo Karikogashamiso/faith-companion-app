@@ -16,6 +16,7 @@ import {
   setNowPlayingPosition,
   setNowPlayingState,
 } from "@/lib/media-session";
+import { PLAY_CHECK_INTERVAL_MS, stallStep } from "@/lib/playback-stall";
 import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
 import { Card, EmptyState, IconBadge, ScreenTitle, Skeleton } from "@/components/app/ui";
@@ -321,6 +322,8 @@ type PlayerHandle = { toggle: () => void };
 
 const SKIP_SECONDS = 10;
 
+type PlayStatus = "paused" | "starting" | "playing";
+
 function Player({
   ref,
   track,
@@ -333,7 +336,8 @@ function Player({
   onClose: () => void;
 }) {
   const audioRef = useRef<HTMLAudioElement>(null);
-  const [playing, setPlaying] = useState(false);
+  const [status, setStatus] = useState<PlayStatus>("paused");
+  const playing = status === "playing";
   const [pos, setPos] = useState(0);
   const [dur, setDur] = useState(track.duration_seconds);
   // undefined until the offline lookup settles, so a downloaded track never starts from the network.
@@ -341,6 +345,10 @@ function Player({
   const [dragPos, setDragPos] = useState<number | null>(null);
   const retried = useRef(false);
   const resumeAt = useRef<number | null>(null);
+  const playRequest = useRef(0);
+  // Where and when the current play request started; cleared once the position moves.
+  const startFrom = useRef<{ time: number; at: number } | null>(null);
+  const reloaded = useRef(false);
 
   const storagePath = track.media?.storage_path ?? null;
   const externalUrl = track.media?.external_url ?? null;
@@ -396,7 +404,7 @@ function Player({
         console.error("[listen] resolveAudioUrl failed", err);
       }
     }
-    setPlaying(false);
+    setStatus("paused");
     toast.error("Couldn't play this track", {
       description: srcUrl?.startsWith("blob:")
         ? "The downloaded copy could not be played. Remove the download and save it again."
@@ -414,18 +422,52 @@ function Player({
   function resume() {
     const el = audioRef.current;
     if (!el) return;
+    const request = ++playRequest.current;
     void el.play().catch((err) => {
       console.error("play failed", err);
-      setPlaying(false);
+      if (request === playRequest.current) setStatus("paused");
     });
   }
 
   function toggle() {
     const el = audioRef.current;
     if (!el || !srcUrl) return;
-    if (playing) el.pause();
-    else resume();
+    if (el.paused) resume();
+    else el.pause();
   }
+
+  function awaitSound(el: HTMLAudioElement) {
+    startFrom.current = { time: el.currentTime, at: Date.now() };
+    setStatus("starting");
+  }
+
+  // The icon shows pause only once the position moves: play() can be accepted and still stay
+  // silent, which iOS does with a Play queued while the app was suspended.
+  useEffect(() => {
+    if (status !== "starting") return;
+    const timer = setInterval(() => {
+      const el = audioRef.current;
+      const from = startFrom.current;
+      if (!el || !from) return;
+      const step = stallStep(Date.now() - from.at, el.readyState, reloaded.current);
+      if (step === "wait") return;
+      if (step === "reload") {
+        console.warn("[listen] no sound after play(), reloading the track");
+        reloaded.current = true;
+        resumeAt.current = el.currentTime;
+        startFrom.current = { time: el.currentTime, at: Date.now() };
+        el.load();
+        resume();
+        return;
+      }
+      console.warn("[listen] no sound after reloading, giving up");
+      reloaded.current = false;
+      startFrom.current = null;
+      el.pause();
+      setStatus("paused");
+    }, PLAY_CHECK_INTERVAL_MS);
+    return () => clearInterval(timer);
+  }, [status]);
 
   // Not the autoplay attribute: after the app has been in the background iOS can skip it
   // without an error, while play() still starts the track.
@@ -479,14 +521,31 @@ function Player({
           <audio
             ref={audioRef}
             src={srcUrl}
-            onPlay={() => setPlaying(true)}
+            onPlay={(e) => awaitSound(e.currentTarget)}
+            onWaiting={(e) => {
+              if (!e.currentTarget.paused) awaitSound(e.currentTarget);
+            }}
             onPlaying={(e) => reportPosition(e.currentTarget)}
             onPause={(e) => {
-              setPlaying(false);
+              startFrom.current = null;
+              reloaded.current = false;
+              setStatus("paused");
               reportPosition(e.currentTarget);
             }}
+            onSeeking={(e) => {
+              if (startFrom.current) startFrom.current.time = e.currentTarget.currentTime;
+            }}
             onSeeked={(e) => reportPosition(e.currentTarget)}
-            onTimeUpdate={(e) => setPos(e.currentTarget.currentTime)}
+            onTimeUpdate={(e) => {
+              const el = e.currentTarget;
+              setPos(el.currentTime);
+              const from = startFrom.current;
+              if (from && !el.paused && el.currentTime > from.time) {
+                startFrom.current = null;
+                reloaded.current = false;
+                setStatus("playing");
+              }
+            }}
             onLoadedMetadata={(e) => {
               if (Number.isFinite(e.currentTarget.duration)) setDur(e.currentTarget.duration);
               if (resumeAt.current !== null) {
@@ -494,7 +553,7 @@ function Player({
                 resumeAt.current = null;
               }
             }}
-            onEnded={() => setPlaying(false)}
+            onEnded={() => setStatus("paused")}
             onError={(e) => void onAudioError(e.currentTarget)}
           />
         )}
@@ -502,10 +561,14 @@ function Player({
           <button
             onClick={toggle}
             disabled={!srcUrl}
-            aria-label={playing ? "Pause" : "Play"}
+            aria-label={status === "paused" ? "Play" : "Pause"}
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary disabled:opacity-40"
           >
-            <Icon name={playing ? "pause" : "play_arrow"} filled />
+            <Icon
+              name={status === "starting" ? "progress_activity" : playing ? "pause" : "play_arrow"}
+              filled
+              className={status === "starting" ? "animate-spin" : ""}
+            />
           </button>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold text-primary">{track.title}</p>
