@@ -7,7 +7,7 @@ import { signOut } from "@/lib/sign-out";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
-import { Button, Card, IconBadge } from "@/components/app/ui";
+import { Button, Card, Field, IconBadge } from "@/components/app/ui";
 import { getStoredTheme, setTheme, type Theme } from "@/lib/theme";
 import { entitlementQueryKey, fetchEntitlement } from "@/hooks/use-entitlement";
 import { followAppReturns, rememberStoreVisit } from "@/lib/store-return";
@@ -20,6 +20,7 @@ import { useBackButton } from "@/hooks/use-back-button";
 import { AdminSettingsRow } from "@/components/app/admin-settings-row";
 import { SETTINGS_TRADITIONS, TRADITION_LABELS, type Tradition } from "@/lib/traditions";
 import { errorToast } from "@/lib/error-toast";
+import { DISPLAY_NAME_HINT } from "@/lib/shown-name";
 
 const THEME_OPTIONS: { value: Theme; label: string; icon: string }[] = [
   { value: "light", label: "Light", icon: "light_mode" },
@@ -256,7 +257,7 @@ function Settings() {
           </Link>
         </section>
 
-        <Field label="Display name">
+        <Field label="Display name" hint={DISPLAY_NAME_HINT}>
           <input
             type="text"
             value={profile.display_name ?? ""}
@@ -480,16 +481,5 @@ function StoreSubscriptionNotice({
         </p>
       )}
     </div>
-  );
-}
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <label className="block space-y-2">
-      <span className="text-xs font-semibold uppercase tracking-widest text-wood-warm">
-        {label}
-      </span>
-      {children}
-    </label>
   );
 }
