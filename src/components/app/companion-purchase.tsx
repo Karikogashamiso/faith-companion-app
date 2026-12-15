@@ -6,6 +6,7 @@ import { companionBenefits, purchaseLabel, renewalTerms } from "@/lib/companion-
 import { isNativePlatform, nativePlatform } from "@/lib/native";
 import { purchasePlan, restoreNative } from "@/lib/native-iap";
 import { getLocalizedPricing, PLAN_IDS, type PlanId } from "@/lib/pricing";
+import { purchaseErrorCode, purchaseProblem } from "@/lib/purchase-errors";
 import { SITE_PAGES } from "@/lib/site-pages";
 import { priceParts, priceTextClass } from "@/lib/price-text";
 import { type PaywallPrices, paywallPrices, type StorePlans, yearlyNote } from "@/lib/store-plans";
@@ -108,10 +109,10 @@ export function CompanionPurchase({
       if (res.ok) {
         await activate("purchase");
       } else if (res.reason !== "cancelled") {
-        console.error("[purchase] purchase failed", res.reason, res.message);
-        toast.error("Purchase didn't complete", {
-          description: res.message ?? "Please try again.",
-        });
+        const code = purchaseErrorCode(res.error);
+        console.error("[purchase] purchase failed", res.reason, code, res.error);
+        const { title, description, pending } = purchaseProblem(res.error);
+        (pending ? toast : toast.error)(title, { description });
       }
     } catch (e) {
       console.error("[purchase] purchase failed", e);
