@@ -22,9 +22,10 @@ BEGIN
 END;
 $$;
 
--- 2. Take back the names the old version of handle_new_user made from an email. An account
--- with a name in its metadata is left alone: there the name may be the person's own choice.
--- Someone without one who typed exactly this in Settings cannot be told apart and loses it.
+-- 2. Take back the names the old version of handle_new_user made from an email. A name that
+-- is also in the metadata came from the person or the provider and stays. Any other name in
+-- the metadata was saved after the profile was made, as with Apple, so it proves nothing.
+-- Someone who typed exactly this in Settings cannot be told apart and loses it.
 UPDATE public.profiles p
 SET display_name = NULL
 FROM auth.users u
@@ -34,7 +35,7 @@ WHERE u.id = p.id
     nullif(btrim(u.raw_user_meta_data->>'display_name'), ''),
     nullif(btrim(u.raw_user_meta_data->>'full_name'), ''),
     nullif(btrim(u.raw_user_meta_data->>'name'), '')
-  ) IS NULL;
+  ) IS DISTINCT FROM p.display_name;
 
 -- 3. The name as other people see it, or NULL. Same rule as in post_global_prayer.
 CREATE OR REPLACE FUNCTION private.shown_name(_display_name text)
