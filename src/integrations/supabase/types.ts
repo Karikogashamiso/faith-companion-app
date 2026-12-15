@@ -1609,6 +1609,14 @@ export type Database = {
       };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       join_group_by_code: { Args: { _code: string }; Returns: string };
+      list_group_people: {
+        Args: { _group_id: string };
+        Returns: {
+          display_name: string;
+          share_progress: boolean;
+          user_id: string;
+        }[];
+      };
       list_my_blocks: {
         Args: Record<PropertyKey, never>;
         Returns: {
