@@ -7,6 +7,7 @@ import { Icon } from "@/components/app/icon";
 import { Button, Card, Chip, EmptyState, Skeleton } from "@/components/app/ui";
 import { challengeProgress } from "@/lib/challenge";
 import { errorToast } from "@/lib/error-toast";
+import { sendQuery } from "@/lib/send-query";
 
 export const Route = createFileRoute("/_authenticated/challenges/$slug")({
   head: () => ({ meta: [{ title: "Challenge · Candlelit Word" }] }),
@@ -77,14 +78,18 @@ function ChallengeDetail() {
     mutationFn: async (nextDay: number) => {
       const c = q.data!.challenge;
       const isLast = nextDay >= c.day_count;
-      const { error } = await (supabase as any)
+      // Only from the day before: a second tap or another device finds no row to change,
+      // and the day gives its XP once.
+      const { data: saved, error } = await (supabase as any)
         .from("challenge_participants")
         .update({
           last_completed_day: nextDay,
           completed_at: isLast ? new Date().toISOString() : null,
         })
         .eq("user_id", user.id)
-        .eq("challenge_id", c.id);
+        .eq("challenge_id", c.id)
+        .eq("last_completed_day", nextDay - 1)
+        .select("challenge_id");
       if (error) throw error;
       // Best-effort streak credit — never block completion if it fails.
       await supabase.from("daily_activity").upsert(
@@ -95,12 +100,14 @@ function ChallengeDetail() {
         },
         { onConflict: "user_id,activity_date" },
       );
-      return isLast;
+      return { isLast, isNew: saved.length > 0 };
     },
-    onSuccess: (isLast) => {
-      toast.success(isLast ? "Challenge complete! 🎉" : "Day complete 🙏");
-      void supabase.rpc("add_xp" as any, { _amount: 10 });
-      qc.invalidateQueries({ queryKey: key });
+    onSuccess: ({ isLast, isNew }) => {
+      if (isNew) {
+        toast.success(isLast ? "Challenge complete! 🎉" : "Day complete 🙏");
+        void sendQuery("[challenges] add_xp", supabase.rpc("add_xp", { _amount: 10 }));
+      }
+      return qc.invalidateQueries({ queryKey: key });
     },
     onError: (e) => errorToast("challenges", "Couldn't save", e),
   });

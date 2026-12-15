@@ -9,6 +9,7 @@ import { GroupExit } from "@/components/app/group-exit";
 import { GroupGone, LoadFailed } from "@/components/app/group-states";
 import { Avatar, Button, Card, Chip, Textarea } from "@/components/app/ui";
 import { openedFromGroup } from "@/hooks/use-groups-return";
+import { unlockAchievement } from "@/lib/achievements";
 import { mayBeGone, NO_SESSION, rowState, type RowState } from "@/lib/group-access";
 
 export const Route = createFileRoute("/_authenticated/groups/$groupId/")({
@@ -158,7 +159,7 @@ function GroupHome() {
       return;
     }
     setMyPrayed(new Set([...myPrayed, reqId]));
-    void supabase.rpc("unlock_achievement" as any, { _code: "intercessor" });
+    void unlockAchievement("intercessor");
     void load(); // refresh prayed counts
   }
 

@@ -4,16 +4,20 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell, SectionHeading } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
+import { Skeleton } from "@/components/app/ui";
 import { useBackButton } from "@/hooks/use-back-button";
 import { startReadingPlan } from "@/hooks/use-active-plans";
-import {
-  AI_ON_MEANS,
-  aiEnabledPatch,
-  canLeaveAiStep,
-  savedAiChoice,
-  type AiChoice,
-} from "@/lib/ai-consent";
+import { AI_ON_MEANS, canLeaveAiStep, type AiChoice } from "@/lib/ai-consent";
+import { saveLatest } from "@/lib/save-latest";
+import { sendQuery } from "@/lib/send-query";
 import { cn } from "@/lib/utils";
+import {
+  resumeWelcome,
+  welcomeDonePatch,
+  welcomeStepPatch,
+  type WelcomeAnswers,
+  type WelcomeProgress,
+} from "@/lib/welcome-progress";
 import {
   OFFERED_TRADITIONS,
   TRADITION_LABELS,
@@ -33,11 +37,6 @@ import {
 
 export const Route = createFileRoute("/_authenticated/welcome")({
   head: () => ({ meta: [{ title: "Welcome · Candlelit Word" }] }),
-  validateSearch: (search: Record<string, unknown>) => {
-    const raw = Number(search.step);
-    const step = Number.isFinite(raw) ? Math.max(0, Math.min(2, Math.trunc(raw))) : undefined;
-    return step === undefined ? {} : { step };
-  },
   component: WelcomeWizard,
 });
 
@@ -63,58 +62,60 @@ const TRADITIONS = OFFERED_TRADITIONS.map((value) => ({
 
 type Plan = { id: string; title: string; description: string | null; day_count: number };
 
-type WelcomeProgress = {
-  step?: number;
-  tradition?: Tradition;
-  /** The answer on the AI step; absent until the person picks Yes or No. */
-  ai_choice?: boolean | null;
-  plan_id?: string | null;
-  completed_at?: string | null;
-};
+/**
+ * Saves a step, but never over a finished set-up: a late request must not bring the
+ * person back here.
+ */
+function saveStep({ userId, answers }: { userId: string; answers: WelcomeAnswers }) {
+  return sendQuery(
+    "[welcome] saving the step",
+    supabase
+      .from("profiles")
+      .update(welcomeStepPatch(answers))
+      .eq("id", userId)
+      .is("welcome_progress->>completed_at", null),
+  );
+}
 
 function WelcomeWizard() {
   const navigate = useNavigate();
-  const { step: stepFromUrl } = Route.useSearch();
-  const [step, setStep] = useState(stepFromUrl ?? 0);
+  const { user } = Route.useRouteContext();
+  const userId = user.id;
+  const [step, setStep] = useState(0);
   const [saving, setSaving] = useState(false);
-  const [hydrated, setHydrated] = useState(false);
+  /** Without the saved progress nothing is saved until the end: a step would wipe it. */
+  const [progressState, setProgressState] = useState<"reading" | "read" | "failed">("reading");
 
   const [tradition, setTradition] = useState<Tradition>("unspecified");
   const [aiChoice, setAiChoice] = useState<AiChoice>(null);
   const [plans, setPlans] = useState<Plan[]>([]);
   const [planId, setPlanId] = useState<string | null>(null);
-  const [userId, setUserId] = useState<string | null>(null);
+  const [steps] = useState(() => saveLatest(saveStep));
 
   // Pull the user's current settings + saved wizard progress so they can
   // resume on any device, and load the starter plan catalog.
   useEffect(() => {
     void (async () => {
-      const { data: auth } = await supabase.auth.getUser();
-      if (!auth.user) return;
-      setUserId(auth.user.id);
-
-      const { data: prof } = await supabase
+      const { data: prof, error } = await supabase
         .from("profiles")
-        .select("tradition, welcome_progress")
-        .eq("id", auth.user.id)
+        .select("tradition, ai_enabled, welcome_progress")
+        .eq("id", userId)
         .maybeSingle();
-      if (prof?.tradition) setTradition(prof.tradition);
-      const progress = ((prof as unknown as { welcome_progress?: WelcomeProgress } | null)
-        ?.welcome_progress ?? {}) as WelcomeProgress;
+      if (error) console.error("[welcome] reading the saved progress failed", error);
+      const progress = (prof?.welcome_progress ?? {}) as WelcomeProgress;
       // If the user already finished the wizard, don't drag them back through it.
       if (progress.completed_at) {
         navigate({ to: "/home" });
         return;
       }
-      if (progress.tradition) setTradition(progress.tradition);
-      setAiChoice(savedAiChoice(progress));
-      if (progress.plan_id) setPlanId(progress.plan_id);
-      // URL ?step overrides the saved position (used by "Continue onboarding").
-      if (typeof stepFromUrl === "number") {
-        setStep(stepFromUrl);
-      } else if (typeof progress.step === "number") {
-        setStep(Math.max(0, Math.min(2, progress.step)));
+      if (prof) {
+        const saved = resumeWelcome(prof, progress);
+        setTradition(saved.tradition);
+        setAiChoice(saved.aiChoice);
+        setPlanId(saved.planId);
+        setStep(saved.step);
       }
+      setProgressState(prof ? "read" : "failed");
 
       const { data: pl } = await supabase
         .from("reading_plans")
@@ -125,39 +126,32 @@ function WelcomeWizard() {
         setPlans(pl as Plan[]);
         if (!progress.plan_id) setPlanId((pl[0] as Plan | undefined)?.id ?? null);
       }
-      setHydrated(true);
     })();
-  }, []);
+  }, [navigate, userId]);
 
   // Persist progress whenever any answer or step changes so a return visit
   // — even from a different device — picks up right where they left off.
   useEffect(() => {
-    if (!hydrated || !userId) return;
-    const progress: WelcomeProgress = {
-      step,
-      tradition,
-      ai_choice: aiChoice,
-      plan_id: planId,
-    };
-    void supabase
-      .from("profiles")
-      .update({ welcome_progress: progress as never })
-      .eq("id", userId);
-  }, [hydrated, userId, step, tradition, aiChoice, planId]);
+    if (progressState !== "read") return;
+    steps.push({ userId, answers: { step, tradition, aiChoice, planId } });
+  }, [steps, progressState, userId, step, tradition, aiChoice, planId]);
 
-  async function saveProfile() {
-    if (!userId) return;
-    await supabase
-      .from("profiles")
-      .update({ tradition, ...aiEnabledPatch(aiChoice) })
-      .eq("id", userId);
+  /** Keeps the answers and marks the set-up done; no AI answer leaves AI as it is. */
+  async function saveDone() {
+    steps.clear();
+    const answers = { step, tradition, aiChoice, planId };
+    await sendQuery(
+      "[welcome] saving the end of the set-up",
+      supabase
+        .from("profiles")
+        .update(welcomeDonePatch(answers, new Date().toISOString()))
+        .eq("id", userId),
+    );
   }
 
   async function startPlanAndFinish() {
-    if (!userId) return;
     setSaving(true);
     try {
-      await saveProfile();
       let planStarted = false;
       if (planId) {
         try {
@@ -168,18 +162,7 @@ function WelcomeWizard() {
           toast.error("Couldn't start the plan", { description: "You can start one from Plans." });
         }
       }
-      await supabase
-        .from("profiles")
-        .update({
-          welcome_progress: {
-            step: 2,
-            tradition,
-            ai_choice: aiChoice,
-            plan_id: planId,
-            completed_at: new Date().toISOString(),
-          } as never,
-        })
-        .eq("id", userId);
+      await saveDone();
       toast.success("You're all set", {
         description: planStarted ? "Your first reading is ready on Today." : undefined,
       });
@@ -190,27 +173,20 @@ function WelcomeWizard() {
   }
 
   async function skipToApp() {
-    // Persist the tradition and the AI answer if there is one; no answer leaves AI as it is.
-    await saveProfile();
-    if (userId) {
-      await supabase
-        .from("profiles")
-        .update({
-          welcome_progress: {
-            step,
-            tradition,
-            ai_choice: aiChoice,
-            plan_id: planId,
-            completed_at: new Date().toISOString(),
-          } as never,
-        })
-        .eq("id", userId);
-    }
+    await saveDone();
     navigate({ to: "/home" });
   }
 
   // Android back does what a step's Back button does; on the first step it leaves the screen.
   useBackButton(() => setStep((s) => Math.max(0, s - 1)), step > 0);
+
+  if (progressState === "reading") {
+    return (
+      <AppShell title="Welcome">
+        <Skeleton className="h-96" />
+      </AppShell>
+    );
+  }
 
   return (
     <AppShell title="Welcome">

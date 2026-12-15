@@ -1,6 +1,7 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { unlockAchievement } from "@/lib/achievements";
 import { ApiError, apiErrorMessage, callFunction } from "@/lib/api";
 import { AI_OFF_NOTICE, isAiOn } from "@/lib/ai-consent";
 import { supabase } from "@/integrations/supabase/client";
@@ -144,7 +145,8 @@ function StudyPage() {
           stripped: result.stripped,
         },
       ]);
-      void supabase.rpc("unlock_achievement" as any, { _code: "seeker" });
+      // No celebration next to an answer to someone in distress; the next question earns it.
+      if (result.crisis === "none") void unlockAchievement("seeker");
     } catch (err) {
       const code = err instanceof ApiError ? err.code : null;
       if (code === "not_found") setConversationId(null);
