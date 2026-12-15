@@ -1,4 +1,5 @@
 import type { Database } from "@/integrations/supabase/types";
+import { apiErrorMessage } from "./api-error";
 
 export type ReportableKind = Database["public"]["Enums"]["reportable_kind"];
 export type ReportReason = Database["public"]["Enums"]["report_reason"];
@@ -14,6 +15,9 @@ export const REPORT_REASONS: ReadonlyArray<{ value: ReportReason; label: string 
 
 /** Same limit as the server's check in report_content. */
 export const REPORT_NOTE_MAX_LENGTH = 300;
+
+/** Same limit as the server's check in post_global_prayer. */
+export const WALL_POST_MAX_LENGTH = 600;
 
 export const KIND_LABELS: Record<ReportableKind, string> = {
   wall_post: "Prayer Wall post",
@@ -57,5 +61,7 @@ export function moderationErrorMessage(error: { message?: string } | null | unde
   if (isItemGone(error)) return "This is no longer available.";
   if (msg.includes("invalid_note"))
     return `Please keep the note under ${REPORT_NOTE_MAX_LENGTH} characters.`;
-  return "Something went wrong. Please try again.";
+  if (msg.includes("invalid_body"))
+    return `Please write something, up to ${WALL_POST_MAX_LENGTH} characters.`;
+  return apiErrorMessage(error);
 }

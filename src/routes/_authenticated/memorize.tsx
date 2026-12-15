@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
@@ -16,6 +15,7 @@ import {
 } from "@/components/app/ui";
 import { addDaysISO, isMastered, MASTERED_STAGE, reviewMemory } from "@/lib/memorization";
 import { todayLocalISO } from "@/lib/streak";
+import { errorToast } from "@/lib/error-toast";
 
 export const Route = createFileRoute("/_authenticated/memorize")({
   head: () => ({ meta: [{ title: "Memorize · Candlelit Word" }] }),
@@ -68,7 +68,7 @@ function Memorize() {
       })
       .eq("id", v.id);
     if (error) {
-      toast.error("Couldn't save your review", { description: error.message });
+      errorToast("memorize", "Couldn't save your review", error);
       return; // keep the card so the review isn't silently lost
     }
     setRevealed(false);

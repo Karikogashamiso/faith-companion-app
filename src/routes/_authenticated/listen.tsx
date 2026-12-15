@@ -17,6 +17,7 @@ import {
   setNowPlayingState,
 } from "@/lib/media-session";
 import { PLAY_CHECK_INTERVAL_MS, stallStep } from "@/lib/playback-stall";
+import { errorToast } from "@/lib/error-toast";
 import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
 import { Card, EmptyState, IconBadge, ScreenTitle, Skeleton } from "@/components/app/ui";
@@ -95,12 +96,15 @@ function Listen() {
     setDownloading(t.id);
     try {
       const url = await resolveAudioUrl(t.media);
-      if (!url) throw new Error("Audio is not available");
+      if (!url) {
+        toast.error("Download failed", { description: "Audio is not available." });
+        return;
+      }
       await saveTrack(t.id, url);
       setSaved((s) => new Set(s).add(t.id));
       toast.success("Saved for offline");
     } catch (e) {
-      toast.error("Download failed", { description: (e as Error).message });
+      errorToast("listen", "Download failed", e);
     } finally {
       setDownloading(null);
     }
@@ -152,8 +156,7 @@ function Listen() {
     try {
       setCurrent({ ...t, audio_url: await resolveAudioUrl(t.media) });
     } catch (e) {
-      console.error("resolveAudioUrl failed", e);
-      toast.error("Couldn't load this track", { description: (e as Error).message });
+      errorToast("listen", "Couldn't load this track", e);
     }
   }
 

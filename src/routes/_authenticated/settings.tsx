@@ -19,6 +19,7 @@ import { pickableVersionsQuery } from "@/hooks/use-pickable-versions";
 import { useBackButton } from "@/hooks/use-back-button";
 import { AdminSettingsRow } from "@/components/app/admin-settings-row";
 import { SETTINGS_TRADITIONS, TRADITION_LABELS, type Tradition } from "@/lib/traditions";
+import { errorToast } from "@/lib/error-toast";
 
 const THEME_OPTIONS: { value: Theme; label: string; icon: string }[] = [
   { value: "light", label: "Light", icon: "light_mode" },
@@ -145,7 +146,7 @@ function Settings() {
     setSaving(false);
     if (error) {
       setProfile(prev); // revert the optimistic change on failure
-      toast.error("Couldn't save", { description: error.message });
+      errorToast("settings", "Couldn't save", error);
       return;
     }
     setMsg("Saved");

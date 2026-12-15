@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { callFunction } from "@/lib/api";
+import { errorToast } from "@/lib/error-toast";
 import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
 import { Button, Card, Chip, EmptyState, ScreenTitle, Skeleton } from "@/components/app/ui";
@@ -130,7 +131,7 @@ function Feelings() {
       .insert({ user_id: user.id, verse_id: h.id, collection: mood?.label ?? "Saved" });
     if (!error) toast("Saved to your journal");
     else if (error.code === "23505") toast("Already saved");
-    else toast.error("Couldn't save", { description: error.message });
+    else errorToast("feelings", "Couldn't save", error);
   }
 
   return (

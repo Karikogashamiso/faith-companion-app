@@ -14,6 +14,7 @@ import {
   type ReportableKind,
   type ReportResolution,
 } from "@/lib/moderation";
+import { apiErrorMessage } from "@/lib/api-error";
 import { useIsAdmin } from "@/hooks/use-is-admin";
 
 export const Route = createFileRoute("/_authenticated/admin_/reports")({
@@ -39,7 +40,10 @@ function ReportsAdmin() {
     enabled: isAdmin.data === true,
     queryFn: async () => {
       const { data, error } = await supabase.rpc("admin_list_reports");
-      if (error) throw error;
+      if (error) {
+        console.error("[admin-reports] load failed", error);
+        throw error;
+      }
       return data ?? [];
     },
   });
@@ -104,7 +108,7 @@ function ReportsAdmin() {
           <EmptyState
             icon="error"
             title="Couldn't load reports"
-            description={(items.error as Error).message}
+            description={apiErrorMessage(items.error)}
           />
         ) : items.data && items.data.length > 0 ? (
           <ul className="space-y-3">

@@ -16,6 +16,7 @@ import {
   Skeleton,
   Textarea,
 } from "@/components/app/ui";
+import { errorToast } from "@/lib/error-toast";
 
 export const Route = createFileRoute("/_authenticated/prayers")({
   head: () => ({ meta: [{ title: "My Prayers · Candlelit Word" }] }),
@@ -71,7 +72,7 @@ function Prayers() {
       setBody("");
       await qc.invalidateQueries({ queryKey: key });
     },
-    onError: (e) => toast.error("Couldn't save prayer", { description: (e as Error).message }),
+    onError: (e) => errorToast("prayers", "Couldn't save prayer", e),
   });
 
   const answer = useMutation({
@@ -92,7 +93,7 @@ function Prayers() {
       toast.success("Marked as answered 🙏");
       qc.invalidateQueries({ queryKey: key });
     },
-    onError: (e) => toast.error("Couldn't update", { description: (e as Error).message }),
+    onError: (e) => errorToast("prayers", "Couldn't update", e),
   });
 
   const remove = useMutation({
@@ -101,7 +102,7 @@ function Prayers() {
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: key }),
-    onError: (e) => toast.error("Couldn't delete", { description: (e as Error).message }),
+    onError: (e) => errorToast("prayers", "Couldn't delete", e),
   });
 
   const open = (q.data ?? []).filter((p) => !p.answered);

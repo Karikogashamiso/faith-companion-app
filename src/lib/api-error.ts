@@ -79,7 +79,17 @@ export function apiErrorFromBody(status: number, body: unknown): ApiError {
   return new ApiError("internal", status);
 }
 
-/** Text to show for any error thrown by an API call. */
+// Chrome, Safari and Firefox each word a request that got no answer differently.
+const NO_ANSWER =
+  /failed to fetch|\bload failed|networkerror|network connection|offline|timed out/i;
+
+/** Text to show for any error: of an Edge Function, the database, the storage or the device. */
 export function apiErrorMessage(err: unknown): string {
-  return err instanceof ApiError ? err.message : FALLBACK_MESSAGES.internal;
+  if (err instanceof ApiError) return err.message;
+  const { name = "", message = "" } = (err ?? {}) as { name?: string; message?: string };
+  if (NO_ANSWER.test(message)) return FALLBACK_MESSAGES.network;
+  if (/not.authenticated|jwt expired/i.test(message)) return FALLBACK_MESSAGES.unauthorized;
+  if (name === "QuotaExceededError") return "There isn't enough free space on this device.";
+  if (/exceeded the maximum allowed size/i.test(message)) return "This file is too large.";
+  return FALLBACK_MESSAGES.internal;
 }

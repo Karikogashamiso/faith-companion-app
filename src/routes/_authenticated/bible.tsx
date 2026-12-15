@@ -25,6 +25,7 @@ import { isNativePlatform } from "@/lib/native";
 import { shareText } from "@/lib/native-share";
 import { getCachedChapter, putCachedChapter } from "@/lib/chapter-cache";
 import { isPickable, resolveVersionId, type BibleVersion } from "@/lib/bible-versions";
+import { errorToast } from "@/lib/error-toast";
 import { pickableVersionsQuery } from "@/hooks/use-pickable-versions";
 import { useBackButton } from "@/hooks/use-back-button";
 
@@ -401,7 +402,7 @@ function Bible() {
     setSelected(null);
     if (!error) toast("Saved to your collection");
     else if (error.code === "23505") toast("Already saved");
-    else toast.error("Couldn't save", { description: error.message });
+    else errorToast("bible", "Couldn't save", error);
   }
 
   async function memorize(v: Verse) {
@@ -413,7 +414,7 @@ function Bible() {
     setSelected(null);
     if (!error) toast("Added to memorization");
     else if (error.code === "23505") toast("Already memorizing this");
-    else toast.error("Couldn't add", { description: error.message });
+    else errorToast("bible", "Couldn't add", error);
   }
 
   function prevChapter() {
@@ -450,7 +451,7 @@ function Bible() {
       .eq("user_id", user.id)
       .eq("verse_id", v.id);
     if (error) {
-      toast.error("Couldn't remove highlight", { description: error.message });
+      errorToast("bible", "Couldn't remove highlight", error);
       return;
     }
     const next = new Map(highlights);
@@ -468,7 +469,7 @@ function Bible() {
           .eq("verse_id", v.id)
       : await supabase.from("user_highlights").insert({ user_id: user.id, verse_id: v.id, color });
     if (error) {
-      toast.error("Couldn't highlight", { description: error.message });
+      errorToast("bible", "Couldn't highlight", error);
       return;
     }
     const next = new Map(highlights);
@@ -518,7 +519,7 @@ function Bible() {
       }
       toast("Note saved");
     } catch (e: any) {
-      toast.error("Couldn't save note", { description: e?.message });
+      errorToast("bible", "Couldn't save note", e);
     } finally {
       setNoteSaving(false);
     }

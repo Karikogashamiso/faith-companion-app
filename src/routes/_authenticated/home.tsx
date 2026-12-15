@@ -20,6 +20,7 @@ import { offersWelcomeSetUp } from "@/lib/onboarding";
 import { FEATURES } from "@/lib/features";
 import { isAiOn } from "@/lib/ai-consent";
 import { verseTextSize } from "@/lib/verse-card";
+import { errorToast } from "@/lib/error-toast";
 import { pickableVersionsQuery } from "@/hooks/use-pickable-versions";
 import { fetchTodayPlans, type TodayPlan } from "@/hooks/use-active-plans";
 
@@ -276,7 +277,7 @@ function Home() {
           .from("daily_activity")
           .upsert({ user_id: user.id, activity_date: todayLocalISO(), source: "home" });
         if (actErr) {
-          toast.error("Couldn't record today", { description: actErr.message });
+          errorToast("home", "Couldn't record today", actErr);
           return;
         }
         xpGain += DAILY_XP;
@@ -294,8 +295,7 @@ function Home() {
           { onConflict: "user_id,plan_id,day_completed" },
         );
         if (planErr) {
-          console.error("[home] recording the plan day failed", planErr);
-          toast.error("Couldn't record the plan day", { description: planErr.message });
+          errorToast("home", "Couldn't record the plan day", planErr);
         } else {
           xpGain += PLAN_DAY_XP;
           if (planToMark.currentDay >= planToMark.dayCount) planJustFinished = true;

@@ -6,6 +6,7 @@ import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
 import { Button, Card, Chip, EmptyState, Skeleton } from "@/components/app/ui";
 import { challengeProgress } from "@/lib/challenge";
+import { errorToast } from "@/lib/error-toast";
 
 export const Route = createFileRoute("/_authenticated/challenges/$slug")({
   head: () => ({ meta: [{ title: "Challenge · Candlelit Word" }] }),
@@ -69,7 +70,7 @@ function ChallengeDetail() {
       toast.success("You're in 🙏");
       qc.invalidateQueries({ queryKey: key });
     },
-    onError: (e) => toast.error("Couldn't join", { description: (e as Error).message }),
+    onError: (e) => errorToast("challenges", "Couldn't join", e),
   });
 
   const completeDay = useMutation({
@@ -101,7 +102,7 @@ function ChallengeDetail() {
       void supabase.rpc("add_xp" as any, { _amount: 10 });
       qc.invalidateQueries({ queryKey: key });
     },
-    onError: (e) => toast.error("Couldn't save", { description: (e as Error).message }),
+    onError: (e) => errorToast("challenges", "Couldn't save", e),
   });
 
   if (q.isLoading) {
