@@ -4,7 +4,7 @@ import { Icon } from "@/components/app/icon";
 import { EmptyState, ScreenTitle, Skeleton } from "@/components/app/ui";
 import { useIsAdmin } from "@/hooks/use-is-admin";
 
-export const Route = createFileRoute("/_authenticated/admin")({
+export const Route = createFileRoute("/_authenticated/admin/")({
   head: () => ({ meta: [{ title: "Admin · Candlelit Word" }] }),
   component: Admin,
 });
