@@ -9,6 +9,7 @@ import {
   stopReadingPlan,
   useActivePlanIds,
 } from "@/hooks/use-active-plans";
+import { unlockAchievement } from "@/lib/achievements";
 import {
   ACTIVE_PLAN_LIMIT,
   canStopPlans,
@@ -72,8 +73,7 @@ function Plans() {
   const start = useMutation({
     mutationFn: async (planId: string) => {
       await startReadingPlan(planId);
-      const { error } = await supabase.rpc("unlock_achievement" as any, { _code: "plan_started" });
-      if (error) console.error("[plans] achievement failed", error);
+      void unlockAchievement("plan_started");
     },
     onSuccess: async () => {
       const addedToOthers = activeIds.length > 0 && isCompanion;

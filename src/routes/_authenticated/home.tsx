@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { announceAchievement, unlockAchievement } from "@/lib/achievements";
 import { ApiError, callFunction } from "@/lib/api";
 import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
@@ -327,9 +328,7 @@ function Home() {
         description: newStreak > 1 ? `${newStreak}-day streak — keep it going` : "Day complete",
       });
       if (unlocked > 0) {
-        toast("🏅 Achievement unlocked!", {
-          description: "See it on your Progress page.",
-        });
+        announceAchievement();
       }
       void load();
     } finally {
@@ -345,26 +344,21 @@ function Home() {
     <AppShell>
       <div className="space-y-stack-lg">
         {/* First-run nudge to the short set-up (offersWelcomeSetUp): until a plan is
-            picked, unless onboarding already asked the same. If they paused midway,
-            deep-link back to the exact step. */}
+            picked, unless onboarding already asked the same. It resumes on its saved step. */}
         {offerWelcome &&
           (() => {
             const inProgress = welcomeStep !== null && welcomeStep > 0;
             const stepLabels = ["tradition", "AI preference", "first reading plan"];
             const nextLabel = stepLabels[Math.min(welcomeStep ?? 0, 2)];
             return (
-              <Link
-                to="/welcome"
-                search={inProgress ? { step: welcomeStep ?? 0 } : undefined}
-                className="block"
-              >
+              <Link to="/welcome" className="block">
                 <Card tone="accent" interactive className="flex items-center gap-4 gold-ribbon">
                   <IconBadge name={inProgress ? "play_circle" : "waving_hand"} filled tone="wood" />
                   <div className="min-w-0 flex-1">
                     <p className="font-serif text-lg text-primary">
                       {inProgress ? "Continue onboarding" : "Get set up in 60 seconds"}
                     </p>
-                    <p className="truncate text-sm text-on-surface-variant">
+                    <p className="text-sm text-on-surface-variant">
                       {inProgress
                         ? `Pick up at step ${(welcomeStep ?? 0) + 1} of 3 — ${nextLabel}.`
                         : "Pick your tradition, confirm AI, and start your first reading plan."}
@@ -481,9 +475,8 @@ function Home() {
               <button
                 type="button"
                 onClick={async () => {
-                  // Fire-and-forget: unlock the achievement on the first tap only.
+                  void unlockAchievement("plan_started");
                   if (!day1Started) {
-                    void supabase.rpc("unlock_achievement" as any, { _code: "plan_started" });
                     if (startedKey) {
                       try {
                         localStorage.setItem(startedKey, "1");
@@ -605,7 +598,7 @@ function Home() {
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-primary">Join a challenge</p>
             <p className="text-xs text-on-surface-variant">
-              Short guided journeys — and thousands praying alongside you.
+              Short guided journeys of Scripture, reflection and prayer.
             </p>
           </div>
           <Icon name="arrow_forward" className="text-on-surface-variant" />

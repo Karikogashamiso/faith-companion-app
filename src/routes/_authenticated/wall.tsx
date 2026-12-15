@@ -6,6 +6,7 @@ import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
 import { ContentActions } from "@/components/app/content-actions";
 import { Avatar, Button, Card, EmptyState, Skeleton, Textarea } from "@/components/app/ui";
+import { unlockAchievement } from "@/lib/achievements";
 import { errorToast } from "@/lib/error-toast";
 import { isItemGone, moderationErrorMessage, WALL_POST_MAX_LENGTH } from "@/lib/moderation";
 
@@ -95,7 +96,7 @@ function Wall() {
       if (isItemGone(error)) void qc.invalidateQueries({ queryKey: ["global-wall", user.id] });
       return;
     }
-    void supabase.rpc("unlock_achievement" as any, { _code: "intercessor" } as any);
+    void unlockAchievement("intercessor");
     await qc.invalidateQueries({ queryKey: ["global-wall", user.id] });
   }
 
