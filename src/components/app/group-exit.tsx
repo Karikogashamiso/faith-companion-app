@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useBackButton } from "@/hooks/use-back-button";
 import { useGroupsReturn } from "@/hooks/use-groups-return";
 import { writeState, type RowState } from "@/lib/group-access";
+import { groupExited } from "@/lib/group-exits";
 import { Button, Card } from "./ui";
 
 const COPY = {
@@ -86,12 +87,15 @@ export function GroupExit({
     const { data, error } = await (isOwner ? deleteGroup(group.id) : leaveGroup(group.id, userId));
     const result = writeState(data, error);
     if (result === "done") {
+      groupExited(group.id);
       toast(copy.done);
       if (onScreen.current) backToGroups();
       return;
     }
     if (result === "failed") console.error("[group] delete or leave failed", error);
-    if (result === "failed" || (await onStale()) !== "gone") {
+    if (result === "nothing" && (await onStale()) === "gone") {
+      groupExited(group.id);
+    } else {
       toast.error(copy.failed, {
         description: error ? "Check your connection and try again." : "Please try again.",
       });

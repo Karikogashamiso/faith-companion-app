@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/app/app-shell";
 import { LoadFailedCard } from "@/components/app/group-states";
@@ -17,6 +17,7 @@ import {
   Skeleton,
 } from "@/components/app/ui";
 import { NO_SESSION } from "@/lib/group-access";
+import { exitsSoFar, onGroupExit, withoutExited } from "@/lib/group-exits";
 
 export const Route = createFileRoute("/_authenticated/groups/")({
   head: () => ({ meta: [{ title: "Groups · Candlelit Word" }] }),
@@ -28,18 +29,21 @@ type Group = { id: string; name: string; join_code: string; owner_id: string };
 function GroupsPage() {
   const navigate = useNavigate();
   const { user } = Route.useRouteContext();
-  const [groups, setGroups] = useState<Group[] | null>(null);
+  const [read, setRead] = useState<{ rows: Group[]; exits: number } | null>(null);
   const [failed, setFailed] = useState(false);
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  useSyncExternalStore(onGroupExit, exitsSoFar, exitsSoFar);
+  const groups = read && withoutExited(read.rows, read.exits);
 
   useEffect(() => {
     void load();
   }, []);
 
   async function load() {
+    const exits = exitsSoFar();
     const { data: auth } = await supabase.auth.getSession();
     const { data, error: readError } = await supabase
       .from("groups")
@@ -47,7 +51,7 @@ function GroupsPage() {
       .order("created_at", { ascending: false });
     const error = auth.session ? readError : NO_SESSION;
     if (error) console.error("[groups] load failed", error);
-    else setGroups((data ?? []) as Group[]);
+    else setRead({ rows: (data ?? []) as Group[], exits });
     setFailed(Boolean(error));
   }
 
