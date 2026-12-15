@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
 import { ContentActions } from "@/components/app/content-actions";
+import { GroupExit } from "@/components/app/group-exit";
 import { GroupGone, LoadFailed } from "@/components/app/group-states";
 import { Avatar, Button, Card, Chip, Textarea } from "@/components/app/ui";
 import { oneFurtherFromGroups } from "@/hooks/use-groups-return";
@@ -335,6 +336,10 @@ function GroupHome() {
               You're the owner. Invite by sharing the join code above.
             </p>
           )}
+        </section>
+
+        <section className="border-t border-divider-soft pt-6">
+          <GroupExit group={group} userId={me} onStale={load} />
         </section>
       </div>
     </AppShell>
