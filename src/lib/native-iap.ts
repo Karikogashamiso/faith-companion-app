@@ -7,6 +7,7 @@
  */
 import { isNativePlatform, nativePlatform } from "./native";
 import type { PlanId } from "./pricing";
+import { purchaseErrorCode } from "./purchase-errors";
 import { planOfPackage, storePlans, type StorePlan } from "./store-plans";
 
 type PurchasesModule = typeof import("@revenuecat/purchases-capacitor");
@@ -84,7 +85,7 @@ export async function loadStorePlans(userId: string): Promise<StorePlan[]> {
 export type PurchaseResult = {
   ok: boolean;
   reason?: "unavailable" | "no_offering" | "cancelled" | "error";
-  message?: string;
+  error?: unknown;
 };
 
 /** Buy a plan for this user. */
@@ -98,11 +99,10 @@ export async function purchasePlan(planId: PlanId, userId: string): Promise<Purc
     await mod.Purchases.purchasePackage({ aPackage: pkg });
     return { ok: true };
   } catch (err) {
-    const e = err as { code?: unknown; message?: string };
-    if (String(e?.code) === mod.PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR) {
+    if (purchaseErrorCode(err) === mod.PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR) {
       return { ok: false, reason: "cancelled" };
     }
-    return { ok: false, reason: "error", message: e?.message };
+    return { ok: false, reason: "error", error: err };
   }
 }
 

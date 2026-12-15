@@ -8,7 +8,7 @@ import { ContentActions } from "@/components/app/content-actions";
 import { GroupExit } from "@/components/app/group-exit";
 import { GroupGone, LoadFailed } from "@/components/app/group-states";
 import { Avatar, Button, Card, Chip, Textarea } from "@/components/app/ui";
-import { oneFurtherFromGroups } from "@/hooks/use-groups-return";
+import { openedFromGroup } from "@/hooks/use-groups-return";
 import { mayBeGone, NO_SESSION, rowState, type RowState } from "@/lib/group-access";
 
 export const Route = createFileRoute("/_authenticated/groups/$groupId/")({
@@ -62,7 +62,7 @@ function GroupHome() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [groupId]);
 
-  async function load(): Promise<RowState> {
+  async function load(): Promise<{ group: RowState; requestIds?: string[] }> {
     const { data: auth } = await supabase.auth.getSession();
     const noSession = auth.session ? null : NO_SESSION;
     const [{ data: g, error: ge }, { data: ms, error: mse }, { data: rs, error: rse }] =
@@ -85,10 +85,10 @@ function GroupHome() {
       console.error("[group] load failed", noSession ?? ge ?? mse ?? rse);
       // A failed refresh keeps the group that is already on screen.
       setStatus((shown) => (shown === "found" ? shown : result));
-      return result;
+      return { group: result };
     }
     setStatus(result);
-    if (result === "gone") return result;
+    if (result === "gone") return { group: result };
     setGroup(g as Group | null);
     setMembers((ms ?? []) as Member[]);
     setRequests((rs ?? []) as PrayerRequest[]);
@@ -115,14 +115,20 @@ function GroupHome() {
         );
       setMyPrayed(new Set((my ?? []).map((m: any) => m.request_id)));
     }
-    return result;
+    return { group: result, requestIds: (rs ?? []).map((r) => r.id) };
   }
 
   /** Says a write failed, unless the group turns out to be gone: the screen then says that. */
-  async function writeFailed(title: string, error: { code?: string }) {
+  async function writeFailed(title: string, error: { code?: string }, requestId?: string) {
     console.error("[group] write failed", error);
-    if (mayBeGone(error) && (await load()) === "gone") return;
-    toast.error(title, { description: "Please try again." });
+    let description = "Please try again.";
+    if (mayBeGone(error)) {
+      const now = await load();
+      if (now.group === "gone") return;
+      if (requestId && now.requestIds && !now.requestIds.includes(requestId))
+        description = "This prayer request is no longer available.";
+    }
+    toast.error(title, { description });
   }
 
   async function postRequest(e: React.FormEvent) {
@@ -148,7 +154,7 @@ function GroupHome() {
       .from("prayer_responses")
       .insert({ request_id: reqId, responder_id: me, prayed: true });
     if (error) {
-      await writeFailed("Couldn't record your prayer", error);
+      await writeFailed("Couldn't record your prayer", error, reqId);
       return;
     }
     setMyPrayed(new Set([...myPrayed, reqId]));
@@ -288,7 +294,7 @@ function GroupHome() {
                         <Link
                           to="/groups/$groupId/requests/$requestId"
                           params={{ groupId, requestId: r.id }}
-                          state={oneFurtherFromGroups}
+                          state={openedFromGroup}
                           className="ml-auto flex items-center gap-1 text-sm text-on-surface-variant hover:text-primary"
                         >
                           Open
@@ -339,7 +345,7 @@ function GroupHome() {
         </section>
 
         <section className="border-t border-divider-soft pt-6">
-          <GroupExit group={group} userId={me} onStale={load} />
+          <GroupExit group={group} userId={me} onStale={async () => (await load()).group} />
         </section>
       </div>
     </AppShell>

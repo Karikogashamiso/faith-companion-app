@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -7,7 +7,7 @@ import { Icon } from "@/components/app/icon";
 import { ContentActions } from "@/components/app/content-actions";
 import { GroupGone, LoadFailed } from "@/components/app/group-states";
 import { EmptyState } from "@/components/app/ui";
-import { oneFurtherFromGroups } from "@/hooks/use-groups-return";
+import { useGroupReturn } from "@/hooks/use-groups-return";
 import { mayBeGone, NO_SESSION, rowState, writeState, type RowState } from "@/lib/group-access";
 
 export const Route = createFileRoute("/_authenticated/groups/$groupId/requests/$requestId")({
@@ -36,7 +36,7 @@ type Response = {
 
 function RequestDetail() {
   const { groupId, requestId } = Route.useParams();
-  const navigate = useNavigate();
+  const backToGroup = useGroupReturn(groupId);
   const { user } = Route.useRouteContext();
   const me = user.id;
   const [req, setReq] = useState<Req | null>(null);
@@ -149,21 +149,24 @@ function RequestDetail() {
     );
   if (status === "gone")
     return (
-      <AppShell title="Prayer" backTo={{ to: "/groups/$groupId", params: { groupId } }}>
+      <AppShell
+        title="Prayer"
+        backTo={{ to: "/groups/$groupId", params: { groupId } }}
+        onBack={backToGroup}
+      >
         <EmptyState
           icon="search_off"
           title="This prayer request is no longer available"
           description="It was removed or is hidden from you."
         />
         <div className="mt-4 text-center">
-          <Link
-            to="/groups/$groupId"
-            params={{ groupId }}
-            state={oneFurtherFromGroups}
+          <button
+            type="button"
+            onClick={backToGroup}
             className="text-sm font-semibold text-primary hover:underline"
           >
             Back to group
-          </Link>
+          </button>
         </div>
       </AppShell>
     );
@@ -191,13 +194,7 @@ function RequestDetail() {
               <ContentActions
                 kind="group_request"
                 itemId={req.id}
-                onHidden={() =>
-                  void navigate({
-                    to: "/groups/$groupId",
-                    params: { groupId },
-                    state: oneFurtherFromGroups,
-                  })
-                }
+                onHidden={backToGroup}
                 onGone={() => void load()}
                 className="-my-2 -mr-2"
               />

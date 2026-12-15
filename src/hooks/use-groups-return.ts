@@ -5,12 +5,17 @@ declare module "@tanstack/history" {
   interface HistoryState {
     /** How many entries back the groups list is, on the screens of a group opened from it. */
     groupsBack?: number;
+    /** The entry before this one is the group this prayer request was opened from. */
+    groupBehind?: boolean;
   }
 }
 
-/** The history state of a group screen opened from another group screen. */
-export function oneFurtherFromGroups(state: { groupsBack?: number }) {
-  return state.groupsBack ? { groupsBack: state.groupsBack + 1 } : {};
+/** The history state of a prayer request opened from its group. */
+export function openedFromGroup(state: { groupsBack?: number }) {
+  return {
+    groupBehind: true,
+    ...(state.groupsBack ? { groupsBack: state.groupsBack + 1 } : {}),
+  };
 }
 
 /**
@@ -24,4 +29,16 @@ export function useGroupsReturn() {
     if (groupsBack) router.history.go(-groupsBack);
     else void router.navigate({ to: "/groups", replace: true });
   }, [router]);
+}
+
+/**
+ * Goes from a prayer request that is gone to its group, and leaves the request out of the
+ * way back: steps back to the group, or puts the group in place of this screen.
+ */
+export function useGroupReturn(groupId: string) {
+  const router = useRouter();
+  return useCallback(() => {
+    if (router.state.location.state.groupBehind) router.history.back();
+    else void router.navigate({ to: "/groups/$groupId", params: { groupId }, replace: true });
+  }, [router, groupId]);
 }

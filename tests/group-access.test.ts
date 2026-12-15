@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { mayBeGone, NO_SESSION, rowState, writeState } from "../src/lib/group-access";
-import { oneFurtherFromGroups } from "../src/hooks/use-groups-return";
+import { openedFromGroup } from "../src/hooks/use-groups-return";
 
 const RLS = { code: "42501", message: "new row violates row-level security policy" };
 const NETWORK = { code: "", message: "TypeError: Failed to fetch" };
@@ -47,11 +47,11 @@ describe("writeState", () => {
   });
 });
 
-describe("oneFurtherFromGroups", () => {
-  it("counts one more screen between the groups list and the next one", () => {
-    expect(oneFurtherFromGroups({ groupsBack: 1 })).toEqual({ groupsBack: 2 });
+describe("openedFromGroup", () => {
+  it("counts one more screen between the groups list and the request", () => {
+    expect(openedFromGroup({ groupsBack: 1 })).toEqual({ groupBehind: true, groupsBack: 2 });
   });
-  it("stays unknown for a group that was not opened from the list", () => {
-    expect(oneFurtherFromGroups({})).toEqual({});
+  it("knows the group is behind even when the list is not", () => {
+    expect(openedFromGroup({})).toEqual({ groupBehind: true });
   });
 });
