@@ -20,6 +20,7 @@ import { signInNatively, signInProviders } from "@/lib/auth/native-sign-in";
 import { isNativePlatform, nativePlatform } from "@/lib/native";
 import { takeAuthNotice } from "@/lib/auth/notice";
 import { PASSWORD_MIN_LENGTH } from "@/lib/auth/password";
+import { DISPLAY_NAME_HINT } from "@/lib/shown-name";
 import { SITE_PAGES } from "@/lib/site-pages";
 
 export const Route = createFileRoute("/auth")({
@@ -261,6 +262,7 @@ function AuthPage() {
               label="Display name (optional)"
               type="text"
               autoComplete="nickname"
+              hint={DISPLAY_NAME_HINT}
               value={displayName}
               onChange={setDisplayName}
             />

@@ -6,8 +6,10 @@ import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
 import { ContentActions } from "@/components/app/content-actions";
 import { GroupExit } from "@/components/app/group-exit";
+import { AuthorLine } from "@/components/app/group-person";
 import { GroupGone, LoadFailed } from "@/components/app/group-states";
 import { Avatar, Button, Card, Chip, Textarea } from "@/components/app/ui";
+import { useGroupPeople } from "@/hooks/use-group-people";
 import { openedFromGroup } from "@/hooks/use-groups-return";
 import { unlockAchievement } from "@/lib/achievements";
 import { mayBeGone, NO_SESSION, rowState, type RowState } from "@/lib/group-access";
@@ -26,7 +28,6 @@ type Group = {
   active_plan_id: string | null;
 };
 type Member = { user_id: string; role: string; joined_at: string };
-type Profile = { id: string; display_name: string | null; share_progress: boolean };
 type PrayerRequest = {
   id: string;
   body: string;
@@ -51,7 +52,7 @@ function GroupHome() {
   const me = user.id;
   const [group, setGroup] = useState<Group | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
-  const [profiles, setProfiles] = useState<Record<string, Profile>>({});
+  const { personOf, loadPeople } = useGroupPeople(groupId);
   const [requests, setRequests] = useState<PrayerRequest[]>([]);
   const [myPrayed, setMyPrayed] = useState<Set<string>>(new Set());
   const [newRequest, setNewRequest] = useState("");
@@ -66,6 +67,7 @@ function GroupHome() {
   async function load(): Promise<{ group: RowState; requestIds?: string[] }> {
     const { data: auth } = await supabase.auth.getSession();
     const noSession = auth.session ? null : NO_SESSION;
+    if (auth.session) void loadPeople();
     const [{ data: g, error: ge }, { data: ms, error: mse }, { data: rs, error: rse }] =
       await Promise.all([
         supabase
@@ -93,17 +95,6 @@ function GroupHome() {
     setGroup(g as Group | null);
     setMembers((ms ?? []) as Member[]);
     setRequests((rs ?? []) as PrayerRequest[]);
-
-    const memberIds = (ms ?? []).map((m: any) => m.user_id);
-    if (memberIds.length) {
-      const { data: pr } = await supabase
-        .from("profiles")
-        .select("id, display_name, share_progress")
-        .in("id", memberIds);
-      const map: Record<string, Profile> = {};
-      (pr ?? []).forEach((p: any) => (map[p.id] = p));
-      setProfiles(map);
-    }
 
     if (rs && rs.length) {
       const { data: my } = await supabase
@@ -248,16 +239,15 @@ function GroupHome() {
           ) : (
             <ul className="space-y-3">
               {requests.map((r) => {
-                const author = profiles[r.author_id];
                 return (
                   <li key={r.id}>
                     <Card>
-                      <div className="flex items-center justify-between text-xs text-on-surface-variant">
-                        <span className="flex items-center gap-2">
-                          <Avatar name={author?.display_name ?? "M"} className="h-7 w-7" />
-                          {author?.display_name ?? "Member"} · {timeAgo(r.created_at)}
-                        </span>
-                        <span className="flex items-center gap-1">
+                      <div className="flex items-center justify-between gap-2 text-xs text-on-surface-variant">
+                        <AuthorLine
+                          name={personOf(r.author_id).name}
+                          when={timeAgo(r.created_at)}
+                        />
+                        <span className="flex shrink-0 items-center gap-1">
                           {r.status === "answered" && (
                             <Chip tone="accent" icon="check">
                               Answered
@@ -314,25 +304,23 @@ function GroupHome() {
           <h2 className="font-serif text-2xl text-primary">Members</h2>
           <ul className="overflow-hidden rounded-xl border border-divider-soft bg-card text-sm">
             {members.map((m, i) => {
-              const p = profiles[m.user_id];
+              const person = personOf(m.user_id);
               return (
                 <li
                   key={m.user_id}
-                  className={`flex items-center justify-between p-4 ${
+                  className={`flex items-center gap-3 p-4 ${
                     i > 0 ? "border-t border-divider-soft" : ""
                   }`}
                 >
-                  <span className="flex items-center gap-3">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-surface-container text-xs font-bold text-primary">
-                      {(p?.display_name ?? "M").charAt(0).toUpperCase()}
+                  <Avatar name={person.name} className="bg-surface-container text-primary" />
+                  <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3">
+                    <span className="min-w-0 break-words font-medium text-on-surface">
+                      {person.name}
                     </span>
-                    <span className="font-medium text-on-surface">
-                      {p?.display_name ?? "Member"}
+                    <span className="text-xs text-on-surface-variant">
+                      {m.role}
+                      {person.sharesProgress ? " · sharing progress" : ""}
                     </span>
-                  </span>
-                  <span className="text-xs text-on-surface-variant">
-                    {m.role}
-                    {p?.share_progress ? " · sharing progress" : ""}
                   </span>
                 </li>
               );

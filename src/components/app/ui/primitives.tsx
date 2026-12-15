@@ -1,4 +1,5 @@
 import { cva, type VariantProps } from "class-variance-authority";
+import { nameInitial } from "@/lib/shown-name";
 import { cn } from "@/lib/utils";
 import { Icon } from "../icon";
 
@@ -59,7 +60,7 @@ export function Avatar({ name, className }: { name: string; className?: string }
         className,
       )}
     >
-      {(name || "?").charAt(0).toUpperCase()}
+      {nameInitial(name)}
     </span>
   );
 }

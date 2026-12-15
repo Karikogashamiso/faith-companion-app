@@ -5,8 +5,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
 import { ContentActions } from "@/components/app/content-actions";
+import { AuthorLine } from "@/components/app/group-person";
 import { GroupGone, LoadFailed } from "@/components/app/group-states";
 import { EmptyState } from "@/components/app/ui";
+import { useGroupPeople } from "@/hooks/use-group-people";
 import { useGroupReturn } from "@/hooks/use-groups-return";
 import { mayBeGone, NO_SESSION, rowState, writeState, type RowState } from "@/lib/group-access";
 
@@ -41,7 +43,7 @@ function RequestDetail() {
   const me = user.id;
   const [req, setReq] = useState<Req | null>(null);
   const [responses, setResponses] = useState<Response[]>([]);
-  const [profiles, setProfiles] = useState<Record<string, string>>({});
+  const { personOf, loadPeople } = useGroupPeople(groupId);
   const [note, setNote] = useState("");
   const [testimony, setTestimony] = useState("");
   const [busy, setBusy] = useState(false);
@@ -55,6 +57,7 @@ function RequestDetail() {
   async function load(): Promise<RowState> {
     const { data: auth } = await supabase.auth.getSession();
     const noSession = auth.session ? null : NO_SESSION;
+    if (auth.session) void loadPeople();
     const [{ data: g, error: ge }, { data: r, error: re }, { data: resp, error: rpe }] =
       await Promise.all([
         supabase.from("groups").select("id").eq("id", groupId).maybeSingle(),
@@ -77,19 +80,6 @@ function RequestDetail() {
     if (result === "gone") return result;
     setReq(r as Req | null);
     setResponses((resp ?? []) as Response[]);
-
-    const ids = new Set<string>();
-    if (r) ids.add((r as Req).author_id);
-    (resp ?? []).forEach((x: any) => ids.add(x.responder_id));
-    if (ids.size) {
-      const { data: pr } = await supabase
-        .from("profiles")
-        .select("id, display_name")
-        .in("id", Array.from(ids));
-      const map: Record<string, string> = {};
-      (pr ?? []).forEach((p: any) => (map[p.id] = p.display_name ?? "Member"));
-      setProfiles(map);
-    }
     return result;
   }
 
@@ -184,12 +174,10 @@ function RequestDetail() {
       <div className="space-y-stack-md">
         <article className="space-y-3 rounded-xl border border-divider-soft bg-card p-5">
           <div className="flex items-center gap-2 text-xs text-on-surface-variant">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-secondary-container text-xs font-bold text-on-secondary-container">
-              {(profiles[req.author_id] ?? "M").charAt(0).toUpperCase()}
-            </span>
-            <span className="min-w-0 flex-1">
-              {profiles[req.author_id] ?? "Member"} · {new Date(req.created_at).toLocaleString()}
-            </span>
+            <AuthorLine
+              name={personOf(req.author_id).name}
+              when={new Date(req.created_at).toLocaleString()}
+            />
             {!isAuthor && (
               <ContentActions
                 kind="group_request"
@@ -281,10 +269,10 @@ function RequestDetail() {
             {responses.map((r) => (
               <li key={r.id} className="rounded-xl border border-divider-soft bg-card p-4 text-sm">
                 <div className="flex items-center justify-between gap-2 text-xs text-on-surface-variant">
-                  <span className="min-w-0 flex-1 font-medium text-on-surface">
-                    {profiles[r.responder_id] ?? "Member"}
+                  <span className="min-w-0 flex-1 truncate font-medium text-on-surface">
+                    {personOf(r.responder_id).name}
                   </span>
-                  <span>{new Date(r.created_at).toLocaleDateString()}</span>
+                  <span className="shrink-0">{new Date(r.created_at).toLocaleDateString()}</span>
                   {r.note && r.responder_id !== me && (
                     <ContentActions
                       kind="group_response"
