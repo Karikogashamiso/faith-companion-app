@@ -6,7 +6,7 @@ import { Icon } from "@/components/app/icon";
 import { Card, Chip, EmptyState, ScreenTitle, Skeleton } from "@/components/app/ui";
 import { challengeProgress } from "@/lib/challenge";
 
-export const Route = createFileRoute("/_authenticated/challenges")({
+export const Route = createFileRoute("/_authenticated/challenges/")({
   head: () => ({ meta: [{ title: "Challenges · Candlelit Word" }] }),
   component: Challenges,
 });

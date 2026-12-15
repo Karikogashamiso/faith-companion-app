@@ -12,10 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedBibleRouteImport } from './routes/_authenticated/bible'
 import { Route as AuthenticatedBlockedUsersRouteImport } from './routes/_authenticated/blocked-users'
-import { Route as AuthenticatedChallengesRouteImport } from './routes/_authenticated/challenges'
 import { Route as AuthenticatedCompanionRouteImport } from './routes/_authenticated/companion'
 import { Route as AuthenticatedFeelingsRouteImport } from './routes/_authenticated/feelings'
 import { Route as AuthenticatedHomeRouteImport } from './routes/_authenticated/home'
@@ -34,8 +32,10 @@ import { Route as AuthenticatedWallRouteImport } from './routes/_authenticated/w
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
 import { Route as AuthCallbackRouteImport } from './routes/auth_.callback'
 import { Route as AuthConfirmRouteImport } from './routes/auth_.confirm'
+import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminAudioRouteImport } from './routes/_authenticated/admin.audio'
 import { Route as AuthenticatedAdminReportsRouteImport } from './routes/_authenticated/admin_.reports'
+import { Route as AuthenticatedChallengesIndexRouteImport } from './routes/_authenticated/challenges.index'
 import { Route as AuthenticatedChallengesSlugRouteImport } from './routes/_authenticated/challenges.$slug'
 import { Route as AuthenticatedGroupsIndexRouteImport } from './routes/_authenticated/groups.index'
 import { Route as AuthenticatedGroupsGroupIdIndexRouteImport } from './routes/_authenticated/groups.$groupId.index'
@@ -55,11 +55,6 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedBibleRoute = AuthenticatedBibleRouteImport.update({
   id: '/bible',
   path: '/bible',
@@ -71,11 +66,6 @@ const AuthenticatedBlockedUsersRoute =
     path: '/blocked-users',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedChallengesRoute = AuthenticatedChallengesRouteImport.update({
-  id: '/challenges',
-  path: '/challenges',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedCompanionRoute = AuthenticatedCompanionRouteImport.update({
   id: '/companion',
   path: '/companion',
@@ -166,10 +156,15 @@ const AuthConfirmRoute = AuthConfirmRouteImport.update({
   path: '/auth/confirm',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedAdminAudioRoute = AuthenticatedAdminAudioRouteImport.update({
-  id: '/audio',
-  path: '/audio',
-  getParentRoute: () => AuthenticatedAdminRoute,
+  id: '/admin/audio',
+  path: '/admin/audio',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedAdminReportsRoute =
   AuthenticatedAdminReportsRouteImport.update({
@@ -177,11 +172,17 @@ const AuthenticatedAdminReportsRoute =
     path: '/admin/reports',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedChallengesIndexRoute =
+  AuthenticatedChallengesIndexRouteImport.update({
+    id: '/challenges/',
+    path: '/challenges/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedChallengesSlugRoute =
   AuthenticatedChallengesSlugRouteImport.update({
-    id: '/$slug',
-    path: '/$slug',
-    getParentRoute: () => AuthenticatedChallengesRoute,
+    id: '/challenges/$slug',
+    path: '/challenges/$slug',
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedGroupsIndexRoute =
   AuthenticatedGroupsIndexRouteImport.update({
@@ -205,10 +206,8 @@ const AuthenticatedGroupsGroupIdRequestsRequestIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/bible': typeof AuthenticatedBibleRoute
   '/blocked-users': typeof AuthenticatedBlockedUsersRoute
-  '/challenges': typeof AuthenticatedChallengesRouteWithChildren
   '/companion': typeof AuthenticatedCompanionRoute
   '/feelings': typeof AuthenticatedFeelingsRoute
   '/home': typeof AuthenticatedHomeRoute
@@ -230,6 +229,8 @@ export interface FileRoutesByFullPath {
   '/admin/audio': typeof AuthenticatedAdminAudioRoute
   '/admin/reports': typeof AuthenticatedAdminReportsRoute
   '/challenges/$slug': typeof AuthenticatedChallengesSlugRoute
+  '/admin/': typeof AuthenticatedAdminIndexRoute
+  '/challenges/': typeof AuthenticatedChallengesIndexRoute
   '/groups/': typeof AuthenticatedGroupsIndexRoute
   '/groups/$groupId/': typeof AuthenticatedGroupsGroupIdIndexRoute
   '/groups/$groupId/requests/$requestId': typeof AuthenticatedGroupsGroupIdRequestsRequestIdRoute
@@ -237,10 +238,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/bible': typeof AuthenticatedBibleRoute
   '/blocked-users': typeof AuthenticatedBlockedUsersRoute
-  '/challenges': typeof AuthenticatedChallengesRouteWithChildren
   '/companion': typeof AuthenticatedCompanionRoute
   '/feelings': typeof AuthenticatedFeelingsRoute
   '/home': typeof AuthenticatedHomeRoute
@@ -262,6 +261,8 @@ export interface FileRoutesByTo {
   '/admin/audio': typeof AuthenticatedAdminAudioRoute
   '/admin/reports': typeof AuthenticatedAdminReportsRoute
   '/challenges/$slug': typeof AuthenticatedChallengesSlugRoute
+  '/admin': typeof AuthenticatedAdminIndexRoute
+  '/challenges': typeof AuthenticatedChallengesIndexRoute
   '/groups': typeof AuthenticatedGroupsIndexRoute
   '/groups/$groupId': typeof AuthenticatedGroupsGroupIdIndexRoute
   '/groups/$groupId/requests/$requestId': typeof AuthenticatedGroupsGroupIdRequestsRequestIdRoute
@@ -271,10 +272,8 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
-  '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/bible': typeof AuthenticatedBibleRoute
   '/_authenticated/blocked-users': typeof AuthenticatedBlockedUsersRoute
-  '/_authenticated/challenges': typeof AuthenticatedChallengesRouteWithChildren
   '/_authenticated/companion': typeof AuthenticatedCompanionRoute
   '/_authenticated/feelings': typeof AuthenticatedFeelingsRoute
   '/_authenticated/home': typeof AuthenticatedHomeRoute
@@ -296,6 +295,8 @@ export interface FileRoutesById {
   '/_authenticated/admin/audio': typeof AuthenticatedAdminAudioRoute
   '/_authenticated/admin_/reports': typeof AuthenticatedAdminReportsRoute
   '/_authenticated/challenges/$slug': typeof AuthenticatedChallengesSlugRoute
+  '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
+  '/_authenticated/challenges/': typeof AuthenticatedChallengesIndexRoute
   '/_authenticated/groups/': typeof AuthenticatedGroupsIndexRoute
   '/_authenticated/groups/$groupId/': typeof AuthenticatedGroupsGroupIdIndexRoute
   '/_authenticated/groups/$groupId/requests/$requestId': typeof AuthenticatedGroupsGroupIdRequestsRequestIdRoute
@@ -305,10 +306,8 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
-    | '/admin'
     | '/bible'
     | '/blocked-users'
-    | '/challenges'
     | '/companion'
     | '/feelings'
     | '/home'
@@ -330,6 +329,8 @@ export interface FileRouteTypes {
     | '/admin/audio'
     | '/admin/reports'
     | '/challenges/$slug'
+    | '/admin/'
+    | '/challenges/'
     | '/groups/'
     | '/groups/$groupId/'
     | '/groups/$groupId/requests/$requestId'
@@ -337,10 +338,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
-    | '/admin'
     | '/bible'
     | '/blocked-users'
-    | '/challenges'
     | '/companion'
     | '/feelings'
     | '/home'
@@ -362,6 +361,8 @@ export interface FileRouteTypes {
     | '/admin/audio'
     | '/admin/reports'
     | '/challenges/$slug'
+    | '/admin'
+    | '/challenges'
     | '/groups'
     | '/groups/$groupId'
     | '/groups/$groupId/requests/$requestId'
@@ -370,10 +371,8 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
-    | '/_authenticated/admin'
     | '/_authenticated/bible'
     | '/_authenticated/blocked-users'
-    | '/_authenticated/challenges'
     | '/_authenticated/companion'
     | '/_authenticated/feelings'
     | '/_authenticated/home'
@@ -395,6 +394,8 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/audio'
     | '/_authenticated/admin_/reports'
     | '/_authenticated/challenges/$slug'
+    | '/_authenticated/admin/'
+    | '/_authenticated/challenges/'
     | '/_authenticated/groups/'
     | '/_authenticated/groups/$groupId/'
     | '/_authenticated/groups/$groupId/requests/$requestId'
@@ -431,13 +432,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/admin': {
-      id: '/_authenticated/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AuthenticatedAdminRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/bible': {
       id: '/_authenticated/bible'
       path: '/bible'
@@ -450,13 +444,6 @@ declare module '@tanstack/react-router' {
       path: '/blocked-users'
       fullPath: '/blocked-users'
       preLoaderRoute: typeof AuthenticatedBlockedUsersRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/challenges': {
-      id: '/_authenticated/challenges'
-      path: '/challenges'
-      fullPath: '/challenges'
-      preLoaderRoute: typeof AuthenticatedChallengesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/companion': {
@@ -585,12 +572,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthConfirmRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin/': {
+      id: '/_authenticated/admin/'
+      path: '/admin'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/audio': {
       id: '/_authenticated/admin/audio'
-      path: '/audio'
+      path: '/admin/audio'
       fullPath: '/admin/audio'
       preLoaderRoute: typeof AuthenticatedAdminAudioRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/admin_/reports': {
       id: '/_authenticated/admin_/reports'
@@ -599,12 +593,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminReportsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/challenges/': {
+      id: '/_authenticated/challenges/'
+      path: '/challenges'
+      fullPath: '/challenges/'
+      preLoaderRoute: typeof AuthenticatedChallengesIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/challenges/$slug': {
       id: '/_authenticated/challenges/$slug'
-      path: '/$slug'
+      path: '/challenges/$slug'
       fullPath: '/challenges/$slug'
       preLoaderRoute: typeof AuthenticatedChallengesSlugRouteImport
-      parentRoute: typeof AuthenticatedChallengesRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/groups/': {
       id: '/_authenticated/groups/'
@@ -630,36 +631,9 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface AuthenticatedAdminRouteChildren {
-  AuthenticatedAdminAudioRoute: typeof AuthenticatedAdminAudioRoute
-}
-
-const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
-  AuthenticatedAdminAudioRoute: AuthenticatedAdminAudioRoute,
-}
-
-const AuthenticatedAdminRouteWithChildren =
-  AuthenticatedAdminRoute._addFileChildren(AuthenticatedAdminRouteChildren)
-
-interface AuthenticatedChallengesRouteChildren {
-  AuthenticatedChallengesSlugRoute: typeof AuthenticatedChallengesSlugRoute
-}
-
-const AuthenticatedChallengesRouteChildren: AuthenticatedChallengesRouteChildren =
-  {
-    AuthenticatedChallengesSlugRoute: AuthenticatedChallengesSlugRoute,
-  }
-
-const AuthenticatedChallengesRouteWithChildren =
-  AuthenticatedChallengesRoute._addFileChildren(
-    AuthenticatedChallengesRouteChildren,
-  )
-
 interface AuthenticatedRouteRouteChildren {
-  AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
   AuthenticatedBibleRoute: typeof AuthenticatedBibleRoute
   AuthenticatedBlockedUsersRoute: typeof AuthenticatedBlockedUsersRoute
-  AuthenticatedChallengesRoute: typeof AuthenticatedChallengesRouteWithChildren
   AuthenticatedCompanionRoute: typeof AuthenticatedCompanionRoute
   AuthenticatedFeelingsRoute: typeof AuthenticatedFeelingsRoute
   AuthenticatedHomeRoute: typeof AuthenticatedHomeRoute
@@ -676,17 +650,19 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedStudyRoute: typeof AuthenticatedStudyRoute
   AuthenticatedWallRoute: typeof AuthenticatedWallRoute
   AuthenticatedWelcomeRoute: typeof AuthenticatedWelcomeRoute
+  AuthenticatedAdminAudioRoute: typeof AuthenticatedAdminAudioRoute
   AuthenticatedAdminReportsRoute: typeof AuthenticatedAdminReportsRoute
+  AuthenticatedChallengesSlugRoute: typeof AuthenticatedChallengesSlugRoute
+  AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
+  AuthenticatedChallengesIndexRoute: typeof AuthenticatedChallengesIndexRoute
   AuthenticatedGroupsIndexRoute: typeof AuthenticatedGroupsIndexRoute
   AuthenticatedGroupsGroupIdIndexRoute: typeof AuthenticatedGroupsGroupIdIndexRoute
   AuthenticatedGroupsGroupIdRequestsRequestIdRoute: typeof AuthenticatedGroupsGroupIdRequestsRequestIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
-  AuthenticatedAdminRoute: AuthenticatedAdminRouteWithChildren,
   AuthenticatedBibleRoute: AuthenticatedBibleRoute,
   AuthenticatedBlockedUsersRoute: AuthenticatedBlockedUsersRoute,
-  AuthenticatedChallengesRoute: AuthenticatedChallengesRouteWithChildren,
   AuthenticatedCompanionRoute: AuthenticatedCompanionRoute,
   AuthenticatedFeelingsRoute: AuthenticatedFeelingsRoute,
   AuthenticatedHomeRoute: AuthenticatedHomeRoute,
@@ -703,7 +679,11 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedStudyRoute: AuthenticatedStudyRoute,
   AuthenticatedWallRoute: AuthenticatedWallRoute,
   AuthenticatedWelcomeRoute: AuthenticatedWelcomeRoute,
+  AuthenticatedAdminAudioRoute: AuthenticatedAdminAudioRoute,
   AuthenticatedAdminReportsRoute: AuthenticatedAdminReportsRoute,
+  AuthenticatedChallengesSlugRoute: AuthenticatedChallengesSlugRoute,
+  AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
+  AuthenticatedChallengesIndexRoute: AuthenticatedChallengesIndexRoute,
   AuthenticatedGroupsIndexRoute: AuthenticatedGroupsIndexRoute,
   AuthenticatedGroupsGroupIdIndexRoute: AuthenticatedGroupsGroupIdIndexRoute,
   AuthenticatedGroupsGroupIdRequestsRequestIdRoute:
