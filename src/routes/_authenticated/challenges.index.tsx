@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/app/app-shell";
+import { LoadFailedCard } from "@/components/app/group-states";
 import { Icon } from "@/components/app/icon";
 import { Card, Chip, EmptyState, ScreenTitle, Skeleton } from "@/components/app/ui";
 import { challengeProgress } from "@/lib/challenge";
@@ -24,6 +25,8 @@ type Row = Challenge & { count: number; lastDay: number; completed: boolean; joi
 function Challenges() {
   const q = useQuery({
     queryKey: ["challenges"],
+    // The Supabase client already repeats a read that did not reach the server.
+    retry: false,
     queryFn: async (): Promise<Row[]> => {
       const { data: ch, error } = await (supabase as any)
         .from("challenges")
@@ -33,9 +36,10 @@ function Challenges() {
       if (error) throw error;
       const list = (ch ?? []) as Challenge[];
 
-      const { data: mine } = await (supabase as any)
+      const { data: mine, error: mineError } = await (supabase as any)
         .from("challenge_participants")
         .select("challenge_id, last_completed_day, completed_at");
+      if (mineError) throw mineError;
       const byId = new Map(((mine ?? []) as any[]).map((m) => [m.challenge_id as string, m]));
 
       // Participant count is just social proof — never let one failing RPC
@@ -62,8 +66,6 @@ function Challenges() {
     },
   });
 
-  const rows = q.data ?? [];
-
   return (
     <AppShell title="Challenges">
       <div className="space-y-stack-md">
@@ -72,18 +74,16 @@ function Challenges() {
           subtitle="Short, guided journeys — and you're never doing them alone."
         />
 
-        {q.isLoading ? (
-          <div className="space-y-2">
-            <Skeleton className="h-28" />
-            <Skeleton className="h-28" />
-          </div>
-        ) : q.isError ? (
-          <EmptyState
-            icon="error"
-            title="Couldn't load challenges"
-            description="Please try again."
-          />
-        ) : rows.length === 0 ? (
+        {q.data === undefined ? (
+          q.isFetching ? (
+            <div className="space-y-2">
+              <Skeleton className="h-28" />
+              <Skeleton className="h-28" />
+            </div>
+          ) : (
+            <LoadFailedCard title="Couldn't load challenges" onRetry={() => void q.refetch()} />
+          )
+        ) : q.data.length === 0 ? (
           <EmptyState
             icon="flag"
             title="No challenges yet"
@@ -91,7 +91,7 @@ function Challenges() {
           />
         ) : (
           <ul className="space-y-3">
-            {rows.map((c) => {
+            {q.data.map((c) => {
               const prog = challengeProgress(c.lastDay, c.day_count);
               return (
                 <li key={c.id}>

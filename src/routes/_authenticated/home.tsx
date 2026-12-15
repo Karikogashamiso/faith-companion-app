@@ -598,7 +598,7 @@ function Home() {
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-primary">Join a challenge</p>
             <p className="text-xs text-on-surface-variant">
-              Short guided journeys — and thousands praying alongside you.
+              Short guided journeys of Scripture, reflection and prayer.
             </p>
           </div>
           <Icon name="arrow_forward" className="text-on-surface-variant" />

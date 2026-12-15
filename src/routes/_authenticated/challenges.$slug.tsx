@@ -1,13 +1,17 @@
+import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/app/app-shell";
+import { LoadFailed } from "@/components/app/group-states";
 import { Icon } from "@/components/app/icon";
 import { Button, Card, Chip, EmptyState, Skeleton } from "@/components/app/ui";
 import { challengeProgress } from "@/lib/challenge";
 import { errorToast } from "@/lib/error-toast";
 import { sendQuery } from "@/lib/send-query";
+import { todayLocalISO } from "@/lib/streak";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/challenges/$slug")({
   head: () => ({ meta: [{ title: "Challenge · Candlelit Word" }] }),
@@ -22,23 +26,40 @@ type Day = {
   prayer: string | null;
 };
 
+function DayText({ day }: { day: Day }) {
+  return (
+    <>
+      {day.prompt && <p className="leading-relaxed text-on-surface">{day.prompt}</p>}
+      {day.prayer && (
+        <p className="border-l-2 border-primary/40 pl-3 font-serif italic text-on-surface-variant">
+          {day.prayer}
+        </p>
+      )}
+    </>
+  );
+}
+
 function ChallengeDetail() {
   const { slug } = Route.useParams();
   const { user } = Route.useRouteContext();
   const qc = useQueryClient();
   const key = ["challenge", slug, user.id];
+  const [openDay, setOpenDay] = useState<number | null>(null);
 
   const q = useQuery({
     queryKey: key,
+    // The Supabase client already repeats a read that did not reach the server.
+    retry: false,
     queryFn: async () => {
-      const { data: c } = await (supabase as any)
+      const { data: c, error } = await (supabase as any)
         .from("challenges")
         .select("id, slug, title, subtitle, description, day_count, accent")
         .eq("slug", slug)
         .eq("is_active", true)
         .maybeSingle();
+      if (error) throw error;
       if (!c) return null;
-      const [{ data: days }, { data: part }, { data: count }] = await Promise.all([
+      const [days, part, count] = await Promise.all([
         (supabase as any)
           .from("challenge_days")
           .select("day_number, title, scripture_ref, prompt, prayer")
@@ -51,25 +72,33 @@ function ChallengeDetail() {
           .maybeSingle(),
         (supabase as any).rpc("challenge_participant_count", { _challenge_id: c.id }),
       ]);
+      if (days.error) throw days.error;
+      if (part.error) throw part.error;
       return {
         challenge: c,
-        days: (days ?? []) as Day[],
-        part: part as { last_completed_day: number; completed_at: string | null } | null,
-        count: (count as number | null) ?? 0,
+        days: days.data as Day[],
+        part: part.data as { last_completed_day: number; completed_at: string | null } | null,
+        count: (count.data as number | null) ?? 0,
       };
     },
   });
 
   const join = useMutation({
     mutationFn: async () => {
-      const { error } = await (supabase as any)
+      // Joining twice, as with a double tap, keeps the first row and returns none.
+      const { data: joined, error } = await (supabase as any)
         .from("challenge_participants")
-        .insert({ user_id: user.id, challenge_id: q.data!.challenge.id });
+        .upsert(
+          { user_id: user.id, challenge_id: q.data!.challenge.id },
+          { onConflict: "user_id,challenge_id", ignoreDuplicates: true },
+        )
+        .select("challenge_id");
       if (error) throw error;
+      return joined.length > 0;
     },
-    onSuccess: () => {
-      toast.success("You're in 🙏");
-      qc.invalidateQueries({ queryKey: key });
+    onSuccess: (isNew) => {
+      if (isNew) toast.success("You're in 🙏");
+      return qc.invalidateQueries({ queryKey: key });
     },
     onError: (e) => errorToast("challenges", "Couldn't join", e),
   });
@@ -92,13 +121,14 @@ function ChallengeDetail() {
         .select("challenge_id");
       if (error) throw error;
       // Best-effort streak credit — never block completion if it fails.
-      await supabase.from("daily_activity").upsert(
-        {
-          user_id: user.id,
-          activity_date: new Date().toISOString().slice(0, 10),
-          source: "challenge",
-        },
-        { onConflict: "user_id,activity_date" },
+      await sendQuery(
+        "[challenges] streak day",
+        supabase
+          .from("daily_activity")
+          .upsert(
+            { user_id: user.id, activity_date: todayLocalISO(), source: "challenge" },
+            { onConflict: "user_id,activity_date" },
+          ),
       );
       return { isLast, isNew: saved.length > 0 };
     },
@@ -112,14 +142,22 @@ function ChallengeDetail() {
     onError: (e) => errorToast("challenges", "Couldn't save", e),
   });
 
-  if (q.isLoading) {
-    return (
+  // Offline the query waits: it is neither loading nor failed, and there is no data.
+  if (q.data === undefined) {
+    return q.isFetching ? (
       <AppShell title="Challenge" backTo={{ to: "/challenges" }}>
         <Skeleton className="h-48" />
       </AppShell>
+    ) : (
+      <LoadFailed
+        title="Challenge"
+        description="Couldn't load this challenge"
+        backTo={{ to: "/challenges" }}
+        onRetry={() => void q.refetch()}
+      />
     );
   }
-  if (!q.data) {
+  if (q.data === null) {
     return (
       <AppShell title="Challenge" backTo={{ to: "/challenges" }}>
         <EmptyState icon="flag" title="Challenge not found" description="It may have ended." />
@@ -201,12 +239,7 @@ function ChallengeDetail() {
               )}
             </div>
             <h2 className="font-serif text-xl text-primary">{today.title}</h2>
-            {today.prompt && <p className="leading-relaxed text-on-surface">{today.prompt}</p>}
-            {today.prayer && (
-              <p className="border-l-2 border-primary/40 pl-3 font-serif italic text-on-surface-variant">
-                {today.prayer}
-              </p>
-            )}
+            <DayText day={today} />
             <Button
               block
               leftIcon="check_circle"
@@ -224,27 +257,54 @@ function ChallengeDetail() {
             {days.map((d) => {
               const done = d.day_number <= (part.last_completed_day ?? 0);
               const isToday = d.day_number === prog.currentDay && !prog.isComplete;
-              return (
-                <li
-                  key={d.day_number}
-                  className={`flex items-center gap-3 rounded-lg border px-3 py-2 ${
-                    isToday
-                      ? "border-primary bg-secondary-container/30"
-                      : "border-divider-soft bg-card"
-                  }`}
-                >
+              const isOpen = done && openDay === d.day_number;
+              const row = (
+                <>
                   <Icon
                     name={done ? "check_circle" : "radio_button_unchecked"}
                     filled={done}
                     className={done ? "text-primary" : "text-outline"}
                   />
-                  <span className="min-w-0 flex-1 truncate text-sm text-on-surface">
+                  <span className="min-w-0 flex-1 text-sm text-on-surface">
                     Day {d.day_number} · {d.title}
                   </span>
                   {d.scripture_ref && (
                     <span className="shrink-0 text-xs text-on-surface-variant">
                       {d.scripture_ref}
                     </span>
+                  )}
+                </>
+              );
+              return (
+                <li
+                  key={d.day_number}
+                  className={cn(
+                    "rounded-lg border",
+                    isToday
+                      ? "border-primary bg-secondary-container/30"
+                      : "border-divider-soft bg-card",
+                  )}
+                >
+                  {done ? (
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() => setOpenDay(isOpen ? null : d.day_number)}
+                      className="flex min-h-11 w-full items-center gap-3 px-3 py-2 text-left"
+                    >
+                      {row}
+                      <Icon
+                        name={isOpen ? "expand_less" : "expand_more"}
+                        className="text-on-surface-variant"
+                      />
+                    </button>
+                  ) : (
+                    <div className="flex items-center gap-3 px-3 py-2">{row}</div>
+                  )}
+                  {isOpen && (
+                    <div className="space-y-3 px-3 pb-3">
+                      <DayText day={d} />
+                    </div>
                   )}
                 </li>
               );
