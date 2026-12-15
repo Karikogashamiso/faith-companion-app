@@ -27,9 +27,15 @@ function run<T>(mode: IDBTransactionMode, fn: (store: IDBObjectStore) => IDBRequ
       new Promise<T>((resolve, reject) => {
         const tx = db.transaction(STORE, mode);
         const req = fn(tx.objectStore(STORE));
-        req.onsuccess = () => resolve(req.result as T);
-        req.onerror = () => reject(req.error);
-        tx.oncomplete = () => db.close();
+        // A full device cancels the transaction after the request itself has succeeded.
+        tx.oncomplete = () => {
+          db.close();
+          resolve(req.result as T);
+        };
+        tx.onabort = () => {
+          db.close();
+          reject(tx.error ?? req.error);
+        };
       }),
   );
 }
