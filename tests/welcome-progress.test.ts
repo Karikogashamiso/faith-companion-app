@@ -36,6 +36,14 @@ describe("resumeWelcome", () => {
     expect(resumed.aiChoice).toBe(false);
   });
 
+  it("keeps a Yes not yet confirmed, and AI turned on in Settings after a No", () => {
+    const choice = (ai_choice: boolean, ai_enabled: boolean) =>
+      resumeWelcome({ ...profile, ai_enabled }, { step: 1, ai_choice }).aiChoice;
+    expect(choice(true, false)).toBe(true);
+    expect(choice(false, true)).toBe(true);
+    expect(choice(false, false)).toBe(false);
+  });
+
   it("keeps the AI step unanswered and the step in range", () => {
     expect(resumeWelcome({ ...profile, ai_enabled: true }, { step: 2 }).aiChoice).toBeNull();
     expect(resumeWelcome(profile, { step: 9 }).step).toBe(2);
@@ -52,6 +60,14 @@ describe("what a step saves", () => {
     expect(welcomeStepPatch({ ...answers, step: 1 })).toMatchObject({ tradition: "baptist" });
     expect(welcomeStepPatch({ ...answers, step: 1 })).not.toHaveProperty("ai_enabled");
     expect(welcomeStepPatch({ ...answers, step: 2 })).toMatchObject({ ai_enabled: true });
+  });
+
+  it("turns AI off at once when the person goes back and changes Yes to No", () => {
+    const left = welcomeStepPatch({ ...answers, step: 2 });
+    const back = welcomeStepPatch({ ...answers, step: 1 });
+    const changed = welcomeStepPatch({ ...answers, step: 1, aiChoice: false });
+    expect({ ...left, ...back, ...changed }.ai_enabled).toBe(false);
+    expect(welcomeStepPatch({ ...answers, aiChoice: false })).toMatchObject({ ai_enabled: false });
   });
 
   it("marks the end, and leaves AI as it is without an answer", () => {

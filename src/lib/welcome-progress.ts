@@ -30,21 +30,27 @@ export function resumeWelcome(
   const step = Math.max(0, Math.min(2, progress.step ?? 0));
   const savedTradition = step > 0 ? null : progress.tradition;
   const savedChoice = savedAiChoice(progress);
+  const aiOn = isAiOn(profile.ai_enabled);
+  // On the AI step a saved No with AI on means that Settings turned it on since.
+  const pendingYes = step < 2 && savedChoice === true;
   return {
     step,
     tradition: savedTradition ?? profile.tradition ?? progress.tradition ?? "unspecified",
-    aiChoice: step > 1 && savedChoice !== null ? isAiOn(profile.ai_enabled) : savedChoice,
+    aiChoice: savedChoice === null ? null : pendingYes || aiOn,
     planId: progress.plan_id ?? null,
   };
 }
 
-/** The profile after a step: the progress, and the answers of the steps already left. */
+/**
+ * The profile after a step: the progress, and the answers of the steps already left. Only a
+ * No to AI does not wait: the person may go back, change Yes to No and close the app.
+ */
 export function welcomeStepPatch({ step, tradition, aiChoice, planId }: WelcomeAnswers) {
   const progress: WelcomeProgress = { step, tradition, ai_choice: aiChoice, plan_id: planId };
   return {
     welcome_progress: progress,
     ...(step > 0 ? { tradition } : {}),
-    ...(step > 1 ? aiEnabledPatch(aiChoice) : {}),
+    ...(step > 1 || aiChoice === false ? aiEnabledPatch(aiChoice) : {}),
   };
 }
 
