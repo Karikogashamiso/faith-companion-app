@@ -411,7 +411,8 @@ function Settings() {
             >
               <p className="text-sm font-semibold text-on-surface">Delete your account?</p>
               <p className="text-sm text-on-surface-variant">
-                This permanently removes your profile, prayers, and progress. This cannot be undone.
+                This permanently removes your profile, prayers, progress, and any groups you own,
+                for everyone in them. This cannot be undone.
               </p>
               {deleteStores.length > 0 && (
                 <StoreSubscriptionNotice
