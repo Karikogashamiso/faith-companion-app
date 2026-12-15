@@ -42,6 +42,11 @@ export function isPlanLimitError(error: { message?: string } | null | undefined)
   return Boolean(error?.message?.includes("active_plan_limit"));
 }
 
+/** Whether the database refused a plan that needs Companion, as after a subscription ended. */
+export function isCompanionPlanError(error: { message?: string } | null | undefined): boolean {
+  return Boolean(error?.message?.includes("companion_plan"));
+}
+
 export type PlanProgressRow = { plan_id: string; day_completed: number; completed_at: string };
 
 /** The furthest day completed in each plan, with when it was completed. */

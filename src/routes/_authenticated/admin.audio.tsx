@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { resolveAudioUrl, type AudioMedia } from "@/lib/audio-source";
+import { errorToast } from "@/lib/error-toast";
 import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
 import { Button, Card, Chip, EmptyState, ScreenTitle, Skeleton } from "@/components/app/ui";
@@ -96,8 +97,7 @@ function AudioAdmin() {
       toast.success("Track added");
       await qc.invalidateQueries({ queryKey: key });
     },
-    onError: (e) =>
-      toast.error("Couldn't add track", { description: String((e as Error).message) }),
+    onError: (e) => errorToast("admin-audio", "Couldn't add track", e),
   });
 
   const patch = useMutation({
@@ -109,7 +109,7 @@ function AudioAdmin() {
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: key }),
-    onError: (e) => toast.error("Update failed", { description: String((e as Error).message) }),
+    onError: (e) => errorToast("admin-audio", "Update failed", e),
   });
 
   const remove = useMutation({
@@ -118,8 +118,7 @@ function AudioAdmin() {
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: key }),
-    onError: (e) =>
-      toast.error("Couldn't delete track", { description: String((e as Error).message) }),
+    onError: (e) => errorToast("admin-audio", "Couldn't delete track", e),
   });
 
   if (isAdmin.isLoading) {
@@ -265,7 +264,7 @@ function TrackRow({
       onUploaded();
       toast.success("Audio uploaded", { description: track.title });
     } catch (err) {
-      toast.error("Upload failed", { description: String((err as Error).message) });
+      errorToast("admin-audio", "Upload failed", err);
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = "";
@@ -277,12 +276,15 @@ function TrackRow({
     const win = window.open("about:blank", "_blank");
     try {
       const url = await resolveAudioUrl(track.media);
-      if (!url) throw new Error("No audio source");
+      if (!url) {
+        win?.close();
+        toast.error("Preview failed", { description: "No audio source." });
+        return;
+      }
       if (win) win.location.href = url;
     } catch (err) {
       win?.close();
-      console.error("audio preview failed", err);
-      toast.error("Preview failed", { description: String((err as Error).message) });
+      errorToast("admin-audio", "Preview failed", err);
     }
   }
 

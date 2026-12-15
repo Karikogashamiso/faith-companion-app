@@ -12,7 +12,7 @@ import {
   reminderPermission,
   syncReminderNotifications,
 } from "@/lib/native-reminders";
-import { toast } from "sonner";
+import { errorToast } from "@/lib/error-toast";
 
 export const Route = createFileRoute("/_authenticated/reminders")({
   head: () => ({ meta: [{ title: "Reminders · Candlelit Word" }] }),
@@ -98,7 +98,7 @@ function Reminders() {
       setLabel("");
       await rescheduled();
     },
-    onError: (e) => toast.error("Couldn't add reminder", { description: (e as Error).message }),
+    onError: (e) => errorToast("reminders", "Couldn't add reminder", e),
   });
 
   const toggle = useMutation({
@@ -111,7 +111,7 @@ function Reminders() {
       if (error) throw error;
     },
     onSuccess: rescheduled,
-    onError: (e) => toast.error("Couldn't update reminder", { description: (e as Error).message }),
+    onError: (e) => errorToast("reminders", "Couldn't update reminder", e),
   });
 
   const remove = useMutation({
@@ -120,7 +120,7 @@ function Reminders() {
       if (error) throw error;
     },
     onSuccess: rescheduled,
-    onError: (e) => toast.error("Couldn't delete reminder", { description: (e as Error).message }),
+    onError: (e) => errorToast("reminders", "Couldn't delete reminder", e),
   });
 
   async function askPermission() {

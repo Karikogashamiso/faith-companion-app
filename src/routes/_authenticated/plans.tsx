@@ -12,10 +12,12 @@ import {
 import {
   ACTIVE_PLAN_LIMIT,
   canStopPlans,
+  isCompanionPlanError,
   isPlanLimitError,
   planLimitMessage,
   startAction,
 } from "@/lib/reading-plans";
+import { errorToast } from "@/lib/error-toast";
 import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
 import {
@@ -86,8 +88,13 @@ function Plans() {
       if (isPlanLimitError(e as { message?: string })) {
         toast.error(planLimitMessage(isCompanion));
       } else {
-        console.error("[plans] start failed", e);
-        toast.error("Couldn't start the plan", { description: (e as Error).message });
+        const locked = isCompanionPlanError(e as { message?: string });
+        errorToast(
+          "plans",
+          "Couldn't start the plan",
+          e,
+          locked ? "This plan is part of Companion." : undefined,
+        );
       }
     },
   });
@@ -96,8 +103,7 @@ function Plans() {
     mutationFn: (planId: string) => stopReadingPlan(user.id, planId),
     onSuccess: () => qc.invalidateQueries({ queryKey: activePlansQueryKey(user.id) }),
     onError: (e) => {
-      console.error("[plans] stop failed", e);
-      toast.error("Couldn't stop the plan", { description: (e as Error).message });
+      errorToast("plans", "Couldn't stop the plan", e);
     },
   });
 

@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
 import { Chip, EmptyState, SectionHeader, Skeleton } from "@/components/app/ui";
+import { errorToast } from "@/lib/error-toast";
 
 export const Route = createFileRoute("/_authenticated/saved")({
   head: () => ({ meta: [{ title: "Saved · Candlelit Word" }] }),
@@ -47,7 +47,7 @@ function Saved() {
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: key }),
-    onError: (e) => toast.error("Couldn't remove", { description: (e as Error).message }),
+    onError: (e) => errorToast("saved", "Couldn't remove", e),
   });
 
   // Group by collection.

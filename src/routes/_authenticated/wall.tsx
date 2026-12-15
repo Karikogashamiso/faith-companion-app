@@ -1,12 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
 import { ContentActions } from "@/components/app/content-actions";
 import { Avatar, Button, Card, EmptyState, Skeleton, Textarea } from "@/components/app/ui";
+import { errorToast } from "@/lib/error-toast";
+import { moderationErrorMessage, WALL_POST_MAX_LENGTH } from "@/lib/moderation";
 
 export const Route = createFileRoute("/_authenticated/wall")({
   head: () => ({ meta: [{ title: "Prayer Wall · Candlelit Word" }] }),
@@ -76,7 +77,7 @@ function Wall() {
       setBody("");
       await qc.invalidateQueries({ queryKey: ["global-wall", user.id] });
     },
-    onError: (e) => toast.error("Couldn't post your prayer", { description: (e as Error).message }),
+    onError: (e) => errorToast("wall", "Couldn't post your prayer", e, moderationErrorMessage(e)),
   });
 
   async function pray(id: string) {
@@ -90,7 +91,7 @@ function Wall() {
         next.delete(id);
         return next;
       });
-      toast.error("Couldn't record your prayer", { description: error.message });
+      errorToast("wall", "Couldn't record your prayer", error, moderationErrorMessage(error));
       return;
     }
     void supabase.rpc("unlock_achievement" as any, { _code: "intercessor" } as any);
@@ -113,7 +114,7 @@ function Wall() {
             value={body}
             onChange={(e) => setBody(e.target.value)}
             rows={3}
-            maxLength={600}
+            maxLength={WALL_POST_MAX_LENGTH}
             placeholder="Ask the community to pray with you…"
           />
           <div className="flex items-center justify-between">
