@@ -15,11 +15,11 @@ describe("resumeWelcome", () => {
   });
 
   it("resumes the saved step with its answers", () => {
-    const saved = { step: 1, tradition: "baptist", ai_choice: true, plan_id: "p" } as const;
+    const saved = { step: 1, tradition: "baptist", ai_choice: false, plan_id: "p" } as const;
     expect(resumeWelcome({ ...profile, tradition: "baptist" }, saved)).toEqual({
       step: 1,
       tradition: "baptist",
-      aiChoice: true,
+      aiChoice: false,
       planId: "p",
     });
   });
@@ -36,12 +36,13 @@ describe("resumeWelcome", () => {
     expect(resumed.aiChoice).toBe(false);
   });
 
-  it("keeps a Yes not yet confirmed, and AI turned on in Settings after a No", () => {
+  it("asks again for a Yes while AI is off, and otherwise shows what the profile has", () => {
     const choice = (ai_choice: boolean, ai_enabled: boolean) =>
-      resumeWelcome({ ...profile, ai_enabled }, { step: 1, ai_choice }).aiChoice;
-    expect(choice(true, false)).toBe(true);
-    expect(choice(false, true)).toBe(true);
-    expect(choice(false, false)).toBe(false);
+      [0, 1].map((step) => resumeWelcome({ ...profile, ai_enabled }, { step, ai_choice }).aiChoice);
+    expect(choice(true, false)).toEqual([null, null]);
+    expect(choice(true, true)).toEqual([true, true]);
+    expect(choice(false, true)).toEqual([true, true]);
+    expect(choice(false, false)).toEqual([false, false]);
   });
 
   it("keeps the AI step unanswered and the step in range", () => {

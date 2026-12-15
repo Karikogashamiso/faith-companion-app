@@ -31,12 +31,12 @@ export function resumeWelcome(
   const savedTradition = step > 0 ? null : progress.tradition;
   const savedChoice = savedAiChoice(progress);
   const aiOn = isAiOn(profile.ai_enabled);
-  // On the AI step a saved No with AI on means that Settings turned it on since.
-  const pendingYes = step < 2 && savedChoice === true;
+  // Not confirmed yet, or turned off in Settings since: asked again, never turned on silently.
+  const unconfirmedYes = step < 2 && savedChoice === true && !aiOn;
   return {
     step,
     tradition: savedTradition ?? profile.tradition ?? progress.tradition ?? "unspecified",
-    aiChoice: savedChoice === null ? null : pendingYes || aiOn,
+    aiChoice: savedChoice === null || unconfirmedYes ? null : aiOn,
     planId: progress.plan_id ?? null,
   };
 }
