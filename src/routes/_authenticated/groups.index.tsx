@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/app/app-shell";
+import { LoadFailedCard } from "@/components/app/group-states";
 import { Icon } from "@/components/app/icon";
 import {
   Button,
@@ -15,6 +16,7 @@ import {
   SectionHeader,
   Skeleton,
 } from "@/components/app/ui";
+import { NO_SESSION } from "@/lib/group-access";
 
 export const Route = createFileRoute("/_authenticated/groups/")({
   head: () => ({ meta: [{ title: "Groups · Candlelit Word" }] }),
@@ -26,25 +28,27 @@ type Group = { id: string; name: string; join_code: string; owner_id: string };
 function GroupsPage() {
   const navigate = useNavigate();
   const { user } = Route.useRouteContext();
-  const [groups, setGroups] = useState<Group[]>([]);
+  const [groups, setGroups] = useState<Group[] | null>(null);
+  const [failed, setFailed] = useState(false);
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     void load();
   }, []);
 
   async function load() {
-    const { data, error } = await supabase
+    const { data: auth } = await supabase.auth.getSession();
+    const { data, error: readError } = await supabase
       .from("groups")
       .select("id, name, join_code, owner_id")
       .order("created_at", { ascending: false });
-    if (error) setError(error.message);
+    const error = auth.session ? readError : NO_SESSION;
+    if (error) console.error("[groups] load failed", error);
     else setGroups((data ?? []) as Group[]);
-    setLoaded(true);
+    setFailed(Boolean(error));
   }
 
   async function createGroup(e: React.FormEvent) {
@@ -60,7 +64,8 @@ function GroupsPage() {
       .single();
     setBusy(false);
     if (error) {
-      setError(error.message);
+      console.error("[groups] create failed", error);
+      setError("Couldn't create the group. Check your connection and try again.");
       return;
     }
     setName("");
@@ -77,10 +82,12 @@ function GroupsPage() {
     });
     setBusy(false);
     if (error) {
+      const tooMany = error.message.includes("too_many_attempts");
+      if (!tooMany) console.error("[groups] join failed", error);
       setError(
-        error.message.includes("too_many_attempts")
+        tooMany
           ? "Too many wrong codes. Please try again in an hour."
-          : error.message,
+          : "Couldn't join the group. Check your connection and try again.",
       );
       return;
     }
@@ -106,7 +113,15 @@ function GroupsPage() {
 
         <section className="space-y-3">
           <SectionHeader>Your groups</SectionHeader>
-          {!loaded ? (
+          {!groups && failed ? (
+            <LoadFailedCard
+              title="Couldn't load your groups"
+              onRetry={() => {
+                setFailed(false);
+                void load();
+              }}
+            />
+          ) : !groups ? (
             <Skeleton className="h-16" />
           ) : groups.length === 0 ? (
             <EmptyState

@@ -26,7 +26,22 @@ export function GroupGone({ title }: { title: string }) {
   );
 }
 
-/** The server could not be reached, which says nothing about whether the group is there. */
+/** The server could not be reached, which says nothing about what is there. */
+export function LoadFailedCard({ title, onRetry }: { title: string; onRetry: () => void }) {
+  return (
+    <EmptyState
+      icon="cloud_off"
+      title={title}
+      description="Check your connection and try again."
+      action={
+        <Button variant="secondary" onClick={onRetry}>
+          Try again
+        </Button>
+      }
+    />
+  );
+}
+
 export function LoadFailed({
   title,
   description,
@@ -40,16 +55,7 @@ export function LoadFailed({
 }) {
   return (
     <AppShell title={title} backTo={backTo}>
-      <EmptyState
-        icon="cloud_off"
-        title={description}
-        description="Check your connection and try again."
-        action={
-          <Button variant="secondary" onClick={onRetry}>
-            Try again
-          </Button>
-        }
-      />
+      <LoadFailedCard title={description} onRetry={onRetry} />
     </AppShell>
   );
 }
