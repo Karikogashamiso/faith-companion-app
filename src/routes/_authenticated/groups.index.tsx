@@ -64,7 +64,7 @@ function GroupsPage() {
       return;
     }
     setName("");
-    navigate({ to: "/groups/$groupId", params: { groupId: data.id } });
+    navigate({ to: "/groups/$groupId", params: { groupId: data.id }, state: { groupsBack: 1 } });
   }
 
   async function joinGroup(e: React.FormEvent) {
@@ -89,7 +89,11 @@ function GroupsPage() {
       return;
     }
     setCode("");
-    navigate({ to: "/groups/$groupId", params: { groupId: data as string } });
+    navigate({
+      to: "/groups/$groupId",
+      params: { groupId: data as string },
+      state: { groupsBack: 1 },
+    });
   }
 
   return (
@@ -114,7 +118,12 @@ function GroupsPage() {
             <ul className="space-y-2">
               {groups.map((g) => (
                 <li key={g.id}>
-                  <Link to="/groups/$groupId" params={{ groupId: g.id }} className="block">
+                  <Link
+                    to="/groups/$groupId"
+                    params={{ groupId: g.id }}
+                    state={{ groupsBack: 1 }}
+                    className="block"
+                  >
                     <ListRow
                       leading={<IconBadge name="diversity_3" tone="neutral" />}
                       title={g.name}

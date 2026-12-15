@@ -1,14 +1,18 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
 import { ContentActions } from "@/components/app/content-actions";
-import { Avatar, Button, Card, Chip, EmptyState, Textarea } from "@/components/app/ui";
+import { GroupGone, LoadFailed } from "@/components/app/group-states";
+import { Avatar, Button, Card, Chip, Textarea } from "@/components/app/ui";
+import { oneFurtherFromGroups } from "@/hooks/use-groups-return";
+import { mayBeGone, NO_SESSION, rowState, type RowState } from "@/lib/group-access";
 
 export const Route = createFileRoute("/_authenticated/groups/$groupId/")({
   head: () => ({ meta: [{ title: "Group · Candlelit Word" }] }),
+  remountDeps: ({ params }) => params,
   component: GroupHome,
 });
 
@@ -41,46 +45,52 @@ function timeAgo(iso: string) {
 
 function GroupHome() {
   const { groupId } = Route.useParams();
-  const navigate = useNavigate();
+  const { user } = Route.useRouteContext();
+  const me = user.id;
   const [group, setGroup] = useState<Group | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
   const [profiles, setProfiles] = useState<Record<string, Profile>>({});
   const [requests, setRequests] = useState<PrayerRequest[]>([]);
   const [myPrayed, setMyPrayed] = useState<Set<string>>(new Set());
   const [newRequest, setNewRequest] = useState("");
-  const [me, setMe] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [loaded, setLoaded] = useState(false);
+  const [status, setStatus] = useState<RowState | "loading">("loading");
 
   useEffect(() => {
     void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [groupId]);
 
-  async function load() {
-    const { data: u } = await supabase.auth.getUser();
-    setMe(u.user?.id ?? null);
+  async function load(): Promise<RowState> {
+    const { data: auth } = await supabase.auth.getSession();
+    const noSession = auth.session ? null : NO_SESSION;
+    const [{ data: g, error: ge }, { data: ms, error: mse }, { data: rs, error: rse }] =
+      await Promise.all([
+        supabase
+          .from("groups")
+          .select("id, name, join_code, owner_id, active_plan_id")
+          .eq("id", groupId)
+          .maybeSingle(),
+        supabase.from("group_members").select("user_id, role, joined_at").eq("group_id", groupId),
+        supabase
+          .from("prayer_requests")
+          .select("id, body, author_id, status, created_at, testimony, answered_at")
+          .eq("group_id", groupId)
+          .order("created_at", { ascending: false }),
+      ]);
 
-    const [{ data: g, error: ge }, { data: ms }, { data: rs }] = await Promise.all([
-      supabase
-        .from("groups")
-        .select("id, name, join_code, owner_id, active_plan_id")
-        .eq("id", groupId)
-        .maybeSingle(),
-      supabase.from("group_members").select("user_id, role, joined_at").eq("group_id", groupId),
-      supabase
-        .from("prayer_requests")
-        .select("id, body, author_id, status, created_at, testimony, answered_at")
-        .eq("group_id", groupId)
-        .order("created_at", { ascending: false }),
-    ]);
-
-    if (ge) setError(ge.message);
+    const result = rowState(g, noSession, ge, mse, rse);
+    if (result === "failed") {
+      console.error("[group] load failed", noSession ?? ge ?? mse ?? rse);
+      // A failed refresh keeps the group that is already on screen.
+      setStatus((shown) => (shown === "found" ? shown : result));
+      return result;
+    }
+    setStatus(result);
+    if (result === "gone") return result;
     setGroup(g as Group | null);
     setMembers((ms ?? []) as Member[]);
     setRequests((rs ?? []) as PrayerRequest[]);
-    setLoaded(true);
 
     const memberIds = (ms ?? []).map((m: any) => m.user_id);
     if (memberIds.length) {
@@ -93,22 +103,30 @@ function GroupHome() {
       setProfiles(map);
     }
 
-    if (u.user && rs && rs.length) {
+    if (rs && rs.length) {
       const { data: my } = await supabase
         .from("prayer_responses")
         .select("request_id")
-        .eq("responder_id", u.user.id)
+        .eq("responder_id", me)
         .in(
           "request_id",
           rs.map((r: any) => r.id),
         );
       setMyPrayed(new Set((my ?? []).map((m: any) => m.request_id)));
     }
+    return result;
+  }
+
+  /** Says a write failed, unless the group turns out to be gone: the screen then says that. */
+  async function writeFailed(title: string, error: { code?: string }) {
+    console.error("[group] write failed", error);
+    if (mayBeGone(error) && (await load()) === "gone") return;
+    toast.error(title, { description: "Please try again." });
   }
 
   async function postRequest(e: React.FormEvent) {
     e.preventDefault();
-    if (!newRequest.trim() || !me) return;
+    if (!newRequest.trim()) return;
     setBusy(true);
     const { error } = await supabase.from("prayer_requests").insert({
       group_id: groupId,
@@ -117,8 +135,7 @@ function GroupHome() {
       status: "open",
     });
     setBusy(false);
-    // Show mutation errors inline (toast) — don't unmount the page/form.
-    if (error) toast.error("Couldn't post request", { description: error.message });
+    if (error) await writeFailed("Couldn't post request", error);
     else {
       setNewRequest("");
       void load();
@@ -126,12 +143,11 @@ function GroupHome() {
   }
 
   async function prayFor(reqId: string) {
-    if (!me) return;
     const { error } = await supabase
       .from("prayer_responses")
       .insert({ request_id: reqId, responder_id: me, prayed: true });
     if (error) {
-      toast.error("Couldn't record your prayer", { description: error.message });
+      await writeFailed("Couldn't record your prayer", error);
       return;
     }
     setMyPrayed(new Set([...myPrayed, reqId]));
@@ -139,25 +155,23 @@ function GroupHome() {
     void load(); // refresh prayed counts
   }
 
-  if (!loaded)
+  if (status === "gone") return <GroupGone title="Group" />;
+  if (status === "failed")
     return (
-      <AppShell title="Group" backTo={{ to: "/groups" }}>
-        <p className="text-sm text-on-surface-variant">Loading…</p>
-      </AppShell>
+      <LoadFailed
+        title="Group"
+        description="Couldn't load this group"
+        backTo={{ to: "/groups" }}
+        onRetry={() => {
+          setStatus("loading");
+          void load();
+        }}
+      />
     );
   if (!group)
     return (
       <AppShell title="Group" backTo={{ to: "/groups" }}>
-        <EmptyState
-          icon="group_off"
-          title="Group not available"
-          description={error ?? "This group doesn't exist or you don't have access."}
-        />
-        <div className="mt-4 text-center">
-          <Link to="/groups" className="text-sm font-semibold text-primary hover:underline">
-            Back to groups
-          </Link>
-        </div>
+        <p className="text-sm text-on-surface-variant">Loading…</p>
       </AppShell>
     );
 
@@ -273,6 +287,7 @@ function GroupHome() {
                         <Link
                           to="/groups/$groupId/requests/$requestId"
                           params={{ groupId, requestId: r.id }}
+                          state={oneFurtherFromGroups}
                           className="ml-auto flex items-center gap-1 text-sm text-on-surface-variant hover:text-primary"
                         >
                           Open

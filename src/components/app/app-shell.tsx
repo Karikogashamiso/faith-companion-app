@@ -37,6 +37,7 @@ export function AppShell({
   contentClassName,
   maxWidth = "max-w-[720px]",
   backTo = { to: "/home" },
+  onBack,
 }: {
   children: ReactNode;
   title?: string;
@@ -44,6 +45,8 @@ export function AppShell({
   maxWidth?: string;
   /** Where the back arrow goes when there is no history, as on a screen opened directly. */
   backTo?: BackTarget;
+  /** Replaces the step back, on a screen whose previous screens are gone too. */
+  onBack?: () => void;
 }) {
   const { pathname } = useLocation();
   return (
@@ -71,7 +74,7 @@ export function AppShell({
               <Icon name="settings" />
             </Link>
           ) : (
-            <BackArrow target={backTo} />
+            <BackArrow target={backTo} onBack={onBack} />
           )}
 
           <h1 className="font-serif text-2xl font-bold text-primary">
@@ -114,16 +117,17 @@ export function AppShell({
 }
 
 /** Steps back through the app's history; opened directly, goes to `target`. */
-function BackArrow({ target }: { target: BackTarget }) {
+function BackArrow({ target, onBack }: { target: BackTarget; onBack?: () => void }) {
   const router = useRouter();
   return (
     <Link
       {...target}
       aria-label="Back"
       onClick={(e) => {
-        if (!router.history.canGoBack()) return;
+        if (!onBack && !router.history.canGoBack()) return;
         e.preventDefault();
-        router.history.back();
+        if (onBack) onBack();
+        else router.history.back();
       }}
       className="text-primary transition-opacity hover:opacity-80"
     >
