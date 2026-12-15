@@ -51,7 +51,8 @@ link to open. The code is typed on `/auth` (`src/components/auth/email-code-form
 - The app uses no other email the Auth server sends: no magic link, email change,
   invite or reauthentication.
 
-`/auth/confirm` still verifies a `token_hash` link after a click; Universal / App Links on
+`/auth/confirm` still verifies a `token_hash` link after a click, and a link opened while
+the screen is up takes the place of the one before; Universal / App Links on
 the site's domain will open it when they exist.
 
 ## Google and Apple buttons

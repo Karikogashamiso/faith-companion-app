@@ -113,10 +113,8 @@ export function NativeShell() {
 
       const { App } = await import("@capacitor/app");
 
-      // A cold start may report the same link twice: as the launch URL and as an event.
       let lastHref: string | null = null;
       const openUrl = async (href: string) => {
-        if (href === lastHref) return;
         lastHref = href;
         const path = appPathFromUrl(href);
         if (!path) {
@@ -125,7 +123,10 @@ export function NativeShell() {
         }
         // The first screen redirects on its own; wait for it, or it would replace this one.
         await routerSettled(router);
-        router.history.push(path);
+        // Over the same screen the new link takes the old one's place, so Back leaves it at once.
+        const sameScreen = path.split(/[?#]/)[0] === router.state.location.pathname;
+        if (sameScreen) router.history.replace(path);
+        else router.history.push(path);
       };
 
       keep(await App.addListener("appUrlOpen", ({ url }) => void openUrl(url)));
@@ -163,7 +164,8 @@ export function NativeShell() {
         }),
       );
       const launch = await App.getLaunchUrl();
-      if (launch?.url && !disposed) await openUrl(launch.url);
+      // A cold start may have reported this link as an event already.
+      if (launch?.url && launch.url !== lastHref && !disposed) await openUrl(launch.url);
     })().catch((err) => console.error("[native] shell setup failed", err));
 
     const openExternal = (url: string) => {
