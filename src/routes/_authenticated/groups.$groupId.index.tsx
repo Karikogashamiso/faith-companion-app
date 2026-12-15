@@ -8,7 +8,7 @@ import { ContentActions } from "@/components/app/content-actions";
 import { GroupExit } from "@/components/app/group-exit";
 import { GroupGone, LoadFailed } from "@/components/app/group-states";
 import { Avatar, Button, Card, Chip, Textarea } from "@/components/app/ui";
-import { oneFurtherFromGroups } from "@/hooks/use-groups-return";
+import { openedFromGroup } from "@/hooks/use-groups-return";
 import { mayBeGone, NO_SESSION, rowState, type RowState } from "@/lib/group-access";
 
 export const Route = createFileRoute("/_authenticated/groups/$groupId/")({
@@ -288,7 +288,7 @@ function GroupHome() {
                         <Link
                           to="/groups/$groupId/requests/$requestId"
                           params={{ groupId, requestId: r.id }}
-                          state={oneFurtherFromGroups}
+                          state={openedFromGroup}
                           className="ml-auto flex items-center gap-1 text-sm text-on-surface-variant hover:text-primary"
                         >
                           Open
