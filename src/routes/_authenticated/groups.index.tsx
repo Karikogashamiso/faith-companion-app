@@ -34,7 +34,8 @@ function GroupsPage() {
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [joinError, setJoinError] = useState<string | null>(null);
+  const [createError, setCreateError] = useState<string | null>(null);
   useSyncExternalStore(onGroupExit, exitsSoFar, exitsSoFar);
   const groups = read && withoutExited(read.rows, read.exits);
 
@@ -59,7 +60,8 @@ function GroupsPage() {
     e.preventDefault();
     if (!name.trim()) return;
     setBusy(true);
-    setError(null);
+    setCreateError(null);
+    setJoinError(null);
     const { data, error } = await supabase
       .from("groups")
       // The database generates the join code.
@@ -69,7 +71,7 @@ function GroupsPage() {
     setBusy(false);
     if (error) {
       console.error("[groups] create failed", error);
-      setError("Couldn't create the group. Check your connection and try again.");
+      setCreateError("Couldn't create the group. Check your connection and try again.");
       return;
     }
     setName("");
@@ -80,7 +82,8 @@ function GroupsPage() {
     e.preventDefault();
     if (!code.trim()) return;
     setBusy(true);
-    setError(null);
+    setJoinError(null);
+    setCreateError(null);
     const { data, error } = await supabase.rpc("join_group_by_code", {
       _code: code.trim(),
     });
@@ -88,7 +91,7 @@ function GroupsPage() {
     if (error) {
       const tooMany = error.message.includes("too_many_attempts");
       if (!tooMany) console.error("[groups] join failed", error);
-      setError(
+      setJoinError(
         tooMany
           ? "Too many wrong codes. Please try again in an hour."
           : "Couldn't join the group. Check your connection and try again.",
@@ -96,7 +99,7 @@ function GroupsPage() {
       return;
     }
     if (!data) {
-      setError("That code didn't match a group.");
+      setJoinError("That code didn't match a group.");
       return;
     }
     setCode("");
@@ -173,6 +176,7 @@ function GroupsPage() {
                 maxLength={12}
                 className="font-mono uppercase"
               />
+              <FormError text={joinError} />
               <Button type="submit" block disabled={busy}>
                 Join group
               </Button>
@@ -191,17 +195,23 @@ function GroupsPage() {
                 placeholder="Group name"
                 maxLength={80}
               />
+              <FormError text={createError} />
               <Button type="submit" variant="secondary" block disabled={busy}>
                 Create
               </Button>
             </Card>
           </form>
         </section>
-
-        {error && (
-          <p className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{error}</p>
-        )}
       </div>
     </AppShell>
+  );
+}
+
+function FormError({ text }: { text: string | null }) {
+  if (!text) return null;
+  return (
+    <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+      {text}
+    </p>
   );
 }
