@@ -2,6 +2,7 @@ import { describe, expect, it } from "bun:test";
 import {
   cleanReportNote,
   isReportNoteTooLong,
+  isItemGone,
   KIND_LABELS,
   moderationErrorMessage,
   reasonLabel,
@@ -66,6 +67,13 @@ describe("error messages", () => {
     expect(moderationErrorMessage({ message: "own_content" })).toBe("That's your own post.");
     expect(moderationErrorMessage({ message: "not_found" })).toBe("This is no longer available.");
     expect(moderationErrorMessage({ message: "invalid_note" })).toContain("300");
+  });
+
+  it("tells an item that is gone from any other failure", () => {
+    expect(isItemGone({ message: "not_found" })).toBe(true);
+    expect(isItemGone({ message: "own_content" })).toBe(false);
+    expect(isItemGone({ message: "TypeError: Failed to fetch" })).toBe(false);
+    expect(isItemGone(null)).toBe(false);
   });
 
   it("does not pass other server text through", () => {

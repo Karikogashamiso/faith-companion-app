@@ -6,7 +6,9 @@ import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
 import { Button, Card, Chip, EmptyState, ScreenTitle, Skeleton } from "@/components/app/ui";
 import {
+  isItemGone,
   KIND_LABELS,
+  moderationErrorMessage,
   reasonLabel,
   summarizeReasons,
   type ReportableKind,
@@ -62,7 +64,10 @@ function ReportsAdmin() {
     },
     onError: (e) => {
       console.error("[admin-reports] decision failed", e);
-      toast.error("Couldn't save the decision", { description: (e as Error).message });
+      toast.error("Couldn't save the decision", {
+        description: moderationErrorMessage(e as Error),
+      });
+      if (isItemGone(e as Error)) void qc.invalidateQueries({ queryKey: key });
     },
   });
 

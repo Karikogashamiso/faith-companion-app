@@ -5,10 +5,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/app/app-shell";
 import { Icon } from "@/components/app/icon";
 import { ContentActions } from "@/components/app/content-actions";
+import { GroupGone, LoadFailed } from "@/components/app/group-states";
 import { EmptyState } from "@/components/app/ui";
+import { oneFurtherFromGroups } from "@/hooks/use-groups-return";
+import { mayBeGone, NO_SESSION, rowState, writeState, type RowState } from "@/lib/group-access";
 
 export const Route = createFileRoute("/_authenticated/groups/$groupId/requests/$requestId")({
   head: () => ({ meta: [{ title: "Prayer request · Candlelit Word" }] }),
+  remountDeps: ({ params }) => params,
   component: RequestDetail,
 });
 
@@ -33,39 +37,45 @@ type Response = {
 function RequestDetail() {
   const { groupId, requestId } = Route.useParams();
   const navigate = useNavigate();
-  const [me, setMe] = useState<string | null>(null);
+  const { user } = Route.useRouteContext();
+  const me = user.id;
   const [req, setReq] = useState<Req | null>(null);
   const [responses, setResponses] = useState<Response[]>([]);
   const [profiles, setProfiles] = useState<Record<string, string>>({});
   const [note, setNote] = useState("");
   const [testimony, setTestimony] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [loaded, setLoaded] = useState(false);
+  const [status, setStatus] = useState<RowState | "group-gone" | "loading">("loading");
 
   useEffect(() => {
     void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [requestId]);
 
-  async function load() {
-    const { data: u } = await supabase.auth.getUser();
-    setMe(u.user?.id ?? null);
+  async function load(): Promise<RowState> {
+    const { data: auth } = await supabase.auth.getSession();
+    const noSession = auth.session ? null : NO_SESSION;
+    const [{ data: g, error: ge }, { data: r, error: re }, { data: resp, error: rpe }] =
+      await Promise.all([
+        supabase.from("groups").select("id").eq("id", groupId).maybeSingle(),
+        supabase.from("prayer_requests").select("*").eq("id", requestId).maybeSingle(),
+        supabase
+          .from("prayer_responses")
+          .select("id, responder_id, note, prayed, created_at")
+          .eq("request_id", requestId)
+          .order("created_at", { ascending: false }),
+      ]);
 
-    const { data: r, error: rErr } = await supabase
-      .from("prayer_requests")
-      .select("*")
-      .eq("id", requestId)
-      .maybeSingle();
-    if (rErr) setError(rErr.message);
+    const result = rowState(r, noSession, ge, re, rpe);
+    if (result === "failed") {
+      console.error("[group request] load failed", noSession ?? ge ?? re ?? rpe);
+      // A failed refresh keeps the request that is already on screen.
+      setStatus((shown) => (shown === "found" ? shown : result));
+      return result;
+    }
+    setStatus(result === "gone" && !g ? "group-gone" : result);
+    if (result === "gone") return result;
     setReq(r as Req | null);
-    setLoaded(true);
-
-    const { data: resp } = await supabase
-      .from("prayer_responses")
-      .select("id, responder_id, note, prayed, created_at")
-      .eq("request_id", requestId)
-      .order("created_at", { ascending: false });
     setResponses((resp ?? []) as Response[]);
 
     const ids = new Set<string>();
@@ -80,10 +90,17 @@ function RequestDetail() {
       (pr ?? []).forEach((p: any) => (map[p.id] = p.display_name ?? "Member"));
       setProfiles(map);
     }
+    return result;
+  }
+
+  /** Says a write failed, unless the request turns out to be gone: the screen then says that. */
+  async function writeFailed(title: string, error: { code?: string } | null) {
+    if (error) console.error("[group request] write failed", error);
+    if ((!error || mayBeGone(error)) && (await load()) === "gone") return;
+    toast.error(title, { description: "Please try again." });
   }
 
   async function submitResponse(prayed: boolean) {
-    if (!me) return;
     setBusy(true);
     const { error } = await supabase.from("prayer_responses").insert({
       request_id: requestId,
@@ -92,8 +109,9 @@ function RequestDetail() {
       note: note.trim() || null,
     });
     setBusy(false);
-    if (error) toast.error("Couldn't add encouragement", { description: error.message });
-    else {
+    if (error) {
+      await writeFailed("Couldn't add encouragement", error);
+    } else {
       setNote("");
       void load();
     }
@@ -102,42 +120,57 @@ function RequestDetail() {
   async function markAnswered() {
     if (!req || !testimony.trim()) return;
     setBusy(true);
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from("prayer_requests")
       .update({
         status: "answered",
         testimony: testimony.trim(),
         answered_at: new Date().toISOString(),
       })
-      .eq("id", req.id);
+      .eq("id", req.id)
+      .select("id");
     setBusy(false);
-    if (error) toast.error("Couldn't mark answered", { description: error.message });
-    else void load();
+    if (writeState(data, error) === "done") void load();
+    else await writeFailed("Couldn't mark answered", error);
   }
 
-  if (!loaded)
+  if (status === "group-gone") return <GroupGone title="Prayer" />;
+  if (status === "failed")
     return (
-      <AppShell title="Prayer" backTo={{ to: "/groups/$groupId", params: { groupId } }}>
-        <p className="text-sm text-on-surface-variant">Loading…</p>
-      </AppShell>
+      <LoadFailed
+        title="Prayer"
+        description="Couldn't load this prayer request"
+        backTo={{ to: "/groups/$groupId", params: { groupId } }}
+        onRetry={() => {
+          setStatus("loading");
+          void load();
+        }}
+      />
     );
-  if (!req)
+  if (status === "gone")
     return (
       <AppShell title="Prayer" backTo={{ to: "/groups/$groupId", params: { groupId } }}>
         <EmptyState
           icon="search_off"
-          title="Prayer not available"
-          description={error ?? "This request doesn't exist or you don't have access."}
+          title="This prayer request is no longer available"
+          description="It was removed or is hidden from you."
         />
         <div className="mt-4 text-center">
           <Link
             to="/groups/$groupId"
             params={{ groupId }}
+            state={oneFurtherFromGroups}
             className="text-sm font-semibold text-primary hover:underline"
           >
             Back to group
           </Link>
         </div>
+      </AppShell>
+    );
+  if (!req)
+    return (
+      <AppShell title="Prayer" backTo={{ to: "/groups/$groupId", params: { groupId } }}>
+        <p className="text-sm text-on-surface-variant">Loading…</p>
       </AppShell>
     );
 
@@ -158,7 +191,14 @@ function RequestDetail() {
               <ContentActions
                 kind="group_request"
                 itemId={req.id}
-                onHidden={() => void navigate({ to: "/groups/$groupId", params: { groupId } })}
+                onHidden={() =>
+                  void navigate({
+                    to: "/groups/$groupId",
+                    params: { groupId },
+                    state: oneFurtherFromGroups,
+                  })
+                }
+                onGone={() => void load()}
                 className="-my-2 -mr-2"
               />
             )}

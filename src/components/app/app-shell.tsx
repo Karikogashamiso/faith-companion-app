@@ -1,5 +1,5 @@
 import { Link, type LinkProps, useLocation, useRouter } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { type ReactNode, useLayoutEffect, useRef } from "react";
 import { Icon } from "./icon";
 import { ReminderScheduler } from "./reminder-scheduler";
 import { cn } from "@/lib/utils";
@@ -37,6 +37,7 @@ export function AppShell({
   contentClassName,
   maxWidth = "max-w-[720px]",
   backTo = { to: "/home" },
+  onBack,
 }: {
   children: ReactNode;
   title?: string;
@@ -44,6 +45,8 @@ export function AppShell({
   maxWidth?: string;
   /** Where the back arrow goes when there is no history, as on a screen opened directly. */
   backTo?: BackTarget;
+  /** Replaces the step back, on a screen whose previous screens are gone too. */
+  onBack?: () => void;
 }) {
   const { pathname } = useLocation();
   return (
@@ -61,7 +64,7 @@ export function AppShell({
 
       {/* Top app bar: settings on the tabs, back elsewhere · serif wordmark · avatar */}
       <header className="fixed top-0 z-50 w-full bg-background/80 pl-[var(--safe-left)] pr-[var(--safe-right)] pt-[var(--safe-top)] shadow-sm backdrop-blur-md">
-        <div className="mx-auto flex h-16 w-full max-w-[1100px] items-center justify-between px-5 md:px-16">
+        <div className="mx-auto flex h-16 w-full max-w-[1100px] items-center px-5 md:px-16">
           {isTabScreen(pathname) ? (
             <Link
               to="/settings"
@@ -71,12 +74,10 @@ export function AppShell({
               <Icon name="settings" />
             </Link>
           ) : (
-            <BackArrow target={backTo} />
+            <BackArrow target={backTo} onBack={onBack} />
           )}
 
-          <h1 className="font-serif text-2xl font-bold text-primary">
-            {title ?? "Candlelit Word"}
-          </h1>
+          <BarTitle>{title ?? "Candlelit Word"}</BarTitle>
 
           <div className="flex items-center gap-2">
             <Link
@@ -113,17 +114,46 @@ export function AppShell({
   );
 }
 
+/** A title that does not fit on one line is set smaller, on two lines at most. */
+function BarTitle({ children }: { children: string }) {
+  const ref = useRef<HTMLHeadingElement>(null);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const fit = () => {
+      el.removeAttribute("data-long");
+      const oneLine = parseFloat(getComputedStyle(el).lineHeight);
+      el.toggleAttribute("data-long", el.offsetHeight > oneLine * 1.5);
+    };
+    fit();
+    const resize = new ResizeObserver(fit);
+    resize.observe(el);
+    return () => resize.disconnect();
+  }, [children]);
+
+  return (
+    <h1
+      ref={ref}
+      className="line-clamp-2 min-w-0 flex-1 break-words px-2 text-center font-serif text-2xl font-bold text-primary data-[long]:text-xl data-[long]:leading-tight"
+    >
+      {children}
+    </h1>
+  );
+}
+
 /** Steps back through the app's history; opened directly, goes to `target`. */
-function BackArrow({ target }: { target: BackTarget }) {
+function BackArrow({ target, onBack }: { target: BackTarget; onBack?: () => void }) {
   const router = useRouter();
   return (
     <Link
       {...target}
       aria-label="Back"
       onClick={(e) => {
-        if (!router.history.canGoBack()) return;
+        if (!onBack && !router.history.canGoBack()) return;
         e.preventDefault();
-        router.history.back();
+        if (onBack) onBack();
+        else router.history.back();
       }}
       className="text-primary transition-opacity hover:opacity-80"
     >
