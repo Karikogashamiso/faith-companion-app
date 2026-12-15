@@ -77,7 +77,7 @@ export function AppShell({
             <BackArrow target={backTo} onBack={onBack} />
           )}
 
-          <h1 className="font-serif text-2xl font-bold text-primary">
+          <h1 className="line-clamp-2 min-w-0 break-words font-serif text-2xl font-bold text-primary">
             {title ?? "Candlelit Word"}
           </h1>
 

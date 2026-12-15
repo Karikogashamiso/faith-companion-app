@@ -186,7 +186,7 @@ function GroupHome() {
     <AppShell title={group.name} backTo={{ to: "/groups" }}>
       <div className="space-y-stack-lg">
         <header className="space-y-2">
-          <h1 className="font-serif text-3xl text-primary">{group.name}</h1>
+          <h1 className="break-words font-serif text-3xl text-primary">{group.name}</h1>
           <p className="flex flex-wrap items-center gap-1 text-sm text-on-surface-variant">
             <Icon name="group" className="text-base text-wood-warm" />
             {members.length} {members.length === 1 ? "member" : "members"} · share this code to
