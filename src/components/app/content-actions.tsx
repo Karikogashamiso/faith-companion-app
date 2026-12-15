@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import {
   cleanReportNote,
+  isItemGone,
   isReportNoteTooLong,
   moderationErrorMessage,
   REPORT_NOTE_MAX_LENGTH,
@@ -26,17 +27,20 @@ const STEP_TITLES: Record<Step, string> = {
 /**
  * The "..." menu on a post, request or note by someone else: report it, or block its
  * author. The server finds the author from the item; `onHidden` runs once the item is
- * hidden for this user, so the screen can reload its list.
+ * hidden for this user, so the screen can reload its list. `onGone` runs instead when the
+ * item turns out to be gone, where the screen then has to show something else.
  */
 export function ContentActions({
   kind,
   itemId,
   onHidden,
+  onGone = onHidden,
   className,
 }: {
   kind: ReportableKind;
   itemId: string;
   onHidden: () => void;
+  onGone?: () => void;
   className?: string;
 }) {
   const [step, setStep] = useState<Step | null>(null);
@@ -48,6 +52,11 @@ export function ContentActions({
     setStep(null);
     setReason(null);
     setNote("");
+  }
+
+  function leaveGoneItem() {
+    close();
+    onGone();
   }
 
   async function sendReport() {
@@ -63,6 +72,7 @@ export function ContentActions({
     if (error) {
       console.error("[report] failed", error);
       toast.error("Couldn't send the report", { description: moderationErrorMessage(error) });
+      if (isItemGone(error)) leaveGoneItem();
       return;
     }
     close();
@@ -77,6 +87,7 @@ export function ContentActions({
     if (error) {
       console.error("[block] failed", error);
       toast.error("Couldn't block", { description: moderationErrorMessage(error) });
+      if (isItemGone(error)) leaveGoneItem();
       return;
     }
     close();

@@ -198,6 +198,7 @@ function RequestDetail() {
                     state: oneFurtherFromGroups,
                   })
                 }
+                onGone={() => void load()}
                 className="-my-2 -mr-2"
               />
             )}
