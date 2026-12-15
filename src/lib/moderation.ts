@@ -49,11 +49,16 @@ export function summarizeReasons(reasons: ReadonlyArray<string>): string {
     .join(" · ");
 }
 
+/** The item was deleted, removed or hidden before this decision reached the server. */
+export function isItemGone(error: { message?: string } | null | undefined): boolean {
+  return (error?.message ?? "").includes("not_found");
+}
+
 /** A plain message for an error from report_content, block_author or unblock. */
 export function moderationErrorMessage(error: { message?: string } | null | undefined): string {
   const msg = error?.message ?? "";
   if (msg.includes("own_content")) return "That's your own post.";
-  if (msg.includes("not_found")) return "This is no longer available.";
+  if (isItemGone(error)) return "This is no longer available.";
   if (msg.includes("invalid_note"))
     return `Please keep the note under ${REPORT_NOTE_MAX_LENGTH} characters.`;
   if (msg.includes("invalid_body"))

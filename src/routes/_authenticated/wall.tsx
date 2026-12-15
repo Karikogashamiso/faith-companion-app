@@ -7,7 +7,7 @@ import { Icon } from "@/components/app/icon";
 import { ContentActions } from "@/components/app/content-actions";
 import { Avatar, Button, Card, EmptyState, Skeleton, Textarea } from "@/components/app/ui";
 import { errorToast } from "@/lib/error-toast";
-import { moderationErrorMessage, WALL_POST_MAX_LENGTH } from "@/lib/moderation";
+import { isItemGone, moderationErrorMessage, WALL_POST_MAX_LENGTH } from "@/lib/moderation";
 
 export const Route = createFileRoute("/_authenticated/wall")({
   head: () => ({ meta: [{ title: "Prayer Wall · Candlelit Word" }] }),
@@ -92,6 +92,7 @@ function Wall() {
         return next;
       });
       errorToast("wall", "Couldn't record your prayer", error, moderationErrorMessage(error));
+      if (isItemGone(error)) void qc.invalidateQueries({ queryKey: ["global-wall", user.id] });
       return;
     }
     void supabase.rpc("unlock_achievement" as any, { _code: "intercessor" } as any);
