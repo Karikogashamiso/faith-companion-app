@@ -135,10 +135,10 @@ Then verify it as above.
 ## Handover to another developer or the owner
 
 - Hand over the keystore file, the key alias and the password through a password manager
-  share (a shared vault or item with the keystore attached), or as a password-protected
-  archive with the password sent separately, by another channel. Never the keystore and
-  its password together in one message, and never in the repository. The upload key is
-  PKCS12, so one password opens the store and the key.
+  share (a shared vault or item with the keystore attached), or as an archive sent to the
+  owner directly, who then keeps the key and the password in a password manager. Never
+  in the repository. The upload key is PKCS12, so one password opens the store and the
+  key.
 - The receiver also needs a Play Console user with release rights for this app (the
   account owner invites them under **Users and permissions**). The key alone cannot
   publish anything.
