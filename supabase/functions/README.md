@@ -102,12 +102,12 @@ database fails (worth a retry) or the secret is not set.
 
 Secrets:
 
-| Name                                | Required | For                                                                                                                         |
-| ----------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `REVENUECAT_WEBHOOK_AUTH`           | yes      | The exact `Authorization` header value set in RevenueCat, e.g. `Bearer <random>`. Empty: every call is refused.             |
-| `REVENUECAT_WEBHOOK_SIGNING_SECRET` | no       | HMAC signing secret from RevenueCat; when set, every delivery must carry a valid `X-RevenueCat-Webhook-Signature`.          |
-| `REVENUECAT_ALLOW_SANDBOX`          | no       | `true` lets sandbox purchases grant access (store testing on the one hosted project). Off by default; anything else is off. |
-| `REVENUECAT_ENTITLEMENT_ID`         | no       | Entitlement identifier in RevenueCat that unlocks Companion; default `companion`.                                           |
+| Name                                | Required | For                                                                                                                     |
+| ----------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `REVENUECAT_WEBHOOK_AUTH`           | yes      | The exact `Authorization` header value set in RevenueCat, e.g. `Bearer <random>`. Empty: every call is refused.         |
+| `REVENUECAT_WEBHOOK_SIGNING_SECRET` | no       | HMAC signing secret from RevenueCat; when set, every delivery must carry a valid `X-RevenueCat-Webhook-Signature`.      |
+| `REVENUECAT_ALLOW_SANDBOX`          | no       | `true` lets sandbox purchases grant access. Off by default; anything else is off. On hosted it stays `true`, see below. |
+| `REVENUECAT_ENTITLEMENT_ID`         | no       | Entitlement identifier in RevenueCat that unlocks Companion; default `companion`.                                       |
 
 In the RevenueCat dashboard (Integrations → Webhooks → Add new configuration):
 
@@ -117,10 +117,14 @@ In the RevenueCat dashboard (Integrations → Webhooks → Add new configuration
 - Apps: all apps of the project; events: all
 - Optional: turn on HMAC signing and put the signing secret into `REVENUECAT_WEBHOOK_SIGNING_SECRET`
 
-Sandbox testing: set `REVENUECAT_ALLOW_SANDBOX=true` for the store testing phase only.
-Sandbox purchases get their own `SANDBOX/...` rows, so a sandbox expiry never touches a
-production purchase. When the switch goes back off, rows granted meanwhile stay until
-their (short, sandbox) expiry; to end them at once run
+Sandbox purchases: on hosted `REVENUECAT_ALLOW_SANDBOX` stays `true`, also after the
+release. App Review buys the subscription in the sandbox against the release build, so
+with the switch off the reviewer's purchase unlocks nothing. Only TestFlight testers,
+Play license testers and the reviewers can make sandbox purchases, and sandbox
+subscriptions end on their own after a short time. Sandbox purchases get their own
+`SANDBOX/...` rows, so a sandbox expiry never touches a production purchase. If the
+switch is ever turned off, rows granted meanwhile stay until their (short, sandbox)
+expiry; to end them at once run
 `update public.entitlement_grants set active = false where environment = 'SANDBOX';`.
 
 ## Sign in with Apple token revocation

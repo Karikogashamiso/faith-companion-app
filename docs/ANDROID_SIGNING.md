@@ -50,8 +50,7 @@ The SHA-1 must match the **Upload key certificate** in Play Console.
 
 ## One-time setup on a new machine
 
-1. Get the keystore file, the key alias and both passwords from the password manager
-   share (see "Handover" below).
+1. Get the keystore file, the key alias and the password (see "Handover" below).
 2. Put the keystore **outside the repository**, for example
    `~/Keys/candlelit/upload-keystore.jks`, readable only by you:
    `chmod 600 ~/Keys/candlelit/upload-keystore.jks`.
@@ -135,9 +134,11 @@ Then verify it as above.
 
 ## Handover to another developer or the owner
 
-- Hand over the keystore file, the key alias and both passwords **only through a password
-  manager share** (a shared vault or item with the keystore attached). Never by e-mail,
-  chat, a cloud folder link or the repository.
+- Hand over the keystore file, the key alias and the password through a password manager
+  share (a shared vault or item with the keystore attached), or as a password-protected
+  archive with the password sent separately, by another channel. Never the keystore and
+  its password together in one message, and never in the repository. The upload key is
+  PKCS12, so one password opens the store and the key.
 - The receiver also needs a Play Console user with release rights for this app (the
   account owner invites them under **Users and permissions**). The key alone cannot
   publish anything.

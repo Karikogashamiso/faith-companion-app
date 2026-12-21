@@ -108,7 +108,8 @@ Signed Android release bundles: `docs/ANDROID_SIGNING.md`.
 Sandbox purchases grant nothing on a project unless the function secret
 `REVENUECAT_ALLOW_SANDBOX` is `true` (see the functions README). With it on, test a
 sandbox purchase and confirm a `SANDBOX/...` row appears in `entitlement_grants` and
-the app shows Companion; turn it off again before release.
+the app shows Companion. Keep it on after the release: App Review buys in the sandbox
+(see the functions README).
 
 ## 6. Google and Apple sign-in
 
